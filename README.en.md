@@ -4,7 +4,7 @@
 
 <p><strong>Diagnose Your Writing Stage First · Get Concrete Advice · Draft &amp; Revise Full Papers Cleanly</strong></p>
 
-<p><sub>Anti-AI-slop polishing without altering numbers · Real citation checks · Stats &amp; plots · Word &amp; LaTeX export · Web Workbench + Agent Skills</sub></p>
+<p><sub>Anti-AI-slop polishing without altering numbers · Real citation checks · Stats &amp; plots · Word &amp; LaTeX export · Web Workbench + BYOK Harness + Agent Skills</sub></p>
 
 <p><a href="README.md">简体中文</a> · <strong>English</strong> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <a href="README.pt.md">Português</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.ru.md">Русский</a></p>
 
@@ -18,11 +18,11 @@
 
 <p>
   <a href="https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en"><strong>Open Web Workbench</strong></a> ·
-  <a href="#start">Two Ways to Use</a> ·
+  <a href="#start">Three Ways to Use</a> ·
   <a href="#examples">Examples</a> ·
   <a href="#catalog">43 Prompts</a> ·
   <a href="#templates">Templates &amp; Export</a> ·
-  <a href="docs/agent-guide.md">Agent CLI Guide</a>
+  <a href="docs/agent-guide.md">Harness &amp; Agent Guide</a>
 </p>
 
 <br>
@@ -36,12 +36,12 @@
 
 <a id="start"></a>
 
-## Two Ways to Use It (Ready in 30 Seconds)
+## Three Ways to Use It (Ready in 30 Seconds)
 
-| Path A: Zero-Setup Web Workbench (Best for Quick Edits) | Path B: Full-Pipeline AI Agent Skills (Best for Whole Papers) |
-| :--- | :--- |
-| Open the [Web Workbench](https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en) or scroll to the [43 Tasks below](#catalog), copy your assembled prompt, and paste into **ChatGPT / Claude / DeepSeek / Kimi**. | Compatible with **Claude Code / Codex / Cursor / Antigravity / OpenCode / WorkBuddy**—drop in PDFs, CSVs, rough drafts, or reviewer letters directly. |
-| **Popular one-click presets**:<br>• [Remove AI clichés without altering numbers](https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en&task=6.3)<br>• [Synthesize Related Work & literature](https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en&task=2.3&preset=review)<br>• [Outline a thesis or dissertation](https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en&task=3.2&preset=thesis)<br>• [Revise after peer-review feedback](https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en&task=9.2) | **Install all 1+4 stations in one command**:<br>`python scripts/install_skill.py install --host codex`<br>Adds live citation checks, PDF page anchoring, CSV stats/SVG charts, three-line-table Word export, and verified LaTeX/thesis adapters ([full Agent guide](docs/agent-guide.md)). |
+| Path A: Zero-Setup Web Workbench | Path B: Bring Your Own API Key (BYOK Harness) | Path C: Full-Pipeline AI Agent Skills |
+| :--- | :--- | :--- |
+| Open the [Web Workbench](https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en) or scroll to the [43 Tasks below](#catalog), copy your assembled prompt, and paste into **ChatGPT / Claude / DeepSeek / Kimi**. | Plug in your own **DeepSeek V3/R1 / SiliconFlow / OpenRouter / Kimi / Qwen / OpenAI / Ollama** API key to run our verifiable writing harness directly. | Compatible with **Claude Code / Codex / Cursor / Antigravity / OpenCode / WorkBuddy**—drop in PDFs, CSVs, rough drafts, or reviewer letters directly. |
+| **Popular one-click presets**:<br>• [Remove AI clichés](https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en&task=6.3)<br>• [Related Work synthesis](https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en&task=2.3&preset=review)<br>• [Thesis outline](https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en&task=3.2&preset=thesis)<br>• [Peer-review revision](https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en&task=9.2) | **In-Browser BYOK**: Switch the right pane to `Run with AI (BYOK)` (keys stay in browser session, zero middleman server).<br>**Local Full Harness (stdlib-only)**: `python scripts/run_harness.py`<br>Wires all 11 deterministic gate scripts, bounded auto-fix loop, conflict pause, line diff, and Word/LaTeX export ([guide](docs/agent-guide.md)). | **Install all 1+4 stations in one command**:<br>`python scripts/install_skill.py install --host codex`<br>Adds live citation checks, PDF page anchoring, CSV stats/SVG charts, three-line-table Word export, and verified LaTeX/thesis adapters ([full guide](docs/agent-guide.md)). |
 
 > **Quick tip**: Pick a task (or click **Load Sample Draft** in the workbench to preview immediately), paste your materials at the end, and send in one message. Remove personal identifiers before uploading and verify every number and citation yourself.
 

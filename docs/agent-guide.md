@@ -44,7 +44,7 @@ flowchart LR
 | 工位 | 职责 | 内置零依赖脚本 |
 | :--- | :--- | :--- |
 | [ai-prompt-writing](../.agents/skills/ai-prompt-writing/SKILL.md) | **总控路由**：判断所处阶段（`PRE_STUDY` / `IN_PROGRESS` / `POST_RESULTS`）、先给写作建议再调度四工位 | `pipeline_doctor.py`（`diagnose` / `run-gates` / `selftest`） |
-| [paper-topic-literature](../.agents/skills/paper-topic-literature/SKILL.md) | **1 号工位**：选题收敛、OpenAlex/CrossRef/arXiv 元数据核验、PDF 全文页码锚定 | `verify_citations.py`、`fulltext_indexer.py`、`lit_gate_check.py` |
+| [paper-topic-literature](../.agents/skills/paper-topic-literature/SKILL.md) | **1 号工位**：选题收敛、OpenAlex/CrossRef/arXiv 元数据核验、PDF 全文页码锚定 | `lit_search_verify.py`、`fulltext_indexer.py`、`lit_gate_check.py` |
 | [paper-design-evidence](../.agents/skills/paper-design-evidence/SKILL.md) | **2 号工位**：多文体工作区建库、大纲与证据账本、CSV 统计复算与矢量 SVG 出图 | `init_workspace.py`、`design_evidence_gate.py`、`stats_and_plot.py` |
 | [paper-draft-polish](../.agents/skills/paper-draft-polish/SKILL.md) | **3 号工位**：按锁定的主张账本分章起草、去 AI 套话与反防御修辞、数值保真扫描 | `style_and_draft_gate.py` |
 | [paper-audit-submission](../.agents/skills/paper-audit-submission/SKILL.md) | **4 号工位**：跨章样本量冲突排查、审稿意见同步、校样核对、Word & LaTeX 导出 | `check_numbers.py`、`audit_submission_gate.py`、`export_manuscript.py` |
@@ -108,5 +108,27 @@ python .agents/skills/paper-audit-submission/scripts/check_numbers.py --inputs c
 python .agents/skills/paper-topic-literature/scripts/fulltext_indexer.py index --input ./sources --out-jsonl ./chunks.jsonl
 python .agents/skills/paper-topic-literature/scripts/fulltext_indexer.py search --index ./chunks.jsonl --query "检索词"
 ```
+
+---
+
+## 六、 自带 API Key 运行（BYOK Harness 与 T01–T12 自动评测）
+
+如果你没有安装 Claude Code / Codex，只想用自己的 **DeepSeek / SiliconFlow / OpenRouter / Kimi / Qwen / OpenAI / Ollama** API Key 直接在本框架内运行（自动带阶段诊断、11 项确定性门禁脚本、最多 2 轮自动回修、样本量冲突暂停确认、逐行 Diff 与 Word/LaTeX 导出）：
+
+```bash
+# 1. 可选：在仓库根目录创建 .env（已被 .gitignore 忽略，不会提交）
+#    DEEPSEEK_API_KEY=sk-xxxx
+
+# 2. 一行启动本地零依赖 BYOK Harness 工作台（仅监听 127.0.0.1，自动打开浏览器）
+python scripts/run_harness.py --workspace ./paper_workspace --preset thesis_zh
+
+# 3. 使用任意 BYOK 模型跑通 12 个固定边界评测用例（T01-T12）并输出报告
+python -m harness.eval_runner --provider deepseek --model deepseek-chat --out-md eval_report.md
+
+# 4. 离线运行本地 Mock OpenAI SSE 端到端测试套件（零联网、零费用）
+python tests/test_harness.py
+```
+
+- **纯网页版 BYOK**：打开在线工作台切换右侧 `AI 直接运行 (BYOK)` 标签即可直连 DeepSeek / SiliconFlow / OpenRouter 等接口（Key 默认仅保存在 `sessionStorage`，不经过作者服务器）。若目标接口存在浏览器 CORS 限制，推荐直接运行上方本地 `run_harness.py`，或自行部署仓库内附带的 [`scripts/cf_worker_proxy.js`](../scripts/cf_worker_proxy.js)。
 
 > 真实联网检索依赖宿主网络权限；所有脚本在缺省环境下自动降级并标明边界。投稿或提交盲审前，请务必复核最终数值、引文原文及目标期刊/院校的 AI 披露要求。

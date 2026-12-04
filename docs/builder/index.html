@@ -1533,6 +1533,320 @@
       .modal-grid { grid-template-columns: minmax(0, 1fr); }
       .mobile-dock { display: flex; }
     }
+
+    /* ================= BYOK Execution & Harness Panel ================= */
+    .sheet-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px;
+      padding: 4px;
+      margin-bottom: 14px;
+      border-radius: var(--radius-md);
+      background: var(--strip-bg);
+      border: 1px solid var(--hairline);
+    }
+    .sheet-tab-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 10px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: inherit;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+    .sheet-tab-btn:hover { color: var(--ink); }
+    .sheet-tab-btn.active {
+      background: var(--input-bg);
+      color: var(--ink);
+      border-color: var(--hairline-strong);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    }
+    .sheet-tab-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ink-muted);
+      flex: none;
+    }
+    .sheet-tab-dot.connected { background: var(--success); }
+    .sheet-tab-dot.byok { background: var(--accent); }
+    .sheet-panel[hidden] { display: none; }
+
+    .byok-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 9px 11px;
+      margin-bottom: 10px;
+      border-radius: var(--radius-sm);
+      background: var(--input-bg);
+      border: 1px solid var(--hairline);
+      font-size: 0.78rem;
+    }
+    .byok-mode-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .byok-model-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: 5px;
+      border: 1px solid var(--hairline-strong);
+      background: var(--strip-bg);
+      color: var(--ink-secondary);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      cursor: pointer;
+    }
+    .byok-model-pill:hover { border-color: var(--accent); color: var(--accent); }
+
+    .byok-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .byok-controls .cta-primary { flex: 1; height: 40px; font-size: 0.88rem; }
+    .byok-stop-btn {
+      height: 40px;
+      padding: 0 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--hairline-strong);
+      background: var(--input-bg);
+      color: var(--warn);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .byok-stop-btn[hidden] { display: none; }
+    .byok-options-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+    }
+    .byok-mini-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      color: var(--ink-secondary);
+    }
+    .trace-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .trace-strip:empty { display: none; }
+    .trace-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      border: 1px solid var(--hairline);
+      background: var(--input-bg);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--ink-secondary);
+    }
+    .trace-chip.pass { border-color: rgba(45, 106, 79, 0.35); color: var(--success); }
+    .trace-chip.warn { border-color: rgba(154, 52, 18, 0.35); color: var(--warn); }
+    .trace-chip.blocked { background: var(--warn-bg); border-color: var(--warn); color: var(--warn); font-weight: 600; }
+
+    .reasoning-box {
+      margin-bottom: 10px;
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--hairline);
+      background: var(--strip-bg);
+      font-size: 0.79rem;
+    }
+    .reasoning-box[hidden] { display: none; }
+    .reasoning-box summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      user-select: none;
+    }
+    .reasoning-body {
+      margin-top: 8px;
+      max-height: 150px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      line-height: 1.55;
+      color: var(--ink-muted);
+    }
+
+    .conflict-card {
+      margin-bottom: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--warn);
+      background: var(--warn-bg);
+      color: var(--ink);
+      font-size: 0.81rem;
+      line-height: 1.55;
+    }
+    .conflict-card[hidden] { display: none; }
+    .conflict-card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .gate-banner {
+      margin-bottom: 10px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--hairline);
+      background: var(--input-bg);
+      font-size: 0.79rem;
+    }
+    .gate-banner[hidden] { display: none; }
+    .gate-banner.pass { border-left: 3px solid var(--success); }
+    .gate-banner.warn { border-left: 3px solid var(--accent); }
+    .gate-banner.blocked { border-left: 3px solid var(--warn); background: var(--warn-bg); }
+    .gate-findings-list {
+      margin: 6px 0 0;
+      padding-left: 16px;
+      color: var(--ink-secondary);
+      font-size: 0.76rem;
+    }
+    .gate-findings-list li { margin: 3px 0; }
+
+    .result-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .result-view-tabs {
+      display: inline-flex;
+      gap: 4px;
+    }
+    .byok-output-box {
+      min-height: 240px;
+      max-height: 400px;
+      overflow-y: auto;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--hairline-strong);
+      background: var(--input-bg);
+      color: var(--ink);
+      font-size: 0.86rem;
+      line-height: 1.72;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .byok-output-placeholder {
+      color: var(--ink-muted);
+      font-size: 0.83rem;
+      line-height: 1.65;
+    }
+    .diff-view-box {
+      min-height: 240px;
+      max-height: 400px;
+      overflow-y: auto;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--hairline-strong);
+      background: var(--input-bg);
+      font-family: var(--font-mono);
+      font-size: 0.77rem;
+      line-height: 1.6;
+    }
+    .diff-view-box[hidden], .byok-output-box[hidden] { display: none; }
+    .diff-line { padding: 2px 6px; border-radius: 3px; white-space: pre-wrap; word-break: break-word; }
+    .diff-line.del { background: rgba(185, 28, 28, 0.11); color: #991B1B; text-decoration: line-through; }
+    .diff-line.add { background: rgba(21, 128, 61, 0.12); color: #166534; }
+    .diff-line.equal { color: var(--ink-muted); }
+
+    .byok-result-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--hairline);
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+    }
+    .byok-action-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .byok-usage-meta {
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      color: var(--ink-muted);
+    }
+    .api-form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .api-field { display: flex; flex-direction: column; gap: 5px; }
+    .api-field.full { grid-column: 1 / -1; }
+    .api-field label { font-size: 0.8rem; font-weight: 600; color: var(--ink-secondary); }
+    .api-field input, .api-field select {
+      width: 100%;
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--hairline-strong);
+      background: var(--input-bg);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      outline: none;
+    }
+    .api-field input:focus, .api-field select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    .api-key-row { display: flex; gap: 6px; }
+    .api-key-row input { flex: 1; }
+    .api-status-line {
+      margin-top: 10px;
+      min-height: 20px;
+      font-size: 0.8rem;
+      color: var(--ink-secondary);
+    }
+    .api-status-line.ok { color: var(--success); font-weight: 600; }
+    .api-status-line.err { color: var(--warn); font-weight: 600; }
+    @media (max-width: 640px) {
+      .api-form-grid { grid-template-columns: minmax(0, 1fr); }
+    }
   </style>
 </head>
 <body>
@@ -1553,6 +1867,8 @@
       <button type="button" class="masthead-tab" id="tabAgentBtn">Agent 一键安装</button>
     </nav>
     <div class="masthead-right">
+      <button type="button" class="ghost-link-btn" id="mastheadApiBtn">API 设置</button>
+      <span class="masthead-sep" aria-hidden="true"></span>
       <button type="button" class="ghost-link-btn" id="mastheadLangBtn">中文 / EN</button>
       <span class="masthead-sep" aria-hidden="true"></span>
       <button type="button" class="ghost-link-btn" id="mastheadThemeBtn">墨绿书房</button>
@@ -1610,6 +1926,8 @@
       <div class="stage-accordion" id="stageAccordion" role="navigation" aria-label="10 阶段 43 项任务目录"></div>
 
       <div class="spine-footer">
+        <button type="button" class="spine-foot-btn" id="apiConfigBtn">API 设置</button>
+        <span class="spine-foot-sep" aria-hidden="true">|</span>
         <button type="button" class="spine-foot-btn" id="langBtn">中文 / EN</button>
         <span class="spine-foot-sep" aria-hidden="true">|</span>
         <button type="button" class="spine-foot-btn" id="themeBtn">温润纸墨</button>
@@ -1696,46 +2014,132 @@
           </div>
         </section>
 
-        <!-- Right Structured Manuscript Sheet -->
-        <aside class="preview-sheet" id="previewPane" aria-label="实时提示词手稿预览">
-          <div class="sheet-head">
-            <h2 class="sheet-title" id="previewLabel">实时提示词手稿</h2>
-            <div class="sheet-meta">
-              <span class="char-stamp" id="charStamp">0 字</span>
-              <button type="button" class="mode-mini-btn" id="previewModeBtn">纯文本</button>
-              <button type="button" class="cta-primary cta-paper-inline" id="copyBtnPaper">
-                <span id="copyBtnPaperText">复制完整提示词</span>
-              </button>
-            </div>
-          </div>
-
-          <div class="cta-wrap-study">
-            <button type="button" class="cta-primary" id="copyBtn">
-              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
-              <span id="copyBtnText">复制完整提示词</span>
+        <!-- Right Structured Manuscript Sheet + BYOK Runner -->
+        <aside class="preview-sheet" id="previewPane" aria-label="实时提示词手稿与 AI 运行区">
+          <div class="sheet-tabs" role="tablist" aria-label="右侧面板切换">
+            <button type="button" class="sheet-tab-btn active" id="sheetTabPrompt" role="tab" aria-selected="true">
+              <span id="sheetTabPromptText">提示词手稿</span>
+            </button>
+            <button type="button" class="sheet-tab-btn" id="sheetTabRun" role="tab" aria-selected="false">
+              <span class="sheet-tab-dot byok" id="harnessModeDot" aria-hidden="true"></span>
+              <span id="sheetTabRunText">AI 直接运行 (BYOK)</span>
             </button>
           </div>
 
-          <div class="sheet-status-row">
-            <span id="sheetHintLabel">按节排版便于核对，点击复制即获完整纯文本</span>
-            <span class="status-pill-inline" id="fillStatusText"></span>
+          <!-- Panel 1: Prompt Proof Sheet (Default) -->
+          <div class="sheet-panel" id="promptSheetPanel" role="tabpanel">
+            <div class="sheet-head">
+              <h2 class="sheet-title" id="previewLabel">实时提示词手稿</h2>
+              <div class="sheet-meta">
+                <span class="char-stamp" id="charStamp">0 字</span>
+                <button type="button" class="mode-mini-btn" id="previewModeBtn">纯文本</button>
+                <button type="button" class="cta-primary cta-paper-inline" id="copyBtnPaper">
+                  <span id="copyBtnPaperText">复制完整提示词</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="cta-wrap-study">
+              <button type="button" class="cta-primary" id="copyBtn">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                <span id="copyBtnText">复制完整提示词</span>
+              </button>
+            </div>
+
+            <div class="sheet-status-row">
+              <span id="sheetHintLabel">分段校样 · 复制即获完整纯文本</span>
+              <span class="status-pill-inline" id="fillStatusText"></span>
+            </div>
+
+            <div class="proof-body" id="proofBody"></div>
+            <label for="previewOutput" class="sr-only">生成的完整提示词纯文本</label>
+            <textarea id="previewOutput" class="raw-preview-textarea" readonly spellcheck="false" hidden></textarea>
+
+            <div class="quick-send-bar" id="quickSendBar">
+              <span class="quick-send-label" id="quickSendLabel">复制并打开</span>
+              <a class="ai-chip" data-ai="DeepSeek" href="https://chat.deepseek.com/" target="_blank" rel="noopener noreferrer">DeepSeek</a>
+              <span class="ai-dot" aria-hidden="true">·</span>
+              <a class="ai-chip" data-ai="ChatGPT" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT</a>
+              <span class="ai-dot" aria-hidden="true">·</span>
+              <a class="ai-chip" data-ai="Claude" href="https://claude.ai/" target="_blank" rel="noopener noreferrer">Claude</a>
+              <span class="ai-dot" aria-hidden="true">·</span>
+              <a class="ai-chip" data-ai="Kimi" href="https://www.kimi.com/" target="_blank" rel="noopener noreferrer">Kimi</a>
+              <span class="ai-dot" aria-hidden="true">·</span>
+              <a class="ai-chip" data-ai="豆包" href="https://www.doubao.com/" target="_blank" rel="noopener noreferrer">豆包</a>
+            </div>
           </div>
 
-          <div class="proof-body" id="proofBody"></div>
-          <label for="previewOutput" class="sr-only">生成的完整提示词纯文本</label>
-          <textarea id="previewOutput" class="raw-preview-textarea" readonly spellcheck="false" hidden></textarea>
+          <!-- Panel 2: BYOK Execution & Harness Runner -->
+          <div class="sheet-panel" id="runSheetPanel" role="tabpanel" hidden>
+            <div class="byok-top-bar">
+              <span class="byok-mode-badge" id="byokModeBadge">纯浏览器 BYOK · 轻量守卫</span>
+              <button type="button" class="byok-model-pill" id="openApiModalInlineBtn">
+                <span id="activeModelLabel">deepseek-chat</span>
+                <span>⚙</span>
+              </button>
+            </div>
 
-          <div class="quick-send-bar" id="quickSendBar">
-            <span class="quick-send-label" id="quickSendLabel">复制并打开</span>
-            <a class="ai-chip" data-ai="DeepSeek" href="https://chat.deepseek.com/" target="_blank" rel="noopener noreferrer">DeepSeek</a>
-            <span class="ai-dot" aria-hidden="true">·</span>
-            <a class="ai-chip" data-ai="ChatGPT" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT</a>
-            <span class="ai-dot" aria-hidden="true">·</span>
-            <a class="ai-chip" data-ai="Claude" href="https://claude.ai/" target="_blank" rel="noopener noreferrer">Claude</a>
-            <span class="ai-dot" aria-hidden="true">·</span>
-            <a class="ai-chip" data-ai="Kimi" href="https://www.kimi.com/" target="_blank" rel="noopener noreferrer">Kimi</a>
-            <span class="ai-dot" aria-hidden="true">·</span>
-            <a class="ai-chip" data-ai="豆包" href="https://www.doubao.com/" target="_blank" rel="noopener noreferrer">豆包</a>
+            <div class="byok-controls">
+              <button type="button" class="cta-primary" id="runByokBtn">
+                <span id="runByokBtnText">运行当前任务并质检</span>
+              </button>
+              <button type="button" class="byok-stop-btn" id="stopByokBtn" hidden>停止</button>
+            </div>
+
+            <div class="byok-options-row">
+              <label class="byok-mini-check" for="enableGatesChk">
+                <input type="checkbox" id="enableGatesChk" checked />
+                <span id="enableGatesLabel">启用质量门禁与冲突扫描</span>
+              </label>
+              <label class="byok-mini-check" for="saveWorkspaceChk" id="saveWorkspaceWrap" hidden>
+                <input type="checkbox" id="saveWorkspaceChk" />
+                <span id="saveWorkspaceLabel">保存到本地工作区</span>
+              </label>
+            </div>
+
+            <div class="trace-strip" id="traceStrip" aria-live="polite"></div>
+
+            <details class="reasoning-box" id="reasoningBox" hidden>
+              <summary id="reasoningSummary">模型思考过程（DeepSeek R1 / Reasoner）</summary>
+              <div class="reasoning-body" id="reasoningBody"></div>
+            </details>
+
+            <div class="conflict-card" id="conflictCard" hidden>
+              <div id="conflictCardText"></div>
+              <div class="conflict-card-actions">
+                <button type="button" class="sample-btn" style="padding:4px 10px;font-size:0.76rem" id="confirmConflictBtn">我已核实口径，按当前确认继续修订</button>
+              </div>
+            </div>
+
+            <div class="gate-banner" id="gateBanner" hidden>
+              <div id="gateBannerHead" style="font-weight:600"></div>
+              <ul class="gate-findings-list" id="gateFindingsList"></ul>
+            </div>
+
+            <div class="result-head">
+              <div class="result-view-tabs">
+                <button type="button" class="mode-mini-btn" id="viewResultBtn">正文输出</button>
+                <button type="button" class="mode-mini-btn" id="viewDiffBtn">改写对照 Diff</button>
+              </div>
+              <span class="byok-usage-meta" id="byokUsageMeta"></span>
+            </div>
+
+            <div class="byok-output-box" id="byokOutputBox">
+              <div class="byok-output-placeholder" id="byokEmptyHint">
+                填入自己的 DeepSeek / OpenAI 兼容 API Key 即可直接在当前框架内流式生成并自动质检。<br/>
+                • 在线模式：Key 仅保存在浏览器会话，直连所选 API，附带去 AI 味与数字冲突前端守卫。<br/>
+                • 本地全量 Harness：运行 <code>python scripts/run_harness.py</code>，自动挂载 11 项 Python 质检脚本、自动回修循环与 Word/LaTeX 导出。
+              </div>
+            </div>
+            <div class="diff-view-box" id="diffViewBox" hidden></div>
+
+            <div class="byok-result-footer">
+              <div class="byok-action-group">
+                <button type="button" class="sample-btn" style="padding:5px 10px;font-size:0.77rem" id="copyResultBtn">复制结果</button>
+                <button type="button" class="sample-btn" style="padding:5px 10px;font-size:0.77rem" id="exportLocalBtn" hidden>导出 Word / LaTeX</button>
+              </div>
+              <span id="exportDownloadLinks"></span>
+            </div>
           </div>
 
           <div id="liveStatus" class="live-toast" aria-live="polite"></div>
@@ -1776,6 +2180,59 @@
         <a href="https://github.com/huh7i5/AI-prompts-writing/blob/main/docs/agent-guide.md" target="_blank" rel="noopener noreferrer" id="modalLinkGuide">查看 Agent 完整命令手册 →</a>
         <a href="https://github.com/huh7i5/AI-prompts-writing/blob/main/.agents/skills/paper-audit-submission/references/verified-latex-templates.md" target="_blank" rel="noopener noreferrer" id="modalLinkTex">查看权威模板来源清单 →</a>
         <a href="https://github.com/huh7i5/AI-prompts-writing/releases/tag/v1.0.0" target="_blank" rel="noopener noreferrer" id="modalLinkRel">v1.0.0 发布说明 →</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- BYOK API Settings Modal -->
+  <div class="modal-backdrop" id="apiModal" hidden role="dialog" aria-modal="true" aria-labelledby="apiModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 class="modal-title" id="apiModalTitle">BYOK 模型与 API 设置（自带 Key 运行）</h3>
+        <button type="button" class="modal-close" id="apiModalClose" aria-label="关闭 API 设置">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <p id="apiModalIntro" style="margin:0 0 10px;font-size:0.84rem;color:var(--ink-secondary);line-height:1.58">
+        你的 API Key 绝不经过任何第三方中转服务器：纯网页模式直连下方 Base URL；本地运行 <code>python scripts/run_harness.py</code> 时自动启用全部 11 项质检脚本、自动回修与本地环境变量 <code>.env</code> 读取。
+      </p>
+      <div class="host-tabs" id="providerPresetTabs" role="group" aria-label="选择模型服务商预设"></div>
+      <div class="api-form-grid">
+        <div class="api-field full">
+          <label for="apiBaseUrlInput" id="apiBaseUrlLabel">API Base URL（OpenAI 兼容接口）</label>
+          <input id="apiBaseUrlInput" type="url" spellcheck="false" placeholder="https://api.deepseek.com/v1" />
+        </div>
+        <div class="api-field">
+          <label for="apiModelInput" id="apiModelLabel">主模型 Model</label>
+          <input id="apiModelInput" type="text" spellcheck="false" placeholder="deepseek-chat" />
+        </div>
+        <div class="api-field">
+          <label for="apiTempInput" id="apiTempLabel">温度 Temperature（推理模型自动忽略）</label>
+          <input id="apiTempInput" type="number" min="0" max="1.5" step="0.1" value="0.3" />
+        </div>
+        <div class="api-field full">
+          <label for="apiKeyInput" id="apiKeyLabel">API Key（本地模式若已配置 .env 可留空）</label>
+          <div class="api-key-row">
+            <input id="apiKeyInput" type="password" autocomplete="off" spellcheck="false" placeholder="sk-..." />
+            <button type="button" class="sample-btn" style="padding:5px 10px;font-size:0.78rem;flex:none" id="toggleKeyVisBtn">显示</button>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:12px;">
+        <label class="byok-mini-check" for="rememberKeyChk" style="font-size:0.8rem">
+          <input type="checkbox" id="rememberKeyChk" />
+          <span id="rememberKeyLabel">在本机浏览器记住 Key（默认仅当前标签页有效）</span>
+        </label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="reset-btn" id="clearApiKeyBtn">清除 Key</button>
+          <button type="button" class="sample-btn" id="testApiBtn">测试连通性</button>
+          <button type="button" class="cta-primary" style="width:auto;height:36px;padding:0 16px;font-size:0.84rem" id="saveApiBtn">保存并使用</button>
+        </div>
+      </div>
+      <div class="api-status-line" id="apiTestStatus" aria-live="polite"></div>
+      <div class="modal-links">
+        <a href="https://github.com/huh7i5/AI-prompts-writing/blob/main/scripts/run_harness.py" target="_blank" rel="noopener noreferrer" id="apiLinkLocal">本地完整 Harness 启动器 →</a>
+        <a href="https://github.com/huh7i5/AI-prompts-writing/blob/main/scripts/cf_worker_proxy.js" target="_blank" rel="noopener noreferrer" id="apiLinkProxy">可选自托管 CORS Worker 代理 →</a>
       </div>
     </div>
   </div>
@@ -2835,6 +3292,7 @@
       renderPresetBar();
       renderAccordion();
       renderWorkspace();
+      if (typeof syncByokBadge === "function") syncByokBadge();
     }
 
     function toggleTheme() {
@@ -2923,6 +3381,666 @@
     renderAccordion();
     renderWorkspace();
     syncUrl();
+
+    /* ================= BYOK Harness & Web Runner ================= */
+    const BYOK_PRESETS = [
+      { id: "deepseek", label: "DeepSeek V3", base_url: "https://api.deepseek.com/v1", model: "deepseek-chat", env_key: "DEEPSEEK_API_KEY" },
+      { id: "deepseek_r1", label: "DeepSeek R1", base_url: "https://api.deepseek.com/v1", model: "deepseek-reasoner", env_key: "DEEPSEEK_API_KEY" },
+      { id: "siliconflow", label: "SiliconFlow", base_url: "https://api.siliconflow.cn/v1", model: "deepseek-ai/DeepSeek-V3", env_key: "SILICONFLOW_API_KEY" },
+      { id: "openrouter", label: "OpenRouter", base_url: "https://openrouter.ai/api/v1", model: "deepseek/deepseek-chat-v3-0324", env_key: "OPENROUTER_API_KEY" },
+      { id: "kimi", label: "Kimi", base_url: "https://api.moonshot.cn/v1", model: "moonshot-v1-32k", env_key: "MOONSHOT_API_KEY" },
+      { id: "qwen", label: "Qwen 通义", base_url: "https://dashscope.aliyuncs.com/compatible-mode/v1", model: "qwen-plus", env_key: "DASHSCOPE_API_KEY" },
+      { id: "openai", label: "OpenAI", base_url: "https://api.openai.com/v1", model: "gpt-4o-mini", env_key: "OPENAI_API_KEY" },
+      { id: "ollama", label: "Ollama 本地", base_url: "http://127.0.0.1:11434/v1", model: "qwen2.5:14b", env_key: "" },
+      { id: "custom", label: "自定义", base_url: "", model: "", env_key: "" }
+    ];
+
+    const byokState = {
+      activeTab: "prompt",
+      harnessMode: "web_byok",
+      envKeysDetected: {},
+      provider: "deepseek",
+      base_url: "https://api.deepseek.com/v1",
+      model: "deepseek-chat",
+      temperature: 0.3,
+      api_key: "",
+      rememberKey: false,
+      running: false,
+      abortCtrl: null,
+      outputText: "",
+      reasoningText: "",
+      diffHunks: [],
+      resultView: "text",
+      confirmedConflicts: false
+    };
+
+    function loadByokConfig() {
+      try {
+        const metaRaw = localStorage.getItem("apw-byok-meta");
+        if (metaRaw) {
+          const m = JSON.parse(metaRaw);
+          if (m.provider) byokState.provider = m.provider;
+          if (m.base_url) byokState.base_url = m.base_url;
+          if (m.model) byokState.model = m.model;
+          if (typeof m.temperature === "number") byokState.temperature = m.temperature;
+          byokState.rememberKey = Boolean(m.rememberKey);
+        }
+        const sKey = sessionStorage.getItem("apw-byok-key");
+        const lKey = localStorage.getItem("apw-byok-key");
+        byokState.api_key = sKey || (byokState.rememberKey ? (lKey || "") : "");
+      } catch (e) {}
+      syncByokBadge();
+    }
+
+    function saveByokConfig() {
+      try {
+        localStorage.setItem("apw-byok-meta", JSON.stringify({
+          provider: byokState.provider,
+          base_url: byokState.base_url,
+          model: byokState.model,
+          temperature: byokState.temperature,
+          rememberKey: byokState.rememberKey
+        }));
+        if (byokState.api_key) {
+          sessionStorage.setItem("apw-byok-key", byokState.api_key);
+          if (byokState.rememberKey) localStorage.setItem("apw-byok-key", byokState.api_key);
+          else localStorage.removeItem("apw-byok-key");
+        } else {
+          sessionStorage.removeItem("apw-byok-key");
+          localStorage.removeItem("apw-byok-key");
+        }
+      } catch (e) {}
+      syncByokBadge();
+    }
+
+    function currentSourceText() {
+      if (state.rawPasteMode) return state.rawPasteText || "";
+      const vals = Object.values(state.fieldValues || {}).filter((v) => typeof v === "string" && v.trim());
+      return vals.join("\n\n");
+    }
+
+    function syncByokBadge() {
+      const zh = state.lang === "zh";
+      const isLocal = byokState.harnessMode === "local_harness";
+      el("harnessModeDot").className = "sheet-tab-dot " + (isLocal ? "connected" : "byok");
+      el("sheetTabPromptText").textContent = zh ? "提示词手稿" : "Prompt Sheet";
+      el("sheetTabRunText").textContent = zh ? "AI 直接运行 (BYOK)" : "Run with AI (BYOK)";
+      el("byokModeBadge").textContent = isLocal
+        ? (zh ? "本地全量 Harness · 11 项质检工具已连接" : "Local Full Harness · 11 Tools Connected")
+        : (zh ? "纯浏览器 BYOK · 轻量前端守卫" : "Browser BYOK · Lightweight Guard");
+      el("activeModelLabel").textContent = byokState.model || "deepseek-chat";
+      el("runByokBtnText").textContent = byokState.running
+        ? (zh ? "正在运行并核验…" : "Running & Verifying…")
+        : (zh ? "运行当前任务并质检" : "Run Task & Verify");
+      el("saveWorkspaceWrap").hidden = !isLocal;
+      el("exportLocalBtn").hidden = !isLocal;
+      el("apiConfigBtn").textContent = zh ? "API 设置" : "API Key";
+      el("mastheadApiBtn").textContent = zh ? "API 设置" : "API Key";
+    }
+
+    function switchSheetTab(tab) {
+      byokState.activeTab = tab === "run" ? "run" : "prompt";
+      const isRun = byokState.activeTab === "run";
+      el("sheetTabPrompt").classList.toggle("active", !isRun);
+      el("sheetTabPrompt").setAttribute("aria-selected", String(!isRun));
+      el("sheetTabRun").classList.toggle("active", isRun);
+      el("sheetTabRun").setAttribute("aria-selected", String(isRun));
+      el("promptSheetPanel").hidden = isRun;
+      el("runSheetPanel").hidden = !isRun;
+    }
+
+    function renderProviderPresetTabs() {
+      const wrap = el("providerPresetTabs");
+      wrap.innerHTML = "";
+      BYOK_PRESETS.forEach((p) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "host-pill" + (byokState.provider === p.id ? " active" : "");
+        const envKeyProvider = p.id === "deepseek_r1" ? "deepseek" : p.id;
+        const envHit = byokState.envKeysDetected && byokState.envKeysDetected[envKeyProvider];
+        b.textContent = envHit ? `${p.label} · .env` : p.label;
+        b.onclick = () => {
+          byokState.provider = p.id;
+          if (p.base_url) el("apiBaseUrlInput").value = p.base_url;
+          if (p.model) el("apiModelInput").value = p.model;
+          renderProviderPresetTabs();
+        };
+        wrap.appendChild(b);
+      });
+    }
+
+    function openApiModal() {
+      renderProviderPresetTabs();
+      el("apiBaseUrlInput").value = byokState.base_url;
+      el("apiModelInput").value = byokState.model;
+      el("apiTempInput").value = String(byokState.temperature);
+      el("apiKeyInput").value = byokState.api_key;
+      el("rememberKeyChk").checked = byokState.rememberKey;
+      el("apiTestStatus").className = "api-status-line";
+      el("apiTestStatus").textContent = "";
+      el("apiModal").hidden = false;
+      closeMobileDrawer();
+    }
+
+    function closeApiModal() {
+      el("apiModal").hidden = true;
+    }
+
+    function readApiModalIntoState() {
+      byokState.base_url = el("apiBaseUrlInput").value.trim().replace(/\/+$/, "");
+      byokState.model = el("apiModelInput").value.trim();
+      const t = parseFloat(el("apiTempInput").value);
+      byokState.temperature = Number.isFinite(t) ? t : 0.3;
+      byokState.api_key = el("apiKeyInput").value.trim();
+      byokState.rememberKey = el("rememberKeyChk").checked;
+      saveByokConfig();
+    }
+
+    function addTraceChip(text, kind) {
+      const chip = document.createElement("span");
+      chip.className = "trace-chip" + (kind ? ` ${kind}` : "");
+      chip.textContent = text;
+      el("traceStrip").appendChild(chip);
+    }
+
+    function renderDiffHunks(hunks) {
+      const box = el("diffViewBox");
+      box.innerHTML = "";
+      if (!hunks || !hunks.length) {
+        const empty = document.createElement("div");
+        empty.className = "byok-output-placeholder";
+        empty.textContent = state.lang === "zh" ? "填入原始草稿并运行后，此处将显示逐行增删对照。" : "Provide a source draft and run to see line-by-line diff.";
+        box.appendChild(empty);
+        return;
+      }
+      hunks.forEach((h) => {
+        const div = document.createElement("div");
+        div.className = "diff-line " + (h.type || "equal");
+        const prefix = h.type === "add" ? "+ " : (h.type === "del" ? "- " : "  ");
+        div.textContent = prefix + (h.text || "");
+        box.appendChild(div);
+      });
+    }
+
+    function computeSimpleClientDiff(src, rev) {
+      if (!src.trim() || !rev.trim()) return [];
+      const a = src.trim().split(/\r?\n/);
+      const b = rev.trim().split(/\r?\n/);
+      const out = [];
+      const maxLen = Math.max(a.length, b.length);
+      for (let i = 0; i < maxLen && out.length < 120; i++) {
+        if (a[i] === b[i]) {
+          if (a[i] !== undefined) out.push({ type: "equal", text: a[i] });
+        } else {
+          if (a[i] !== undefined) out.push({ type: "del", text: a[i] });
+          if (b[i] !== undefined) out.push({ type: "add", text: b[i] });
+        }
+      }
+      return out;
+    }
+
+    function runClientLightweightGuard(srcText, outText) {
+      const findings = [];
+      const cliches = ["随着相关研究的不断深入", "具有划时代意义", "值得深入思考的是", "delve into", "rapidly evolving landscape", "groundbreaking", "testament to"];
+      const hitCliches = cliches.filter((c) => outText.toLowerCase().includes(c.toLowerCase()));
+      if (hitCliches.length) {
+        findings.push(`检测到常见 AI 套话词：${hitCliches.join("、")}`);
+      }
+      const nMatches = Array.from(srcText.matchAll(/\b[nN]\s*=\s*(\d{2,6})\b/g)).map((m) => m[1]);
+      const uniqN = Array.from(new Set(nMatches));
+      if (uniqN.length > 1) {
+        findings.push(`原始材料存在多个不同样本量口径 (${uniqN.join(" vs ")})，请作者核对口径`);
+      }
+      return {
+        status: findings.length ? "WARN" : "PASS",
+        findings,
+        distinctSampleSizes: uniqN
+      };
+    }
+
+    function renderGateBanner(status, headerText, findings) {
+      const banner = el("gateBanner");
+      banner.hidden = false;
+      const cls = status === "BLOCKED" ? "blocked" : (status === "WARN" ? "warn" : "pass");
+      banner.className = "gate-banner " + cls;
+      el("gateBannerHead").textContent = headerText;
+      const ul = el("gateFindingsList");
+      ul.innerHTML = "";
+      (findings || []).forEach((item) => {
+        const li = document.createElement("li");
+        li.textContent = typeof item === "string" ? item : `[${item.severity || "INFO"}] ${item.message || item.code || JSON.stringify(item)}`;
+        ul.appendChild(li);
+      });
+    }
+
+    function setResultView(mode) {
+      byokState.resultView = mode === "diff" ? "diff" : "text";
+      const isDiff = byokState.resultView === "diff";
+      el("byokOutputBox").hidden = isDiff;
+      el("diffViewBox").hidden = !isDiff;
+      if (isDiff) renderDiffHunks(byokState.diffHunks);
+    }
+
+    async function probeLocalHarness() {
+      if (!window.__HARNESS_TOKEN__) return;
+      try {
+        const res = await fetch("/api/health", { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && data.ok && data.mode === "local_harness") {
+          byokState.harnessMode = "local_harness";
+          byokState.envKeysDetected = data.env_keys_detected || {};
+          syncByokBadge();
+        }
+      } catch (e) {}
+    }
+
+    async function testApiConnection() {
+      readApiModalIntoState();
+      const statusEl = el("apiTestStatus");
+      statusEl.className = "api-status-line";
+      statusEl.textContent = state.lang === "zh" ? "正在测试连通性…" : "Testing connection…";
+
+      if (byokState.harnessMode === "local_harness" && window.__HARNESS_TOKEN__) {
+        try {
+          const r = await fetch("/api/provider/test", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "X-Harness-Token": window.__HARNESS_TOKEN__
+            },
+            body: JSON.stringify({
+              provider_config: {
+                provider: byokState.provider === "deepseek_r1" ? "deepseek" : byokState.provider,
+                base_url: byokState.base_url,
+                model: byokState.model,
+                api_key: byokState.api_key,
+                temperature: byokState.temperature
+              }
+            })
+          });
+          const data = await r.json();
+          if (r.ok && data.ok) {
+            statusEl.className = "api-status-line ok";
+            statusEl.textContent = `连接成功 · ${data.model} (${data.latency_ms} ms)`;
+          } else {
+            statusEl.className = "api-status-line err";
+            statusEl.textContent = data.error || `HTTP ${r.status}`;
+          }
+        } catch (err) {
+          statusEl.className = "api-status-line err";
+          statusEl.textContent = String(err);
+        }
+        return;
+      }
+
+      if (!byokState.api_key && byokState.provider !== "ollama") {
+        statusEl.className = "api-status-line err";
+        statusEl.textContent = state.lang === "zh" ? "请先填写 API Key。" : "Please enter your API key first.";
+        return;
+      }
+      const t0 = performance.now();
+      try {
+        const endpoint = `${byokState.base_url}/chat/completions`;
+        const isReasoner = /reasoner|r1|\bo1\b|\bo3\b/i.test(byokState.model);
+        const payload = {
+          model: byokState.model,
+          messages: [{ role: "user", content: "Reply OK." }],
+          max_tokens: 8,
+          stream: false
+        };
+        if (!isReasoner) payload.temperature = 0;
+        const headers = { "Content-Type": "application/json" };
+        if (byokState.api_key) headers["Authorization"] = `Bearer ${byokState.api_key}`;
+        const r = await fetch(endpoint, { method: "POST", headers, body: JSON.stringify(payload) });
+        const ms = Math.round(performance.now() - t0);
+        if (r.ok) {
+          statusEl.className = "api-status-line ok";
+          statusEl.textContent = `连接成功 · ${byokState.model} (${ms} ms)`;
+        } else {
+          const txt = await r.text();
+          statusEl.className = "api-status-line err";
+          statusEl.textContent = `HTTP ${r.status}: ${txt.slice(0, 160)}`;
+        }
+      } catch (err) {
+        statusEl.className = "api-status-line err";
+        statusEl.textContent = `请求受阻（可能是浏览器 CORS 限制）。建议运行本地 python scripts/run_harness.py 或部署 scripts/cf_worker_proxy.js。(${err.message || err})`;
+      }
+    }
+
+    async function runLocalHarnessSSE() {
+      const task = currentTask();
+      const ctrl = new AbortController();
+      byokState.abortCtrl = ctrl;
+
+      const resp = await fetch("/api/run", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Harness-Token": window.__HARNESS_TOKEN__
+        },
+        body: JSON.stringify({
+          provider_config: {
+            provider: byokState.provider === "deepseek_r1" ? "deepseek" : byokState.provider,
+            base_url: byokState.base_url,
+            model: byokState.model,
+            api_key: byokState.api_key,
+            temperature: byokState.temperature
+          },
+          assembled_prompt: state.lastFinalPrompt,
+          task_id: task.id,
+          lang: state.lang,
+          paper_preset: state.preset,
+          source_text: currentSourceText(),
+          enable_gates: el("enableGatesChk").checked,
+          confirmed_conflicts: byokState.confirmedConflicts,
+          save_to_workspace: el("saveWorkspaceChk").checked
+        }),
+        signal: ctrl.signal
+      });
+
+      if (!resp.ok || !resp.body) {
+        const errText = await resp.text();
+        throw new Error(`HTTP ${resp.status}: ${errText.slice(0, 200)}`);
+      }
+
+      const reader = resp.body.getReader();
+      const decoder = new TextDecoder("utf-8");
+      let buf = "";
+      let curEvent = "message";
+
+      const handleEvent = (evName, data) => {
+        if (evName === "stage_diagnosed") {
+          addTraceChip(`Stage ${data.stage} · ${data.time_state}`, data.pre_study_lock_triggered ? "warn" : "pass");
+          if (data.pre_study_lock_triggered) {
+            addTraceChip("PRE_STUDY 硬锁已激活", "warn");
+          }
+        } else if (evName === "tool_result") {
+          const st = (data.status || "PASS").toLowerCase();
+          addTraceChip(`${data.tool} ${data.status} (${data.duration_ms}ms)`, st === "blocked" ? "blocked" : (st === "warn" ? "warn" : "pass"));
+        } else if (evName === "reasoning_token") {
+          byokState.reasoningText += data.delta || "";
+          el("reasoningBox").hidden = false;
+          el("reasoningBody").textContent = byokState.reasoningText;
+        } else if (evName === "token") {
+          if (data.reset) {
+            byokState.outputText = "";
+            addTraceChip(`Auto-Fix 第 ${data.round} 轮`, "warn");
+          } else {
+            byokState.outputText += data.delta || "";
+          }
+          el("byokOutputBox").textContent = byokState.outputText;
+          el("byokOutputBox").scrollTop = el("byokOutputBox").scrollHeight;
+        } else if (evName === "gate_report") {
+          const st = data.status || "PASS";
+          const head = st === "PASS"
+            ? `确定性门禁通过 (${data.gate} · Round ${data.round})`
+            : (data.will_auto_fix
+                ? `门禁拦截 (${data.blocker_count} 项阻断)，正在自动定向回修…`
+                : `门禁状态：${st} (${data.gate})`);
+          renderGateBanner(st, head, data.findings || []);
+        } else if (evName === "needs_confirmation") {
+          el("conflictCard").hidden = false;
+          el("conflictCardText").textContent = `⚠ 检测到样本量口径冲突 ${JSON.stringify(data.distinct_values || [])}：${data.message || "请作者确认口径后再同步修订。"}`;
+        } else if (evName === "done") {
+          if (data.final_text) {
+            byokState.outputText = data.final_text;
+            el("byokOutputBox").textContent = byokState.outputText;
+          }
+          byokState.diffHunks = data.diff_hunks || [];
+          if (byokState.resultView === "diff") renderDiffHunks(byokState.diffHunks);
+          const u = data.usage || {};
+          if (u.total_tokens) {
+            const usd = u.est_cost_usd !== undefined ? u.est_cost_usd : u.estimated_usd;
+            const cny = u.est_cost_cny !== undefined ? u.est_cost_cny : u.estimated_cny;
+            el("byokUsageMeta").textContent = `${u.total_tokens} tok · ≈ $${usd} (¥${cny})`;
+          }
+          if (data.saved_rel_path) {
+            addTraceChip(`已保存 ${data.saved_rel_path}`, "pass");
+          }
+        } else if (evName === "error") {
+          renderGateBanner("BLOCKED", `运行中断：${data.message || data.error_type}`, []);
+        }
+      };
+
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buf += decoder.decode(value, { stream: true });
+        const lines = buf.split(/\r?\n/);
+        buf = lines.pop() || "";
+        for (const rawLine of lines) {
+          if (rawLine.startsWith("event:")) {
+            curEvent = rawLine.slice(6).trim();
+          } else if (rawLine.startsWith("data:")) {
+            const payload = rawLine.slice(5).trim();
+            if (!payload) continue;
+            try {
+              handleEvent(curEvent, JSON.parse(payload));
+            } catch (e) {}
+          } else if (!rawLine.trim()) {
+            curEvent = "message";
+          }
+        }
+      }
+    }
+
+    async function runWebByokStream() {
+      const ctrl = new AbortController();
+      byokState.abortCtrl = ctrl;
+      const endpoint = `${byokState.base_url}/chat/completions`;
+      const isReasoner = /reasoner|r1|\bo1\b|\bo3\b/i.test(byokState.model);
+      const sysGuard = state.lang === "zh"
+        ? "你是 AI-prompts-writing 学术写作引擎。严禁编造数据、参考文献、DOI 或未做实验；保留所有原始数字与限定词；样本量冲突并列标明 [待作者确认]。"
+        : "You are the AI-prompts-writing academic drafting engine. Never invent data, citations, DOIs, or unrun experiments; preserve exact numbers and scope caveats.";
+
+      const payload = {
+        model: byokState.model,
+        messages: [
+          { role: "system", content: sysGuard },
+          { role: "user", content: state.lastFinalPrompt }
+        ],
+        stream: true
+      };
+      if (!isReasoner) payload.temperature = byokState.temperature;
+      const headers = { "Content-Type": "application/json" };
+      if (byokState.api_key) headers["Authorization"] = `Bearer ${byokState.api_key}`;
+
+      addTraceChip(`Web BYOK -> ${byokState.model}`, "pass");
+      const resp = await fetch(endpoint, {
+        method: "POST",
+        headers,
+        body: JSON.stringify(payload),
+        signal: ctrl.signal
+      });
+      if (!resp.ok || !resp.body) {
+        const errText = await resp.text();
+        throw new Error(`HTTP ${resp.status}: ${errText.slice(0, 220)}`);
+      }
+
+      const reader = resp.body.getReader();
+      const decoder = new TextDecoder("utf-8");
+      let buf = "";
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buf += decoder.decode(value, { stream: true });
+        const lines = buf.split(/\r?\n/);
+        buf = lines.pop() || "";
+        for (const rawLine of lines) {
+          if (!rawLine.startsWith("data:")) continue;
+          const chunk = rawLine.slice(5).trim();
+          if (!chunk || chunk === "[DONE]") continue;
+          try {
+            const obj = JSON.parse(chunk);
+            const delta = (obj.choices && obj.choices[0] && obj.choices[0].delta) || {};
+            if (delta.reasoning_content) {
+              byokState.reasoningText += delta.reasoning_content;
+              el("reasoningBox").hidden = false;
+              el("reasoningBody").textContent = byokState.reasoningText;
+            }
+            if (delta.content) {
+              byokState.outputText += delta.content;
+              el("byokOutputBox").textContent = byokState.outputText;
+              el("byokOutputBox").scrollTop = el("byokOutputBox").scrollHeight;
+            }
+          } catch (e) {}
+        }
+      }
+
+      const src = currentSourceText();
+      byokState.diffHunks = computeSimpleClientDiff(src, byokState.outputText);
+      if (byokState.resultView === "diff") renderDiffHunks(byokState.diffHunks);
+      if (el("enableGatesChk").checked) {
+        const guard = runClientLightweightGuard(src, byokState.outputText);
+        addTraceChip(`前端守卫 ${guard.status}`, guard.status === "PASS" ? "pass" : "warn");
+        renderGateBanner(
+          guard.status,
+          guard.status === "PASS" ? "轻量前端守卫通过（完整 11 项质检请用本地 run_harness.py）" : "轻量前端守卫提醒：",
+          guard.findings
+        );
+        if (guard.distinctSampleSizes.length > 1) {
+          el("conflictCard").hidden = false;
+          el("conflictCardText").textContent = `⚠ 原始草稿检测到多处样本量 ${JSON.stringify(guard.distinctSampleSizes)}，请作者核对口径后再同步修订。`;
+        }
+      }
+    }
+
+    async function executeByokRun() {
+      if (byokState.running) return;
+      const isLocal = byokState.harnessMode === "local_harness" && Boolean(window.__HARNESS_TOKEN__);
+      const envProvider = byokState.provider === "deepseek_r1" ? "deepseek" : byokState.provider;
+      const hasEnvKey = Boolean(byokState.envKeysDetected && byokState.envKeysDetected[envProvider]);
+      if (!byokState.api_key && byokState.provider !== "ollama" && !(isLocal && hasEnvKey)) {
+        openApiModal();
+        el("apiTestStatus").className = "api-status-line err";
+        el("apiTestStatus").textContent = state.lang === "zh" ? "请先填入你的 API Key（例如 DeepSeek API Key）再运行。" : "Enter your API key before running.";
+        return;
+      }
+
+      byokState.running = true;
+      byokState.outputText = "";
+      byokState.reasoningText = "";
+      byokState.diffHunks = [];
+      el("traceStrip").innerHTML = "";
+      el("reasoningBox").hidden = true;
+      el("reasoningBody").textContent = "";
+      el("conflictCard").hidden = true;
+      el("gateBanner").hidden = true;
+      el("byokUsageMeta").textContent = "";
+      el("exportDownloadLinks").innerHTML = "";
+      el("byokOutputBox").textContent = "";
+      el("stopByokBtn").hidden = false;
+      syncByokBadge();
+
+      try {
+        if (isLocal) await runLocalHarnessSSE();
+        else await runWebByokStream();
+      } catch (err) {
+        if (err && err.name === "AbortError") {
+          addTraceChip("已手动停止", "warn");
+        } else {
+          renderGateBanner("BLOCKED", `调用失败：${err.message || err}`, [
+            "若是浏览器 CORS 拦截，可在本地运行 python scripts/run_harness.py 绕过 CORS 并启用全部 11 项 Python 质检脚本。"
+          ]);
+        }
+      } finally {
+        byokState.running = false;
+        byokState.abortCtrl = null;
+        el("stopByokBtn").hidden = true;
+        syncByokBadge();
+      }
+    }
+
+    async function triggerLocalExport() {
+      if (byokState.harnessMode !== "local_harness" || !window.__HARNESS_TOKEN__) return;
+      const task = currentTask();
+      const resp = await fetch("/api/export", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Harness-Token": window.__HARNESS_TOKEN__
+        },
+        body: JSON.stringify({
+          title: `${task.id} ${task.title}`,
+          draft_markdown: byokState.outputText || state.lastFinalPrompt
+        })
+      });
+      const data = await resp.json();
+      const linksEl = el("exportDownloadLinks");
+      linksEl.innerHTML = "";
+      if (resp.ok && data.ok && data.export) {
+        const tok = encodeURIComponent(window.__HARNESS_TOKEN__);
+        ["docx", "tex"].forEach((k) => {
+          const fname = k === "docx" ? "manuscript.docx" : "manuscript.tex";
+          const a = document.createElement("a");
+          a.href = `/api/artifacts/06_submission/${fname}?token=${tok}`;
+          a.className = "ai-chip";
+          a.textContent = `下载 ${fname}`;
+          a.setAttribute("download", fname);
+          linksEl.appendChild(a);
+        });
+        el("liveStatus").textContent = "已生成本地 Word (.docx) 与 LaTeX (.tex) 文稿。";
+      } else {
+        el("liveStatus").textContent = `导出失败：${data.error || resp.status}`;
+      }
+    }
+
+    el("sheetTabPrompt").onclick = () => switchSheetTab("prompt");
+    el("sheetTabRun").onclick = () => switchSheetTab("run");
+    el("apiConfigBtn").onclick = openApiModal;
+    el("mastheadApiBtn").onclick = openApiModal;
+    el("openApiModalInlineBtn").onclick = openApiModal;
+    el("apiModalClose").onclick = closeApiModal;
+    el("apiModal").onclick = (e) => { if (e.target === el("apiModal")) closeApiModal(); };
+    el("toggleKeyVisBtn").onclick = () => {
+      const inp = el("apiKeyInput");
+      const show = inp.type === "password";
+      inp.type = show ? "text" : "password";
+      el("toggleKeyVisBtn").textContent = show ? "隐藏" : "显示";
+    };
+    el("clearApiKeyBtn").onclick = () => {
+      el("apiKeyInput").value = "";
+      byokState.api_key = "";
+      saveByokConfig();
+      el("apiTestStatus").className = "api-status-line";
+      el("apiTestStatus").textContent = "已清除当前浏览器内保存的 API Key。";
+    };
+    el("testApiBtn").onclick = testApiConnection;
+    el("saveApiBtn").onclick = () => {
+      readApiModalIntoState();
+      closeApiModal();
+      switchSheetTab("run");
+      el("liveStatus").textContent = `已切换到 ${byokState.model}（${byokState.provider}）。`;
+    };
+    el("runByokBtn").onclick = () => {
+      byokState.confirmedConflicts = false;
+      executeByokRun();
+    };
+    el("confirmConflictBtn").onclick = () => {
+      byokState.confirmedConflicts = true;
+      executeByokRun();
+    };
+    el("stopByokBtn").onclick = () => {
+      if (byokState.abortCtrl) byokState.abortCtrl.abort();
+    };
+    el("viewResultBtn").onclick = () => setResultView("text");
+    el("viewDiffBtn").onclick = () => setResultView("diff");
+    el("copyResultBtn").onclick = async () => {
+      if (!byokState.outputText) return;
+      await writeClipboard(byokState.outputText);
+      el("liveStatus").textContent = "已复制 AI 生成正文到剪贴板。";
+    };
+    el("exportLocalBtn").onclick = triggerLocalExport;
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !el("apiModal").hidden) {
+        closeApiModal();
+      }
+    });
+
+    loadByokConfig();
+    probeLocalHarness();
   </script>
 </body>
 </html>

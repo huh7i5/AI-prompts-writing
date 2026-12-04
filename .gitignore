@@ -8,6 +8,11 @@ __pycache__/
 paper_workspace/
 .scratch/
 
+# Local BYOK API keys (never commit)
+.env
+.env.local
+.env.*.local
+
 # OS & editor metadata
 .DS_Store
 Thumbs.db

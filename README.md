@@ -4,7 +4,7 @@
 
 <p><strong>先判断写作阶段、给具体修改建议，再辅助写稿改稿的论文写作工具箱</strong></p>
 
-<p><sub>去 AI 味不改数字 · 核查真实文献 · 统计出图 · 导出三线表 Word &amp; LaTeX · 网页零安装直用 + AI Agent 自动协同</sub></p>
+<p><sub>去 AI 味不改数字 · 核查真实文献 · 统计出图 · 导出三线表 Word &amp; LaTeX · 网页零安装 + 自带 API Key (BYOK) 直跑 + AI Agent 自动协同</sub></p>
 
 <p><strong>简体中文</strong> · <a href="README.en.md">English</a> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <a href="README.pt.md">Português</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.ru.md">Русский</a></p>
 
@@ -18,11 +18,11 @@
 
 <p>
   <a href="https://huh7i5.github.io/AI-prompts-writing/builder/"><strong>打开在线工作台</strong></a> ·
-  <a href="#start">两种用法</a> ·
+  <a href="#start">三种用法</a> ·
   <a href="#examples">实跑样稿</a> ·
   <a href="#catalog">43 项提示词</a> ·
   <a href="#templates">模板与导出</a> ·
-  <a href="docs/agent-guide.md">Agent 命令手册</a>
+  <a href="docs/agent-guide.md">Harness &amp; Agent 手册</a>
 </p>
 
 <br>
@@ -36,12 +36,12 @@
 
 <a id="start"></a>
 
-## 两种使用方式，30 秒上手
+## 三种使用方式，30 秒上手
 
-| 方式 A：网页零安装（推荐大多数用户） | 方式 B：装进 AI Agent 自动做（适合写整篇论文） |
-| :--- | :--- |
-| 打开[在线工作台](https://huh7i5.github.io/AI-prompts-writing/builder/)或直接翻到[下方 43 项目录](#catalog)，选好当前卡点，复制发给 **DeepSeek / ChatGPT / Claude / Kimi / 豆包**。 | 兼容 **Claude Code / Codex / Cursor / Antigravity / OpenCode / WorkBuddy**，把想法、PDF、CSV 或草稿直接发给它，自动走完全流程。 |
-| **高频场景一键直达**：<br>• [初稿降 AI 味（不乱改数字）](https://huh7i5.github.io/AI-prompts-writing/builder/?task=6.3)<br>• [文献对比与综述写作](https://huh7i5.github.io/AI-prompts-writing/builder/?task=2.3&preset=review)<br>• [硕博大论文列分章大纲](https://huh7i5.github.io/AI-prompts-writing/builder/?task=3.2&preset=thesis)<br>• [审稿意见逐条返修回复](https://huh7i5.github.io/AI-prompts-writing/builder/?task=9.2) | **一行命令挂载全部工位**：<br>`python scripts/install_skill.py install --host codex`<br>自动支持真文献查证、PDF 页码定位、数据统计绘图，以及三线表 Word / 清华北大等 LaTeX 模板导出（[查看完整手册](docs/agent-guide.md)）。 |
+| 方式 A：网页零安装（复制即用） | 方式 B：自带 API Key 直跑（BYOK Harness） | 方式 C：装进 AI Agent（整篇协同） |
+| :--- | :--- | :--- |
+| 打开[在线工作台](https://huh7i5.github.io/AI-prompts-writing/builder/)或翻到[下方 43 项目录](#catalog)，选好卡点复制发给 **DeepSeek / ChatGPT / Claude / Kimi / 豆包**。 | 填入你自己的 **DeepSeek V3/R1 / SiliconFlow / OpenRouter / Kimi / Qwen / OpenAI / Ollama** API Key，直接在本框架内流式运行与自动质检。 | 兼容 **Claude Code / Codex / Cursor / Antigravity / OpenCode / WorkBuddy**，丢进 PDF、CSV 或草稿自动走完全流程。 |
+| **高频一键直达**：<br>• [初稿降 AI 味](https://huh7i5.github.io/AI-prompts-writing/builder/?task=6.3)<br>• [文献对比与综述](https://huh7i5.github.io/AI-prompts-writing/builder/?task=2.3&preset=review)<br>• [硕博大论文大纲](https://huh7i5.github.io/AI-prompts-writing/builder/?task=3.2&preset=thesis)<br>• [审稿意见返修](https://huh7i5.github.io/AI-prompts-writing/builder/?task=9.2) | **纯网页体验**：工作台右侧切到 `AI 直接运行 (BYOK)`（Key 仅存浏览器会话，不经过任何中转）。<br>**本地全量版（零依赖）**：`python scripts/run_harness.py`<br>自动挂载全部 11 项质检脚本、失败自动回修、冲突暂停确认、Diff 与 Word/LaTeX 导出（[查看手册](docs/agent-guide.md#六-自带-api-key-运行byok-harness-与-t01t12-自动评测)）。 | **一行命令挂载全部工位**：<br>`python scripts/install_skill.py install --host codex`<br>支持真文献查证、PDF 页码锚定、CSV 统计绘图，以及三线表 Word / 清华北大等 LaTeX 模板导出（[查看完整手册](docs/agent-guide.md)）。 |
 
 > **怎么发给 AI 效果最好？** ① 选任务（工作台支持点「加载示例草稿试一试」直接看效果）→ ② 把草稿、数据或要求贴在末尾“我的材料”下 → ③ 整段复制发给 AI；上传前请删去个人隐私，AI 输出的数字与文献请核对原文。
 
