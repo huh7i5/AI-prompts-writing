@@ -1,75 +1,103 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="study">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="AI-prompts-writing：自动判断写作状态、给出写作建议，并辅助写稿改稿（去AI味/查真文献/画图/导出Word，含43项全流程提示词）。" />
-  <meta name="keywords" content="AI写作,论文写作,辅助写作,写作建议,去AI味,学术提示词,Prompt Builder,AI writing" />
-  <meta name="theme-color" content="#FCFCFA" id="metaThemeColor" />
-  <title>AI-prompts-writing · 自动判断写作状态 · 给出写作建议 · 辅助写稿改稿</title>
+  <meta name="description" content="AI-prompts-writing：自动判断写作状态、给出写作建议，并辅助 AI 写作与论文全流程写稿改稿（去AI味/查真文献/画图/导出Word，含43项全流程提示词与1+4 Agent Skills）。" />
+  <meta name="keywords" content="AI写作,论文写作,辅助写作,写作建议,去AI味,学术提示词,Prompt Builder,Agent Skills" />
+  <meta name="theme-color" content="#152822" id="metaThemeColor" />
+  <title>AI-prompts-writing · 学术写作状态诊断与 43 项提示词工作台</title>
   <script>
     (function () {
       try {
         var params = new URLSearchParams(window.location.search);
-        var savedTheme = localStorage.getItem("apw-theme");
-        var theme = params.get("theme") || savedTheme || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-        if (theme !== "dark" && theme !== "light") theme = "light";
+        var qTheme = params.get("theme");
+        var saved = localStorage.getItem("apw-ui-theme");
+        var theme = qTheme || saved || "study";
+        if (theme === "light") theme = "paper";
+        if (theme === "dark") theme = "study";
+        if (theme !== "study" && theme !== "paper") theme = "study";
         document.documentElement.setAttribute("data-theme", theme);
         var meta = document.getElementById("metaThemeColor");
-        if (meta) meta.setAttribute("content", theme === "dark" ? "#0E1116" : "#FCFCFA");
+        if (meta) meta.setAttribute("content", theme === "paper" ? "#F6F3EC" : "#152822");
       } catch (e) {}
     })();
   </script>
   <style>
-    :root {
+    :root,
+    html[data-theme="study"] {
       color-scheme: light;
-      --paper: #FCFCFA;
-      --surface: #FFFFFF;
-      --surface-subtle: #F3F5F7;
-      --surface-elevated: #F8FAFC;
-      --ink: #111827;
-      --ink-secondary: #374151;
-      --ink-muted: #525C6B;
-      --hairline: #E2E6EC;
-      --hairline-strong: #CBD2DC;
-      --accent: #14533C;
-      --accent-hover: #0F402E;
-      --accent-ink: #FFFFFF;
-      --accent-soft: #ECF5F0;
-      --accent-border: #B8DCCB;
-      --success: #15803D;
-      --warn: #92400E;
-      --warn-soft: #FEF7EC;
-      --warn-border: #F3D3A2;
-      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
-      --font-serif: "Newsreader", "Source Serif 4", "Noto Serif SC", "Songti SC", Georgia, serif;
+      --canvas-bg: #FAF8F3;
+      --rail-bg: #152822;
+      --rail-surface: #10201B;
+      --rail-hover: rgba(255, 255, 255, 0.06);
+      --rail-active-stage: rgba(185, 125, 56, 0.22);
+      --rail-active-task: rgba(255, 255, 255, 0.11);
+      --rail-border: #243C34;
+      --rail-ink: #F2EFE7;
+      --rail-muted: #9CB2A8;
+      --rail-accent: #C78A3E;
+      --desk-bg: #FAF8F3;
+      --strip-bg: #F4EFE5;
+      --sheet-bg: #F1ECE2;
+      --input-bg: #FFFFFF;
+      --ink: #1C1C19;
+      --ink-secondary: #48443D;
+      --ink-muted: #767065;
+      --hairline: #E3DCCF;
+      --hairline-strong: #CFC6B4;
+      --accent: #B97D38;
+      --accent-soft: rgba(185, 125, 56, 0.12);
+      --cta-bg: #152822;
+      --cta-hover: #1E3930;
+      --cta-ink: #F7F4EC;
+      --chip-active-bg: #152822;
+      --chip-active-ink: #FAF8F3;
+      --toggle-on: #152822;
+      --success: #1D6A49;
+      --warn: #9A5B13;
+      --warn-bg: rgba(185, 125, 56, 0.14);
+      --font-serif: "Source Han Serif SC", "Noto Serif SC", "Songti SC", "STSong", "Newsreader", Georgia, serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", "Segoe UI", sans-serif;
       --font-mono: "JetBrains Mono", "Cascadia Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       --radius-sm: 6px;
       --radius-md: 10px;
-      --radius-lg: 12px;
-      --header-h: 56px;
+      --radius-lg: 14px;
+      --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.032'/%3E%3C/svg%3E");
     }
 
-    html[data-theme="dark"] {
-      color-scheme: dark;
-      --paper: #0E1116;
-      --surface: #151A22;
-      --surface-subtle: #1B222D;
-      --surface-elevated: #10141B;
-      --ink: #E8ECF2;
-      --ink-secondary: #CBD2DC;
-      --ink-muted: #9AA4B2;
-      --hairline: #262E3B;
-      --hairline-strong: #374151;
-      --accent: #4FBF8B;
-      --accent-hover: #63CF9D;
-      --accent-ink: #072216;
-      --accent-soft: rgba(79, 191, 139, 0.12);
-      --accent-border: rgba(79, 191, 139, 0.34);
-      --success: #4FBF8B;
-      --warn: #FBBF24;
-      --warn-soft: rgba(251, 191, 36, 0.1);
-      --warn-border: rgba(251, 191, 36, 0.3);
+    html[data-theme="paper"] {
+      color-scheme: light;
+      --canvas-bg: #F6F3EC;
+      --rail-bg: #F6F3EC;
+      --rail-surface: #FCFBF8;
+      --rail-hover: rgba(22, 22, 20, 0.045);
+      --rail-active-stage: rgba(184, 59, 40, 0.09);
+      --rail-active-task: rgba(184, 59, 40, 0.11);
+      --rail-border: #DDD7CA;
+      --rail-ink: #161614;
+      --rail-muted: #6C675E;
+      --rail-accent: #B83B28;
+      --desk-bg: #F6F3EC;
+      --strip-bg: #F6F3EC;
+      --sheet-bg: #FCFBF8;
+      --input-bg: #FCFBF8;
+      --ink: #161614;
+      --ink-secondary: #3E3B35;
+      --ink-muted: #6E6960;
+      --hairline: #DDD7CA;
+      --hairline-strong: #C5BEB0;
+      --accent: #B83B28;
+      --accent-soft: rgba(184, 59, 40, 0.1);
+      --cta-bg: #A93524;
+      --cta-hover: #8E2B1C;
+      --cta-ink: #FFFDFB;
+      --chip-active-bg: #A93524;
+      --chip-active-ink: #FFFDFB;
+      --toggle-on: #A93524;
+      --success: #226646;
+      --warn: #A04E18;
+      --warn-bg: rgba(184, 59, 40, 0.09);
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -81,36 +109,14 @@
 
     body {
       margin: 0;
+      min-height: 100vh;
       font-family: var(--font-sans);
-      background: var(--paper);
+      background-color: var(--canvas-bg);
+      background-image: var(--paper-grain);
       color: var(--ink);
-      line-height: 1.55;
-      font-size: 15px;
+      font-size: 14.5px;
+      line-height: 1.6;
       -webkit-font-smoothing: antialiased;
-    }
-
-    .skip-link {
-      position: absolute;
-      left: -9999px;
-      top: 8px;
-      z-index: 100;
-      padding: 8px 14px;
-      background: var(--accent);
-      color: var(--accent-ink);
-      border-radius: var(--radius-sm);
-      font-weight: 600;
-      text-decoration: none;
-    }
-    .skip-link:focus { left: 14px; }
-
-    :focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 2px;
-    }
-
-    button, a, input, textarea {
-      touch-action: manipulation;
-      font-family: inherit;
     }
 
     .sr-only {
@@ -121,1029 +127,1650 @@
       margin: -1px;
       overflow: hidden;
       clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
       border: 0;
     }
 
-    /* Top Header */
-    .topbar {
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 10px;
+      z-index: 200;
+      padding: 8px 14px;
+      background: var(--cta-bg);
+      color: var(--cta-ink);
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .skip-link:focus { left: 12px; }
+
+    .ico {
+      width: 15px;
+      height: 15px;
+      flex: none;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.85;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* ================= Paper Theme Masthead ================= */
+    .paper-masthead {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      height: 56px;
+      padding: 0 24px;
+      background-color: var(--canvas-bg);
+      background-image: var(--paper-grain);
+      border-bottom: 1px solid var(--hairline-strong);
+      box-shadow: inset 0 -3px 0 0 var(--canvas-bg), inset 0 -4px 0 0 var(--hairline);
       position: sticky;
       top: 0;
       z-index: 40;
-      min-height: var(--header-h);
-      background: var(--surface);
-      border-bottom: 1px solid var(--hairline);
-      padding: 8px 20px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px 16px;
     }
+    html[data-theme="paper"] .paper-masthead { display: flex; }
 
-    .brand {
+    .masthead-brand {
       display: flex;
       align-items: center;
       gap: 10px;
       min-width: 0;
     }
-
-    .brand-mark {
-      width: 30px;
-      height: 30px;
-      border-radius: var(--radius-sm);
-      background: var(--accent-soft);
-      border: 1px solid var(--accent-border);
-      color: var(--accent);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
+    .masthead-brand .brand-sep {
+      width: 1px;
+      height: 16px;
+      background: var(--hairline-strong);
     }
-
-    .brand-copy {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      gap: 4px 10px;
-      min-width: 0;
-    }
-
-    .brand-title {
+    .masthead-wordmark {
       font-family: var(--font-serif);
+      font-size: 1.2rem;
       font-weight: 700;
-      font-size: 1.08rem;
       letter-spacing: -0.01em;
       color: var(--ink);
-    }
-
-    .brand-sub {
-      font-size: 0.84rem;
-      color: var(--ink-muted);
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 48vw;
     }
-
-    .topbar-actions {
+    .masthead-tabs {
       display: flex;
       align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
+      gap: 6px;
+      height: 100%;
     }
-
-    /* Buttons */
-    .btn {
-      border: 1px solid var(--hairline);
-      background: var(--surface);
-      color: var(--ink-secondary);
-      padding: 6px 12px;
-      min-height: 34px;
-      border-radius: var(--radius-sm);
-      cursor: pointer;
-      font-size: 0.84rem;
-      font-weight: 500;
-      text-decoration: none;
+    .masthead-tab {
+      position: relative;
+      height: 100%;
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
-    }
-    .btn:hover {
-      background: var(--surface-subtle);
-      border-color: var(--hairline-strong);
-      color: var(--ink);
-    }
-
-    .btn-icon {
-      padding: 6px 9px;
-      min-width: 34px;
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: var(--accent-ink);
-      font-weight: 600;
-    }
-    .btn-primary:hover {
-      background: var(--accent-hover);
-      border-color: var(--accent-hover);
-      color: var(--accent-ink);
-    }
-
-    .btn-copied {
-      background: var(--success);
-      border-color: var(--success);
-      color: var(--accent-ink);
-    }
-
-    .btn-ghost {
-      border-color: transparent;
+      padding: 0 14px;
+      border: none;
       background: transparent;
-      color: var(--ink-muted);
-    }
-    .btn-ghost:hover {
-      background: var(--surface-subtle);
-      border-color: transparent;
-      color: var(--ink);
-    }
-
-    svg.ico {
-      width: 15px;
-      height: 15px;
-      flex-shrink: 0;
-      stroke: currentColor;
-      fill: none;
-      stroke-width: 1.7;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
-
-    /* Container */
-    .page-shell {
-      max-width: 1460px;
-      margin: 0 auto;
-      padding: 16px 20px 44px;
-    }
-
-    /* State Diagnostic Strip */
-    .diagnostic-strip {
-      background: var(--surface);
-      border: 1px solid var(--hairline);
-      border-radius: var(--radius-lg);
-      padding: 12px 16px;
-      margin-bottom: 16px;
-      min-width: 0;
-      overflow: hidden;
-    }
-
-    .diag-top {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px 14px;
-    }
-
-    .diag-prompt {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      color: var(--ink);
-      min-width: 0;
-    }
-    .diag-prompt svg.ico { color: var(--accent); }
-
-    .diag-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
-    }
-
-    .state-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 11px;
-      min-height: 34px;
-      border-radius: 999px;
-      border: 1px solid var(--hairline);
-      background: var(--surface-subtle);
       color: var(--ink-secondary);
-      font-size: 0.82rem;
+      font-family: inherit;
+      font-size: 0.94rem;
       font-weight: 500;
       cursor: pointer;
-      transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
     }
-    .state-pill:hover {
-      border-color: var(--accent-border);
-      color: var(--ink);
-      background: var(--accent-soft);
-    }
-    .state-pill[aria-pressed="true"] {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: var(--accent-ink);
+    .masthead-tab:hover { color: var(--ink); }
+    .masthead-tab.active {
+      color: var(--accent);
       font-weight: 600;
     }
-
-    .diag-drawer {
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px solid var(--hairline);
-      display: grid;
-      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-      gap: 14px 20px;
-      align-items: start;
+    .masthead-tab.active::after {
+      content: "";
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 3px;
+      height: 2.5px;
+      background: var(--accent);
     }
-    .diag-drawer > * { min-width: 0; }
-    .diag-drawer[hidden] { display: none; }
-
-    .diag-advice-head {
+    .masthead-sep {
+      width: 1px;
+      height: 15px;
+      background: var(--hairline-strong);
+    }
+    .masthead-right {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 6px;
+      gap: 10px;
+      font-size: 0.88rem;
     }
-
-    .diag-badge {
+    .ghost-link-btn {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: var(--accent);
-      background: var(--accent-soft);
-      border: 1px solid var(--accent-border);
-      padding: 2px 9px;
-      border-radius: 999px;
+      padding: 5px 8px;
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 500;
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .ghost-link-btn:hover { color: var(--accent); background: var(--accent-soft); }
+
+    /* ================= Mobile Header ================= */
+    .mobile-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      height: 52px;
+      padding: 0 14px;
+      background: var(--rail-bg);
+      color: var(--rail-ink);
+      border-bottom: 1px solid var(--rail-border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .mobile-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .mobile-brand-name {
+      font-family: var(--font-serif);
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--rail-ink);
+      white-space: nowrap;
+    }
+    .mobile-icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 34px;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--rail-border);
+      background: var(--rail-surface);
+      color: var(--rail-ink);
+      font-family: inherit;
+      font-size: 0.8rem;
+      cursor: pointer;
     }
 
+    /* ================= Root App Shell ================= */
+    .app-shell {
+      display: grid;
+      grid-template-columns: 272px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+    html[data-theme="paper"] .app-shell {
+      min-height: calc(100vh - 56px);
+    }
+
+    /* ================= Left Spine Sidebar ================= */
+    .spine-rail {
+      display: flex;
+      flex-direction: column;
+      background: var(--rail-bg);
+      color: var(--rail-ink);
+      border-right: 1px solid var(--rail-border);
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: hidden;
+      z-index: 30;
+    }
+    html[data-theme="paper"] .spine-rail {
+      top: 56px;
+      height: calc(100vh - 56px);
+      background-image: var(--paper-grain);
+    }
+
+    .spine-brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 18px 18px 14px;
+    }
+    html[data-theme="paper"] .spine-brand { display: none; }
+
+    .brand-nib {
+      width: 28px;
+      height: 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--rail-accent);
+      flex: none;
+    }
+    .brand-text-col {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+      min-width: 0;
+    }
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: 1.12rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--rail-ink);
+    }
+    .brand-ver {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--rail-muted);
+      margin-top: 2px;
+    }
+
+    .spine-search-wrap {
+      padding: 0 16px 12px;
+      position: relative;
+    }
+    html[data-theme="paper"] .spine-search-wrap {
+      padding-top: 10px;
+    }
+
+    .spine-index-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding: 6px 18px 8px;
+      border-bottom: 1px solid var(--rail-border);
+    }
+    html[data-theme="paper"] .spine-index-head {
+      order: -1;
+      padding-top: 16px;
+      padding-bottom: 8px;
+      border-bottom: none;
+    }
+    .spine-index-title {
+      font-family: var(--font-serif);
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--rail-ink);
+    }
+    .spine-index-count {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--rail-muted);
+    }
+
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .search-ico {
+      position: absolute;
+      left: 11px;
+      color: var(--rail-muted);
+      pointer-events: none;
+    }
+    .search-input {
+      width: 100%;
+      height: 36px;
+      padding: 0 30px 0 33px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--rail-border);
+      background: var(--rail-surface);
+      color: var(--rail-ink);
+      font-family: inherit;
+      font-size: 0.84rem;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    .search-input::placeholder { color: var(--rail-muted); }
+    .search-input:focus { border-color: var(--rail-accent); }
+    .search-kbd {
+      position: absolute;
+      right: 8px;
+      width: 20px;
+      height: 20px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 4px;
+      border: 1px solid var(--rail-border);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--rail-muted);
+      pointer-events: none;
+    }
+
+    /* Accordion Stage List */
+    .stage-accordion {
+      flex: 1;
+      overflow-y: auto;
+      padding: 6px 10px 14px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--rail-border) transparent;
+    }
+    .stage-group {
+      border-bottom: 1px solid var(--rail-border);
+      padding: 2px 0;
+    }
+    .stage-group:last-child { border-bottom: none; }
+
+    .stage-trigger {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 10px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--rail-ink);
+      font-family: inherit;
+      font-size: 0.86rem;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.14s ease;
+    }
+    .stage-trigger:hover { background: var(--rail-hover); }
+    .stage-group.expanded > .stage-trigger,
+    .stage-group.has-active > .stage-trigger {
+      background: var(--rail-active-stage);
+    }
+    .stage-num {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--rail-muted);
+      width: 20px;
+      flex: none;
+    }
+    .stage-group.has-active > .stage-trigger .stage-num,
+    .stage-group.expanded > .stage-trigger .stage-num {
+      color: var(--rail-accent);
+    }
+    .stage-name {
+      flex: 1;
+      min-width: 0;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .stage-count {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--rail-muted);
+      flex: none;
+    }
+    .stage-chevron {
+      width: 13px;
+      height: 13px;
+      color: var(--rail-muted);
+      flex: none;
+      transition: transform 0.16s ease;
+    }
+    .stage-group.expanded > .stage-trigger .stage-chevron {
+      transform: rotate(90deg);
+      color: var(--rail-accent);
+    }
+
+    .stage-items {
+      display: none;
+      padding: 4px 0 8px 14px;
+    }
+    .stage-group.expanded > .stage-items { display: block; }
+
+    .task-item {
+      position: relative;
+      width: 100%;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      padding: 7px 10px 7px 12px;
+      margin: 2px 0;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--rail-muted);
+      font-family: inherit;
+      font-size: 0.82rem;
+      line-height: 1.4;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.13s ease, color 0.13s ease;
+    }
+    .task-item:hover {
+      background: var(--rail-hover);
+      color: var(--rail-ink);
+    }
+    .task-item.active {
+      background: var(--rail-active-task);
+      color: var(--rail-ink);
+      font-weight: 600;
+    }
+    .task-item.active::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 5px;
+      bottom: 5px;
+      width: 3px;
+      border-radius: 2px;
+      background: var(--rail-accent);
+    }
+    .task-id {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      opacity: 0.85;
+      flex: none;
+    }
+    .task-empty {
+      padding: 20px 12px;
+      font-size: 0.83rem;
+      color: var(--rail-muted);
+      text-align: center;
+    }
+
+    /* Sidebar Footer (Study Theme) */
+    .spine-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 11px 14px;
+      border-top: 1px solid var(--rail-border);
+      font-size: 0.79rem;
+    }
+    html[data-theme="paper"] .spine-footer { display: none; }
+
+    .spine-foot-btn {
+      border: none;
+      background: transparent;
+      color: var(--rail-muted);
+      font-family: inherit;
+      font-size: 0.78rem;
+      padding: 4px 6px;
+      border-radius: 5px;
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .spine-foot-btn:hover {
+      color: var(--rail-ink);
+      background: var(--rail-hover);
+    }
+    .spine-foot-sep {
+      color: var(--rail-border);
+      user-select: none;
+    }
+
+    /* ================= Main Workspace Canvas ================= */
+    .main-area {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      background-color: var(--desk-bg);
+      background-image: var(--paper-grain);
+    }
+
+    /* Top Diagnostic Strip */
+    .diag-bar-wrap {
+      padding: 16px 24px 0;
+    }
+    html[data-theme="paper"] .diag-bar-wrap {
+      padding: 0;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .diag-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+      padding: 11px 16px;
+      background: var(--strip-bg);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-md);
+    }
+    html[data-theme="paper"] .diag-bar {
+      border: none;
+      border-radius: 0;
+      padding: 12px 24px;
+    }
+
+    .diag-left {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-width: 0;
+    }
+    .diag-prompt-lbl {
+      font-family: var(--font-serif);
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-right: 4px;
+      white-space: nowrap;
+    }
+    .diag-pills {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .state-pill {
+      padding: 5px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--hairline-strong);
+      background: var(--input-bg);
+      color: var(--ink-secondary);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .state-pill:hover {
+      border-color: var(--accent);
+      color: var(--ink);
+    }
+    .state-pill[aria-pressed="true"] {
+      background: var(--chip-active-bg);
+      border-color: var(--chip-active-bg);
+      color: var(--chip-active-ink);
+      font-weight: 600;
+    }
+
+    .diag-right {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-left: 12px;
+      border-left: 1px solid var(--hairline-strong);
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+    }
+    .diag-rec-inline {
+      border: none;
+      background: transparent;
+      padding: 2px 4px;
+      color: var(--ink-secondary);
+      font-family: inherit;
+      font-size: 0.82rem;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+    .diag-rec-inline:hover {
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .diag-expand-btn {
+      border: 1px solid var(--hairline-strong);
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: inherit;
+      font-size: 0.76rem;
+      padding: 3px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+      margin-left: 4px;
+    }
+    .diag-expand-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Expandable Diagnosis Drawer */
+    .diag-drawer {
+      margin-top: 10px;
+      padding: 14px 18px;
+      background: var(--input-bg);
+      border: 1px solid var(--hairline);
+      border-left: 3px solid var(--accent);
+      border-radius: var(--radius-md);
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(260px, 0.9fr);
+      gap: 16px;
+      align-items: start;
+    }
+    html[data-theme="paper"] .diag-drawer {
+      margin: 0 24px 12px;
+      border-radius: var(--radius-sm);
+    }
+    .diag-drawer[hidden] { display: none; }
+    .diag-drawer-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .diag-badge {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--accent);
+      letter-spacing: 0.02em;
+    }
     .diag-summary {
       margin: 0 0 8px;
       font-size: 0.88rem;
       color: var(--ink);
-      font-weight: 500;
     }
-
     .diag-tips {
       margin: 0;
       padding-left: 18px;
       font-size: 0.83rem;
       color: var(--ink-secondary);
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
     }
-
+    .diag-tips li { margin: 4px 0; }
     .diag-actions-box {
-      background: var(--surface-elevated);
-      border: 1px solid var(--hairline);
-      border-radius: var(--radius-md);
-      padding: 10px 12px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      min-width: 0;
-      overflow: hidden;
+      gap: 9px;
+      padding-left: 16px;
+      border-left: 1px solid var(--hairline);
     }
-
     .diag-sublabel {
       font-size: 0.78rem;
       font-weight: 600;
       color: var(--ink-muted);
     }
-
     .diag-rec-links {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
     }
-
     .rec-btn {
-      font-size: 0.8rem;
       padding: 4px 10px;
-      min-height: 30px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--accent-border);
-      background: var(--accent-soft);
-      color: var(--accent);
+      border-radius: 5px;
+      border: 1px solid var(--hairline-strong);
+      background: var(--strip-bg);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.79rem;
       cursor: pointer;
-      font-weight: 600;
-      font-variant-numeric: tabular-nums;
-      transition: background-color 0.14s ease, color 0.14s ease;
     }
-    .rec-btn:hover {
-      background: var(--accent);
-      color: var(--accent-ink);
-    }
-
+    .rec-btn:hover { border-color: var(--accent); color: var(--accent); }
     .agent-cmd-row {
       display: flex;
       align-items: center;
       gap: 8px;
-      justify-content: space-between;
-      border-top: 1px dashed var(--hairline);
-      padding-top: 8px;
-      margin-top: 2px;
-      min-width: 0;
+      padding: 8px 10px;
+      background: var(--strip-bg);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-sm);
     }
-
     .agent-cmd-preview {
+      flex: 1;
+      min-width: 0;
       font-family: var(--font-mono);
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       color: var(--ink-secondary);
+      white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      white-space: nowrap;
+    }
+
+    /* ================= Two-Column Studio Desk ================= */
+    .studio-grid {
       flex: 1;
-      min-width: 0;
-    }
-
-    #copyAgentBtn {
-      flex-shrink: 0;
-      white-space: nowrap;
-    }
-
-    /* Three-Column Workbench */
-    .workbench {
       display: grid;
-      grid-template-columns: 292px minmax(340px, 1fr) minmax(390px, 1.05fr);
-      gap: 16px;
+      grid-template-columns: minmax(0, 1.06fr) minmax(350px, 0.94fr);
+      gap: 24px;
+      padding: 22px 24px 28px;
       align-items: start;
-    }
-
-    .pane {
-      background: var(--surface);
-      border: 1px solid var(--hairline);
-      border-radius: var(--radius-lg);
-      min-width: 0;
-    }
-
-    /* Left Rail */
-    .nav-rail {
-      position: sticky;
-      top: calc(var(--header-h) + 14px);
-      max-height: calc(100vh - var(--header-h) - 30px);
-      display: flex;
-      flex-direction: column;
-      padding: 12px;
-    }
-
-    .search-wrap {
-      position: relative;
-      margin-bottom: 10px;
-    }
-
-    .search-ico {
-      position: absolute;
-      left: 10px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--ink-muted);
-      pointer-events: none;
-    }
-
-    .search-input {
-      width: 100%;
-      min-height: 36px;
-      padding: 7px 34px 7px 32px;
-      border: 1px solid var(--hairline);
-      border-radius: var(--radius-sm);
-      background: var(--surface-subtle);
-      color: var(--ink);
-      font-size: 0.86rem;
-      transition: border-color 0.14s ease, background-color 0.14s ease;
-    }
-    .search-input:focus {
-      background: var(--surface);
-      border-color: var(--accent);
-    }
-
-    .search-kbd {
-      position: absolute;
-      right: 9px;
-      top: 50%;
-      transform: translateY(-50%);
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      color: var(--ink-muted);
-      border: 1px solid var(--hairline);
-      border-radius: 4px;
-      padding: 1px 5px;
-      background: var(--surface);
-      pointer-events: none;
-    }
-
-    .stage-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px;
-      margin-bottom: 10px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--hairline);
-    }
-
-    .chip {
-      font-variant-numeric: tabular-nums;
-      font-size: 0.76rem;
-      padding: 4px 8px;
-      min-height: 28px;
-      border-radius: var(--radius-sm);
-      border: 1px solid transparent;
-      background: var(--surface-subtle);
-      color: var(--ink-muted);
-      cursor: pointer;
-      font-weight: 500;
-      transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
-    }
-    .chip:hover {
-      color: var(--ink);
-      border-color: var(--hairline);
-    }
-    .chip.active {
-      background: var(--accent-soft);
-      border-color: var(--accent-border);
-      color: var(--accent);
-      font-weight: 700;
-    }
-
-    .task-list {
-      overflow-y: auto;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      padding-right: 2px;
-    }
-
-    .task-item {
-      width: 100%;
-      text-align: left;
-      border: 1px solid transparent;
-      background: transparent;
-      padding: 8px 9px;
-      border-radius: var(--radius-sm);
-      cursor: pointer;
-      font-size: 0.85rem;
-      line-height: 1.38;
-      color: var(--ink-secondary);
-      display: flex;
-      align-items: flex-start;
-      gap: 7px;
-      transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
-    }
-    .task-item:hover {
-      background: var(--surface-subtle);
-      color: var(--ink);
-    }
-    .task-item.active {
-      background: var(--accent-soft);
-      border-color: var(--accent-border);
-      color: var(--ink);
-      font-weight: 600;
-    }
-
-    .task-id {
-      flex-shrink: 0;
-      min-width: 33px;
-      font-family: var(--font-mono);
-      font-variant-numeric: tabular-nums;
-      font-size: 0.78rem;
-      padding-top: 1px;
-      color: var(--ink-muted);
-    }
-    .task-item.active .task-id {
-      color: var(--accent);
-      font-weight: 700;
-    }
-
-    .task-empty {
-      padding: 20px 10px;
-      text-align: center;
-      color: var(--ink-muted);
-      font-size: 0.84rem;
     }
 
     /* Center Composer Pane */
     .composer-pane {
-      padding: 18px 20px 20px;
-    }
-
-    .composer-head {
       display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px 14px;
+      flex-direction: column;
+      min-width: 0;
+      padding: 4px 4px 0;
+    }
+    .composer-header {
       padding-bottom: 14px;
       border-bottom: 1px solid var(--hairline);
-      margin-bottom: 14px;
     }
-
-    .stage-pill {
-      display: inline-block;
-      font-size: 0.78rem;
-      font-weight: 600;
-      padding: 2px 9px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      border: 1px solid var(--accent-border);
-      color: var(--accent);
-      margin-bottom: 6px;
-      font-variant-numeric: tabular-nums;
-    }
-
     .task-heading {
       margin: 0;
       font-family: var(--font-serif);
-      font-size: 1.24rem;
-      line-height: 1.32;
+      font-size: 1.78rem;
+      font-weight: 700;
+      line-height: 1.28;
+      letter-spacing: -0.015em;
       color: var(--ink);
-      text-wrap: balance;
     }
-
     .stage-guidance {
       margin: 8px 0 0;
-      font-size: 0.83rem;
-      color: var(--ink-muted);
-      line-height: 1.48;
-      max-width: 68ch;
-    }
-
-    .options-bar {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      background: var(--surface-subtle);
-      border: 1px solid var(--hairline);
-      padding: 11px 13px;
-      border-radius: var(--radius-md);
-      margin-bottom: 16px;
-    }
-
-    .opt-check {
-      display: flex;
-      align-items: flex-start;
-      gap: 9px;
-      cursor: pointer;
-      font-size: 0.85rem;
+      font-size: 0.9rem;
       color: var(--ink-secondary);
-      line-height: 1.4;
-      user-select: none;
-    }
-    .opt-check input[type="checkbox"] {
-      margin-top: 2px;
-      width: 16px;
-      height: 16px;
-      accent-color: var(--accent);
-      cursor: pointer;
-      flex-shrink: 0;
+      line-height: 1.55;
     }
 
+    /* Paper Type Selector */
     .preset-row {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
-      gap: 6px;
-      padding-top: 8px;
-      margin-top: 2px;
-      border-top: 1px dashed var(--hairline);
+      flex-wrap: wrap;
+      gap: 6px 18px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--hairline);
     }
-
+    html[data-theme="paper"] .preset-row {
+      gap: 8px 10px;
+    }
     .preset-label {
-      font-size: 0.8rem;
+      font-size: 0.88rem;
       font-weight: 600;
-      color: var(--ink-muted);
-      margin-right: 2px;
+      color: var(--ink);
+      margin-right: 4px;
+    }
+    .preset-tab {
+      position: relative;
+      padding: 5px 4px;
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: color 0.14s ease;
+    }
+    .preset-tab:hover { color: var(--ink); }
+    .preset-tab.active {
+      color: #8D5A1C;
+      font-weight: 700;
+    }
+    .preset-tab.active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -15px;
+      height: 2.5px;
+      background: var(--accent);
     }
 
+    html[data-theme="paper"] .preset-tab {
+      padding: 5px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--hairline-strong);
+      background: var(--input-bg);
+      color: var(--ink-secondary);
+      font-size: 0.86rem;
+    }
+    html[data-theme="paper"] .preset-tab.active {
+      background: var(--chip-active-bg);
+      border-color: var(--chip-active-bg);
+      color: var(--chip-active-ink);
+      font-weight: 600;
+    }
+    html[data-theme="paper"] .preset-tab.active::after { display: none; }
+
+    /* Sample & Reset Action Strip */
+    .composer-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 16px 0 12px;
+    }
+    .sample-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--hairline-strong);
+      background: var(--input-bg);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.14s ease, color 0.14s ease, background 0.14s ease;
+    }
+    .sample-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .reset-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 0.82rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+    }
+    .reset-btn:hover { color: var(--ink); background: var(--accent-soft); }
+
+    /* Dynamic Form Fields */
     .fields-grid {
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
     }
-
     .field-card {
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 6px;
     }
-
     .field-label-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
     }
-
     .field-label-row label {
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       font-weight: 600;
-      color: var(--ink);
-      cursor: pointer;
+      color: var(--ink-secondary);
     }
-
     .field-state-dot {
-      font-size: 0.74rem;
-      font-weight: 500;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
       color: var(--ink-muted);
-      padding: 1px 7px;
-      border-radius: 999px;
-      background: var(--surface-subtle);
     }
     .field-state-dot.filled {
-      color: var(--accent);
-      background: var(--accent-soft);
+      color: var(--success);
+      font-weight: 600;
     }
-
-    .field-card input,
+    .field-card input[type="text"],
     .field-card textarea {
       width: 100%;
-      padding: 9px 11px;
-      border: 1px solid var(--hairline);
-      border-radius: var(--radius-sm);
-      background: var(--paper);
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--hairline-strong);
+      background: var(--input-bg);
       color: var(--ink);
-      font-size: 0.89rem;
-      line-height: 1.5;
+      font-family: inherit;
+      font-size: 0.92rem;
+      line-height: 1.65;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .field-card textarea {
       resize: vertical;
-      transition: border-color 0.14s ease, background-color 0.14s ease;
+      min-height: 110px;
+    }
+    .field-card textarea.spacious {
+      min-height: 220px;
     }
     .field-card input:focus,
     .field-card textarea:focus {
-      background: var(--surface);
       border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
     }
 
-    /* Right Preview Sheet */
-    .preview-pane {
-      position: sticky;
-      top: calc(var(--header-h) + 14px);
-      padding: 16px 18px 18px;
+    /* Tactile Pill Toggle Switches */
+    .toggles-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px 24px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--hairline);
+    }
+    .switch-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+      font-size: 0.86rem;
+      color: var(--ink-secondary);
+    }
+    .switch-item input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .switch-track {
+      position: relative;
+      width: 38px;
+      height: 21px;
+      border-radius: 999px;
+      background: var(--hairline-strong);
+      transition: background 0.18s ease;
+      flex: none;
+    }
+    .switch-track::after {
+      content: "";
+      position: absolute;
+      top: 2.5px;
+      left: 2.5px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+      transition: transform 0.18s ease;
+    }
+    .switch-item input:checked + .switch-track {
+      background: var(--toggle-on);
+    }
+    .switch-item input:checked + .switch-track::after {
+      transform: translateX(17px);
+    }
+    .switch-item input:focus-visible + .switch-track {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* ================= Right Manuscript Proof Sheet ================= */
+    .preview-sheet {
       display: flex;
       flex-direction: column;
-      gap: 11px;
+      background-color: var(--sheet-bg);
+      background-image: var(--paper-grain);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-lg);
+      padding: 22px 24px 18px;
+      position: sticky;
+      top: 18px;
+    }
+    html[data-theme="paper"] .preview-sheet {
+      top: 72px;
+      border-radius: var(--radius-md);
+      box-shadow: 0 2px 10px rgba(22, 22, 20, 0.04);
     }
 
-    .preview-top {
+    .sheet-head {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+      margin-bottom: 14px;
     }
-
-    .preview-title-group {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      min-width: 0;
-    }
-
-    .preview-title {
-      font-size: 0.94rem;
+    .sheet-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 1.24rem;
       font-weight: 700;
       color: var(--ink);
-      margin: 0;
     }
-
-    .preview-metrics {
-      font-size: 0.78rem;
-      color: var(--ink-muted);
-      font-variant-numeric: tabular-nums;
+    .sheet-meta {
       display: flex;
       align-items: center;
       gap: 8px;
-      flex-wrap: wrap;
     }
+    .char-stamp {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+    .mode-mini-btn {
+      border: 1px solid var(--hairline-strong);
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 0.74rem;
+      padding: 2px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .mode-mini-btn:hover { color: var(--ink); border-color: var(--accent); }
 
-    .metric-pill {
+    .cta-primary {
+      width: 100%;
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      padding: 1px 7px;
-      border-radius: 999px;
-      background: var(--surface-subtle);
+      justify-content: center;
+      gap: 8px;
+      height: 44px;
+      padding: 0 18px;
+      border: none;
+      border-radius: var(--radius-md);
+      background: var(--cta-bg);
+      color: var(--cta-ink);
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.08s ease;
     }
-    .metric-pill.warn {
-      background: var(--warn-soft);
-      color: var(--warn);
-      border: 1px solid var(--warn-border);
-    }
-    .metric-pill.ready {
-      background: var(--accent-soft);
-      color: var(--accent);
-      border: 1px solid var(--accent-border);
+    .cta-primary:hover { background: var(--cta-hover); }
+    .cta-primary:active { transform: translateY(1px); }
+    .cta-primary.copied { background: var(--success); }
+
+    html[data-theme="paper"] .cta-wrap-study { display: none; }
+    .cta-paper-inline { display: none; }
+    html[data-theme="paper"] .cta-paper-inline {
+      display: inline-flex;
+      width: auto;
+      height: 36px;
+      padding: 0 16px;
+      font-size: 0.86rem;
+      border-radius: var(--radius-sm);
     }
 
-    .preview-box {
+    .sheet-status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--hairline);
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+    }
+    .status-pill-inline {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--warn);
+    }
+    .status-pill-inline.ready {
+      color: var(--success);
+      font-weight: 600;
+    }
+
+    /* Editorial Structured Proof Body */
+    .proof-body {
+      max-height: 420px;
+      overflow-y: auto;
+      padding: 6px 2px 10px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--hairline-strong) transparent;
+    }
+    .proof-section {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--hairline);
+    }
+    .proof-section:last-child { border-bottom: none; }
+    .proof-sec-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 7px;
+      font-family: var(--font-serif);
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .proof-sec-head::before {
+      content: "";
+      width: 3px;
+      height: 15px;
+      border-radius: 1.5px;
+      background: var(--accent);
+      flex: none;
+    }
+    .proof-sec-text {
+      margin: 0;
+      font-size: 0.855rem;
+      line-height: 1.68;
+      color: var(--ink-secondary);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .token-pending {
+      display: inline;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--warn-bg);
+      color: var(--warn);
+      font-family: var(--font-mono);
+      font-size: 0.8em;
+    }
+
+    .raw-preview-textarea {
       width: 100%;
-      min-height: 300px;
-      height: calc(100vh - 348px);
-      max-height: 560px;
-      padding: 14px 15px;
-      border: 1px solid var(--hairline);
-      border-left: 3px solid var(--accent);
-      border-radius: var(--radius-md);
-      background: var(--surface-elevated);
+      min-height: 360px;
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--hairline-strong);
+      background: var(--input-bg);
       color: var(--ink);
       font-family: var(--font-mono);
-      font-size: 0.82rem;
-      line-height: 1.62;
+      font-size: 0.8rem;
+      line-height: 1.6;
       resize: vertical;
     }
+    .raw-preview-textarea[hidden] { display: none; }
+    .proof-body[hidden] { display: none; }
 
+    /* Bottom Quick-Send Row */
     .quick-send-bar {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
-      gap: 6px;
-      padding-top: 2px;
+      flex-wrap: wrap;
+      gap: 6px 10px;
+      margin-top: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--hairline);
+      font-size: 0.82rem;
     }
-
     .quick-send-label {
-      font-size: 0.77rem;
-      color: var(--ink-muted);
-      font-weight: 500;
-      margin-right: 2px;
+      color: var(--ink);
+      font-weight: 600;
+      padding-bottom: 2px;
+      border-bottom: 1.5px solid var(--cta-bg);
+      margin-right: 4px;
     }
-
     .ai-chip {
-      font-size: 0.77rem;
-      padding: 4px 9px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--hairline);
-      background: var(--surface);
       color: var(--ink-secondary);
       text-decoration: none;
       font-weight: 500;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+      padding: 2px 5px;
+      border-radius: 4px;
+      transition: color 0.14s ease, background 0.14s ease;
     }
     .ai-chip:hover {
-      border-color: var(--accent-border);
+      color: var(--accent);
       background: var(--accent-soft);
-      color: var(--accent);
     }
-
-    .notice {
-      font-size: 0.78rem;
-      color: var(--ink-muted);
-      line-height: 1.45;
-      border-top: 1px solid var(--hairline);
-      padding-top: 9px;
+    .ai-dot {
+      color: var(--hairline-strong);
+      user-select: none;
     }
-
     .live-toast {
+      min-height: 18px;
+      margin-top: 8px;
       font-size: 0.8rem;
-      color: var(--accent);
-      min-height: 1.2em;
       font-weight: 500;
+      color: var(--success);
+    }
+    .privacy-note {
+      margin-top: 6px;
+      font-size: 0.75rem;
+      line-height: 1.5;
+      color: var(--ink-muted);
     }
 
-    /* Mobile Copy Dock */
+    /* ================= Agent & Templates Modal ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: rgba(16, 24, 20, 0.56);
+      backdrop-filter: blur(2px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop[hidden] { display: none; }
+    .modal-card {
+      width: 100%;
+      max-width: 760px;
+      max-height: 86vh;
+      overflow-y: auto;
+      background: var(--desk-bg);
+      color: var(--ink);
+      border: 1px solid var(--hairline-strong);
+      border-radius: var(--radius-lg);
+      padding: 24px 26px;
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.22);
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--hairline);
+      margin-bottom: 16px;
+    }
+    .modal-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--hairline-strong);
+      background: transparent;
+      color: var(--ink-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .modal-close:hover { color: var(--accent); border-color: var(--accent); }
+    .host-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .host-pill {
+      padding: 4px 11px;
+      border-radius: 5px;
+      border: 1px solid var(--hairline-strong);
+      background: var(--input-bg);
+      color: var(--ink-secondary);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .host-pill.active {
+      background: var(--chip-active-bg);
+      border-color: var(--chip-active-bg);
+      color: var(--chip-active-ink);
+    }
+    .cmd-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      background: var(--sheet-bg);
+      border: 1px solid var(--hairline-strong);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      overflow-x: auto;
+    }
+    .modal-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .modal-mini-card {
+      padding: 12px 14px;
+      background: var(--input-bg);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-md);
+      font-size: 0.82rem;
+    }
+    .modal-mini-card h4 {
+      margin: 0 0 6px;
+      font-family: var(--font-serif);
+      font-size: 0.94rem;
+      color: var(--ink);
+    }
+    .modal-mini-card p {
+      margin: 0;
+      color: var(--ink-secondary);
+      line-height: 1.55;
+    }
+    .modal-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--hairline);
+      font-size: 0.84rem;
+    }
+    .modal-links a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .modal-links a:hover { text-decoration: underline; }
+
+    /* ================= Mobile Drawer & Sticky Dock ================= */
+    .drawer-scrim {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(10, 18, 15, 0.5);
+    }
+    .drawer-scrim.open { display: block; }
+
     .mobile-dock {
       display: none;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 45;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--desk-bg);
+      border-top: 1px solid var(--hairline-strong);
+      box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08);
+    }
+    .mobile-dock-meta {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+    .mobile-dock .cta-primary {
+      width: auto;
+      height: 38px;
+      padding: 0 16px;
+      font-size: 0.86rem;
     }
 
-    /* Responsive Breakpoints */
-    @media (max-width: 1179px) {
-      .workbench {
-        grid-template-columns: 282px minmax(0, 1fr);
+    @media (max-width: 1120px) {
+      .studio-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 18px;
       }
-      .nav-rail {
-        grid-row: 1 / span 2;
-      }
-      .preview-pane {
+      .preview-sheet {
         position: static;
       }
-      .preview-box {
-        height: 330px;
-        min-height: 260px;
-      }
       .diag-drawer {
         grid-template-columns: minmax(0, 1fr);
+      }
+      .diag-actions-box {
+        padding-left: 0;
+        padding-top: 12px;
+        border-left: none;
+        border-top: 1px solid var(--hairline);
       }
     }
 
-    @media (max-width: 899px) {
-      .page-shell {
-        padding: 12px 12px calc(86px + env(safe-area-inset-bottom));
-      }
-      .topbar {
-        padding: 8px 12px;
-      }
-      .brand-sub {
-        display: none;
-      }
-      .diagnostic-strip {
-        padding: 12px;
-      }
-      .diag-drawer {
+    @media (max-width: 860px) {
+      html[data-theme="paper"] .paper-masthead { display: none; }
+      .mobile-bar { display: flex; }
+      .app-shell {
         grid-template-columns: minmax(0, 1fr);
-        gap: 12px;
+        min-height: calc(100vh - 52px);
       }
-      .diag-summary,
-      .diag-tips li {
-        overflow-wrap: anywhere;
+      .spine-rail {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: min(300px, 86vw);
+        height: 100vh;
+        transform: translateX(-105%);
+        transition: transform 0.22s ease;
+        z-index: 70;
       }
-      .agent-cmd-row {
-        flex-direction: column;
-        align-items: stretch;
+      html[data-theme="paper"] .spine-rail {
+        top: 0;
+        height: 100vh;
       }
-      .agent-cmd-row .btn {
+      html[data-theme="paper"] .spine-brand,
+      html[data-theme="paper"] .spine-footer {
+        display: flex;
+      }
+      .spine-rail.open {
+        transform: translateX(0);
+      }
+      .diag-bar-wrap { padding: 12px 14px 0; }
+      .diag-right {
+        padding-left: 0;
+        border-left: none;
         width: 100%;
       }
-      .workbench {
-        grid-template-columns: minmax(0, 1fr);
-      }
-      .nav-rail {
-        position: static;
-        max-height: none;
-      }
-      .task-list {
-        max-height: 240px;
-      }
-      .composer-pane,
-      .preview-pane {
-        padding: 14px;
-      }
-      .mobile-dock {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        position: fixed;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        z-index: 45;
-        background: var(--surface);
-        border-top: 1px solid var(--hairline);
-        padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
-      }
-      .mobile-dock-meta {
-        font-size: 0.8rem;
-        color: var(--ink-muted);
-        font-variant-numeric: tabular-nums;
-        min-width: 0;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        transition-duration: 0.01ms !important;
-        scroll-behavior: auto !important;
-      }
+      .studio-grid { padding: 16px 14px 86px; }
+      .task-heading { font-size: 1.42rem; }
+      .preview-sheet { padding: 16px 16px 14px; }
+      .modal-grid { grid-template-columns: minmax(0, 1fr); }
+      .mobile-dock { display: flex; }
     }
   </style>
 </head>
 <body>
-  <a class="skip-link" id="skipLink" href="#composerSection">跳到任务编辑区</a>
+  <a href="#composerSection" class="skip-link" id="skipLink">跳到任务编辑区</a>
 
-  <header class="topbar">
-    <div class="brand">
-      <span class="brand-mark" aria-hidden="true">
-        <svg class="ico" viewBox="0 0 24 24"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg>
-      </span>
-      <div class="brand-copy">
-        <span class="brand-title" translate="no">AI-prompts-writing</span>
-        <span class="brand-sub" id="subtitleText">自动判断写作状态 · 给出写作建议 · 辅助全流程写稿改稿（43 项提示词）</span>
-      </div>
+  <!-- Paper Theme Editorial Masthead -->
+  <header class="paper-masthead" id="paperMasthead">
+    <div class="masthead-brand">
+      <svg class="ico" style="width:20px;height:20px;color:var(--ink)" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/>
+      </svg>
+      <span class="brand-sep" aria-hidden="true"></span>
+      <span class="masthead-wordmark">AI-prompts-writing</span>
     </div>
-
-    <div class="topbar-actions">
-      <button class="btn" id="langBtn" type="button" aria-label="Switch interface language">
-        <svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-        <span id="langBtnText">English</span>
-      </button>
-
-      <button class="btn btn-icon" id="themeBtn" type="button" aria-label="切换浅色或深色主题" title="切换浅色 / 深色主题">
-        <svg class="ico" id="themeIconSun" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
-        <svg class="ico" id="themeIconMoon" aria-hidden="true" viewBox="0 0 24 24" style="display:none"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-      </button>
-
-      <a class="btn" id="backLink" href="https://github.com/huh7i5/AI-prompts-writing#readme">
-        <svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
-        <span id="backText">GitHub 仓库</span>
-      </a>
+    <nav class="masthead-tabs" aria-label="视图切换">
+      <button type="button" class="masthead-tab active" id="tabWorkbenchBtn">在线工作台</button>
+      <span class="masthead-sep" aria-hidden="true"></span>
+      <button type="button" class="masthead-tab" id="tabAgentBtn">Agent 一键安装</button>
+    </nav>
+    <div class="masthead-right">
+      <button type="button" class="ghost-link-btn" id="mastheadLangBtn">中文 / EN</button>
+      <span class="masthead-sep" aria-hidden="true"></span>
+      <button type="button" class="ghost-link-btn" id="mastheadThemeBtn">墨绿书房</button>
+      <span class="masthead-sep" aria-hidden="true"></span>
+      <a class="ghost-link-btn" id="mastheadGithub" href="https://github.com/huh7i5/AI-prompts-writing" target="_blank" rel="noopener noreferrer">GitHub</a>
     </div>
   </header>
 
-  <div class="page-shell">
-    <!-- State Diagnostic Bar -->
-    <section class="diagnostic-strip" aria-labelledby="diagPromptLabel">
-      <div class="diag-top">
-        <div class="diag-prompt" id="diagPromptLabel">
-          <svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
-          <span id="diagHeading">不确定选哪条？点一下你手头的材料状态，直接看写作建议与推荐任务：</span>
-        </div>
-        <div class="diag-pills" id="diagPills" role="group" aria-labelledby="diagPromptLabel"></div>
-      </div>
+  <!-- Mobile Top Header -->
+  <header class="mobile-bar" id="mobileBar">
+    <div class="mobile-bar-left">
+      <button type="button" class="mobile-icon-btn" id="mobileMenuBtn" aria-label="打开任务目录">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg>
+        <span id="mobileMenuText">43 项任务</span>
+      </button>
+      <span class="mobile-brand-name">AI-prompts-writing</span>
+    </div>
+    <div style="display:flex;gap:6px;">
+      <button type="button" class="mobile-icon-btn" id="mobileThemeBtn">纸墨</button>
+      <button type="button" class="mobile-icon-btn" id="mobileLangBtn">EN</button>
+    </div>
+  </header>
 
-      <div class="diag-drawer" id="diagDrawer" hidden>
-        <div>
-          <div class="diag-advice-head">
-            <span class="diag-badge" id="diagBadge"></span>
-            <button type="button" class="btn btn-ghost btn-icon" id="diagCloseBtn" aria-label="收起写作状态建议">
-              <svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-            </button>
-          </div>
-          <p class="diag-summary" id="diagSummary"></p>
-          <ul class="diag-tips" id="diagTips"></ul>
-        </div>
+  <div class="drawer-scrim" id="drawerScrim"></div>
 
-        <div class="diag-actions-box">
-          <span class="diag-sublabel" id="diagRecLabel">推荐直达任务：</span>
-          <div class="diag-rec-links" id="diagRecLinks"></div>
-          <div class="agent-cmd-row">
-            <span class="agent-cmd-preview" id="diagAgentCmd" translate="no"></span>
-            <button type="button" class="btn" id="copyAgentBtn">
-              <svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
-              <span id="copyAgentText">复制 Agent 指令</span>
-            </button>
-          </div>
+  <div class="app-shell">
+    <!-- Left Full-Height Spine Sidebar -->
+    <aside class="spine-rail" id="navRail" aria-label="任务筛选与列表">
+      <div class="spine-brand">
+        <span class="brand-nib" aria-hidden="true">
+          <svg class="ico" style="width:24px;height:24px" viewBox="0 0 24 24">
+            <path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/>
+          </svg>
+        </span>
+        <div class="brand-text-col">
+          <span class="brand-title">AI-prompts-writing</span>
+          <span class="brand-ver">v1.0 · 学术写作工作台</span>
         </div>
       </div>
-    </section>
 
-    <!-- Main Workbench -->
-    <main class="workbench">
-      <!-- Left Rail -->
-      <aside class="pane nav-rail" id="navRail" aria-label="任务筛选与列表">
-        <div class="search-wrap">
-          <svg class="ico search-ico" aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          <label for="searchInput" class="sr-only" id="searchLabel">搜索提示词任务</label>
-          <input id="searchInput" class="search-input" type="search" autocomplete="off" spellcheck="false" placeholder="搜索任务、文献、润色…" />
+      <div class="spine-search-wrap">
+        <div class="search-box">
+          <svg class="ico search-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <label for="searchInput" class="sr-only" id="searchLabel">搜索任务</label>
+          <input id="searchInput" class="search-input" type="search" autocomplete="off" spellcheck="false" placeholder="搜索任务 / 降AI味 / 综述…" />
           <span class="search-kbd" aria-hidden="true">/</span>
         </div>
-        <div id="stageChips" class="stage-chips" role="group" aria-label="按阶段筛选"></div>
-        <div id="taskList" class="task-list" role="listbox" aria-label="43 项学术任务"></div>
-      </aside>
+      </div>
 
-      <!-- Center Composer -->
-      <section class="pane composer-pane" id="composerSection" tabindex="-1">
-        <div class="composer-head">
-          <div style="min-width:0; flex:1;">
-            <span id="stageBadge" class="stage-pill"></span>
-            <h1 id="taskHeading" class="task-heading"></h1>
-            <p id="stageGuidance" class="stage-guidance"></p>
+      <div class="spine-index-head">
+        <span class="spine-index-title" id="indexHeadTitle">任务索引</span>
+        <span class="spine-index-count" id="indexHeadCount">43 项</span>
+      </div>
+
+      <div class="stage-accordion" id="stageAccordion" role="navigation" aria-label="10 阶段 43 项任务目录"></div>
+
+      <div class="spine-footer">
+        <button type="button" class="spine-foot-btn" id="langBtn">中文 / EN</button>
+        <span class="spine-foot-sep" aria-hidden="true">|</span>
+        <button type="button" class="spine-foot-btn" id="themeBtn">温润纸墨</button>
+        <span class="spine-foot-sep" aria-hidden="true">|</span>
+        <button type="button" class="spine-foot-btn" id="agentBtn">Agent 模板</button>
+        <span class="spine-foot-sep" aria-hidden="true">|</span>
+        <a class="spine-foot-btn" id="backLink" href="https://github.com/huh7i5/AI-prompts-writing#readme" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </aside>
+
+    <!-- Main Right Canvas -->
+    <div class="main-area">
+      <!-- Top Calm Scenario Diagnosis Bar -->
+      <section class="diag-bar-wrap" aria-label="按当前写作状态定位推荐任务">
+        <div class="diag-bar">
+          <div class="diag-left">
+            <span class="diag-prompt-lbl" id="diagHeading">按手头材料快速定位：</span>
+            <div class="diag-pills" id="diagPills" role="group" aria-label="当前写作材料状态"></div>
           </div>
-          <button class="btn btn-ghost" id="resetBtn" type="button">
-            <svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
-            <span id="resetText">清空填写</span>
-          </button>
+          <div class="diag-right" id="diagRight"></div>
         </div>
 
-        <div class="options-bar">
-          <label class="opt-check" for="includeExtraChk">
-            <input type="checkbox" id="includeExtraChk" />
-            <span id="extraChkLabel">前置附带 14 条“补充写作要求”（更严格去 AI 腔与防幻觉）</span>
-          </label>
-          <label class="opt-check" for="rawPasteModeChk">
-            <input type="checkbox" id="rawPasteModeChk" />
-            <span id="rawPasteLabel">我有完整草稿或笔记，直接整段粘贴（跳过逐项分栏）</span>
-          </label>
+        <div class="diag-drawer" id="diagDrawer" hidden>
+          <div>
+            <div class="diag-drawer-top">
+              <span class="diag-badge" id="diagBadge"></span>
+              <button type="button" class="reset-btn" id="diagCloseBtn" aria-label="收起写作建议">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+              </button>
+            </div>
+            <p class="diag-summary" id="diagSummary"></p>
+            <ul class="diag-tips" id="diagTips"></ul>
+          </div>
+          <div class="diag-actions-box">
+            <span class="diag-sublabel" id="diagRecLabel">点击直接加载推荐任务：</span>
+            <div class="diag-rec-links" id="diagRecLinks"></div>
+            <div class="agent-cmd-row">
+              <span class="agent-cmd-preview" id="diagAgentCmd" translate="no"></span>
+              <button type="button" class="sample-btn" style="padding:5px 10px;font-size:0.76rem" id="copyAgentBtn">
+                <span id="copyAgentText">复制 Agent 指令</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Dual-Pane Composer + Manuscript Sheet -->
+      <main class="studio-grid">
+        <!-- Center Writing Composer -->
+        <section class="composer-pane" id="composerSection" tabindex="-1">
+          <div class="composer-header">
+            <h1 class="task-heading" id="taskHeading"></h1>
+            <p class="stage-guidance" id="stageGuidance"></p>
+          </div>
+
           <div class="preset-row" id="presetBar" role="group" aria-label="论文类型预设">
             <span class="preset-label" id="presetLabel">论文类型：</span>
           </div>
-        </div>
 
-        <div id="fieldsContainer" class="fields-grid"></div>
-      </section>
-
-      <!-- Right Preview -->
-      <aside class="pane preview-pane" id="previewPane" aria-label="完整提示词实时预览">
-        <div class="preview-top">
-          <div class="preview-title-group">
-            <h2 class="preview-title" id="previewLabel">完整提示词手稿（实时同步）</h2>
-            <div class="preview-metrics" id="previewMetrics"></div>
+          <div class="composer-toolbar">
+            <button type="button" class="sample-btn" id="loadSampleBtn">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+              <span id="loadSampleText">加载示例草稿试一试</span>
+            </button>
+            <button type="button" class="reset-btn" id="resetBtn">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+              <span id="resetText">清空内容</span>
+            </button>
           </div>
-          <button class="btn btn-primary" id="copyBtn" type="button">
-            <svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
-            <span id="copyBtnText">复制完整提示词</span>
-          </button>
-        </div>
 
-        <label for="previewOutput" class="sr-only" id="previewTextareaLabel">生成的完整提示词正文</label>
-        <textarea id="previewOutput" class="preview-box" readonly spellcheck="false"></textarea>
+          <div class="fields-grid" id="fieldsContainer"></div>
 
-        <div class="quick-send-bar" id="quickSendBar">
-          <span class="quick-send-label" id="quickSendLabel">复制并打开：</span>
-          <a class="ai-chip" data-ai="DeepSeek" href="https://chat.deepseek.com/" target="_blank" rel="noopener noreferrer">DeepSeek</a>
-          <a class="ai-chip" data-ai="ChatGPT" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT</a>
-          <a class="ai-chip" data-ai="Claude" href="https://claude.ai/" target="_blank" rel="noopener noreferrer">Claude</a>
-          <a class="ai-chip" data-ai="Kimi" href="https://www.kimi.com/" target="_blank" rel="noopener noreferrer">Kimi</a>
-          <a class="ai-chip" data-ai="豆包" href="https://www.doubao.com/" target="_blank" rel="noopener noreferrer">豆包</a>
-        </div>
+          <div class="toggles-row">
+            <label class="switch-item" for="includeExtraChk">
+              <input type="checkbox" id="includeExtraChk" />
+              <span class="switch-track" aria-hidden="true"></span>
+              <span id="extraChkLabel">附带 14 条严格防幻觉与去 AI 腔要求</span>
+            </label>
+            <label class="switch-item" for="rawPasteModeChk">
+              <input type="checkbox" id="rawPasteModeChk" />
+              <span class="switch-track" aria-hidden="true"></span>
+              <span id="rawPasteLabel">整段粘贴草稿模式</span>
+            </label>
+          </div>
+        </section>
 
-        <div id="liveStatus" class="live-toast" aria-live="polite"></div>
+        <!-- Right Structured Manuscript Sheet -->
+        <aside class="preview-sheet" id="previewPane" aria-label="实时提示词手稿预览">
+          <div class="sheet-head">
+            <h2 class="sheet-title" id="previewLabel">实时提示词手稿</h2>
+            <div class="sheet-meta">
+              <span class="char-stamp" id="charStamp">0 字</span>
+              <button type="button" class="mode-mini-btn" id="previewModeBtn">纯文本</button>
+              <button type="button" class="cta-primary cta-paper-inline" id="copyBtnPaper">
+                <span id="copyBtnPaperText">复制完整提示词</span>
+              </button>
+            </div>
+          </div>
 
-        <div id="privacyNotice" class="notice">
-          安全提醒：上传前请删除不需要的姓名、学号等个人信息；AI 输出的数字与参考文献请对照原文核实。
-        </div>
-      </aside>
-    </main>
+          <div class="cta-wrap-study">
+            <button type="button" class="cta-primary" id="copyBtn">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+              <span id="copyBtnText">复制完整提示词</span>
+            </button>
+          </div>
+
+          <div class="sheet-status-row">
+            <span id="sheetHintLabel">按节排版便于核对，点击复制即获完整纯文本</span>
+            <span class="status-pill-inline" id="fillStatusText"></span>
+          </div>
+
+          <div class="proof-body" id="proofBody"></div>
+          <label for="previewOutput" class="sr-only">生成的完整提示词纯文本</label>
+          <textarea id="previewOutput" class="raw-preview-textarea" readonly spellcheck="false" hidden></textarea>
+
+          <div class="quick-send-bar" id="quickSendBar">
+            <span class="quick-send-label" id="quickSendLabel">复制并打开</span>
+            <a class="ai-chip" data-ai="DeepSeek" href="https://chat.deepseek.com/" target="_blank" rel="noopener noreferrer">DeepSeek</a>
+            <span class="ai-dot" aria-hidden="true">·</span>
+            <a class="ai-chip" data-ai="ChatGPT" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT</a>
+            <span class="ai-dot" aria-hidden="true">·</span>
+            <a class="ai-chip" data-ai="Claude" href="https://claude.ai/" target="_blank" rel="noopener noreferrer">Claude</a>
+            <span class="ai-dot" aria-hidden="true">·</span>
+            <a class="ai-chip" data-ai="Kimi" href="https://www.kimi.com/" target="_blank" rel="noopener noreferrer">Kimi</a>
+            <span class="ai-dot" aria-hidden="true">·</span>
+            <a class="ai-chip" data-ai="豆包" href="https://www.doubao.com/" target="_blank" rel="noopener noreferrer">豆包</a>
+          </div>
+
+          <div id="liveStatus" class="live-toast" aria-live="polite"></div>
+          <div id="privacyNotice" class="privacy-note">上传前请删去个人隐私信息；AI 输出的数字与文献请核对原文。</div>
+        </aside>
+      </main>
+    </div>
   </div>
 
-  <!-- Mobile Sticky Bottom Bar -->
-  <div class="mobile-dock" id="mobileDock" aria-label="移动端快捷操作栏">
+  <!-- Agent One-Click Install & Verified Templates Modal -->
+  <div class="modal-backdrop" id="agentModal" hidden role="dialog" aria-modal="true" aria-labelledby="agentModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 class="modal-title" id="agentModalTitle">Agent 一键安装与权威模板规范</h3>
+        <button type="button" class="modal-close" id="agentModalClose" aria-label="关闭窗口">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <p id="agentModalIntro" style="margin:0 0 12px;font-size:0.88rem;color:var(--ink-secondary)">
+        克隆仓库后运行下方零依赖命令，即可自动挂载全部 1+4 写作工位（自动判断阶段、真文献查证、CSV 统计绘图、三线表 Word 与 LaTeX 导出）并执行自检：
+      </p>
+      <div class="host-tabs" id="hostTabs" role="group" aria-label="选择 Agent 宿主"></div>
+      <div class="cmd-box">
+        <code id="installCmdText">python scripts/install_skill.py install --host codex</code>
+        <button type="button" class="sample-btn" style="padding:5px 10px;font-size:0.78rem;flex:none" id="copyInstallCmdBtn">复制命令</button>
+      </div>
+      <div class="modal-grid">
+        <div class="modal-mini-card">
+          <h4 id="modalCard1Title">5 种内置论文工作区预设</h4>
+          <p id="modalCard1Body"><code>general</code> 通用 · <code>journal_en</code> 英文期刊 · <code>journal_zh</code> 中文核心 · <code>thesis_zh</code> 硕博大论文（GB/T 7713.1 跨章闭环） · <code>review</code> 文献综述。</p>
+        </div>
+        <div class="modal-mini-card">
+          <h4 id="modalCard2Title">Word 排版与 10 套权威 LaTeX 适配</h4>
+          <p id="modalCard2Body">Word 自动嵌 PNG/JPG 图、学术三线表、居中页码与章前分页；LaTeX 对接 <code>ctexbook</code>、<code>IEEEtran</code>、<code>elsarticle</code>、<code>sn-jnl</code> 及清华 <code>thuthesis</code>、北大 <code>pkuthss</code>、上交 <code>sjtuthesis</code>、中科大 <code>ustcthesis</code>（支持 <code>--template-tex</code> 接入任意本校模板）。</p>
+        </div>
+      </div>
+      <div class="modal-links">
+        <a href="https://github.com/huh7i5/AI-prompts-writing/blob/main/docs/agent-guide.md" target="_blank" rel="noopener noreferrer" id="modalLinkGuide">查看 Agent 完整命令手册 →</a>
+        <a href="https://github.com/huh7i5/AI-prompts-writing/blob/main/.agents/skills/paper-audit-submission/references/verified-latex-templates.md" target="_blank" rel="noopener noreferrer" id="modalLinkTex">查看权威模板来源清单 →</a>
+        <a href="https://github.com/huh7i5/AI-prompts-writing/releases/tag/v1.0.0" target="_blank" rel="noopener noreferrer" id="modalLinkRel">v1.0.0 发布说明 →</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Sticky Copy Dock -->
+  <div class="mobile-dock" id="mobileDock" aria-label="移动端快捷操作">
     <span class="mobile-dock-meta" id="mobileDockMeta"></span>
-    <button class="btn btn-primary" id="mobileCopyBtn" type="button">
-      <svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+    <button type="button" class="cta-primary" id="mobileCopyBtn">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
       <span id="mobileCopyText">复制完整提示词</span>
     </button>
   </div>
@@ -1155,9 +1782,9 @@
       zh: [
         {
           id: "idea",
-          label: "只有模糊想法",
+          label: "只有想法",
           badge: "状态诊断 · 01 选题聚焦",
-          summary: "你目前处在「有方向、缺研究边界」的起点。先收敛 3 个可核查的候选问题，不急着凑参考文献或下创新结论。",
+          summary: "你处在「有方向、缺研究边界」的起点。先收敛 3 个可核查的候选问题，不急着凑参考文献或下创新结论。",
           tips: [
             "写清手头能拿到的公开数据、样本或方法条件，用来筛掉做不出来的选题",
             "研究空白只作候选假设列出来，未查实文献前不写“前人从未研究”",
@@ -1170,75 +1797,75 @@
         },
         {
           id: "literature",
-          label: "在读文献 / PDF",
+          label: "在读PDF",
           badge: "状态诊断 · 02 文献与检索",
-          summary: "你已有想法或阅读资料，重点是「正反双向检索 + 严格标注读取深度（摘要 vs 全文）」，防止文献幻觉。",
+          summary: "重点是「正反双向检索 + 严格标注读取深度（摘要 vs 全文）」，防止文献幻觉和流水账综述。",
           tips: [
             "除了找支持自己想法的文章，也要主动搜反例和不同研究方法",
             "只读到摘要时注明限制，绝不替原论文补写具体实验设置或结果数字",
-            "相关工作围绕具体分歧与条件组织，避免写成“张三研究了 A，李四研究了 B”的流水账"
+            "相关工作围绕具体分歧与条件组织，避免逐篇罗列摘要"
           ],
           stage: "2",
-          primary: "2.2",
+          primary: "2.3",
           recommended: ["2.1", "2.2", "2.3"],
           agentCmd: "$ai-prompt-writing 请基于这些论文/PDF帮我做正反文献对比、标注页码锚点，并给出缺口建议与相关工作草稿：[粘贴材料或路径]"
         },
         {
           id: "evidence",
-          label: "有数据 / 推导 / 图表",
-          badge: "状态诊断 · 03–04 方案与证据账本",
-          summary: "正式成文前先做「论证与口径体检」：确认哪些结论站得住、哪些解释尚未排除，把图表单位与误差说清。",
+          label: "有CSV数据",
+          badge: "状态诊断 · 03–04 方案与证据体检",
+          summary: "正式动笔前先确认哪些结论站得住、哪些解释尚未排除，把图表单位与误差口径说清。",
           tips: [
             "严格区分“事前计划”和“看到结果后的探索分析”，不可把后者伪装成事前假设",
-            "区分百分点与相对百分比、标准差 SD 与标准误 SE，保留不占优的结果与限制",
+            "区分百分点与相对百分比、标准差 SD 与标准误 SE，保留不占优的结果",
             "未实际运行代码或绘图前，图表输出标为规划/待绘"
           ],
           stage: "4",
           primary: "4.2",
-          recommended: ["3.3", "3.4", "4.1", "4.2", "4.3"],
+          recommended: ["3.2", "3.4", "4.2", "4.3"],
           agentCmd: "$ai-prompt-writing 请检查这些数据/推导分别支持什么结论、存在哪些反例或替代解释，并规划图表：[粘贴数据或CSV]"
         },
         {
           id: "draft",
-          label: "有初稿要精修去AI味",
-          badge: "状态诊断 · 05–06 写作与去 AI 腔",
-          summary: "精修的核心是「去套话而不失严谨」：整理失衡结构、删掉空泛自谦，但把紧挨着发现的限制条件和数字口径保住。",
+          label: "初稿精修",
+          badge: "状态诊断 · 05–06 去套话与学术润色",
+          summary: "去 AI 味的核心是删掉空泛套话与无信息量自谦，同时死守紧挨着发现的限制条件和原始数字。",
           tips: [
-            "先用 6.1 检查章节是否都在回答同一个核心问题，再按句段润色",
+            "先用 6.1 检查章节是否围绕同一个核心问题，再按句段润色",
             "“仅、可能、未显著”这类必要限定词绝不能为了“去 AI 味”而盲目删掉",
-            "原句已经准确自然就直接保留，只做语法检查时不要顺手重写文风"
+            "原句已经准确自然就直接保留，只查语法时不要顺手重写文风"
           ],
           stage: "6",
           primary: "6.3",
-          recommended: ["5.3", "6.1", "6.2", "6.3", "6.5", "6.6"],
-          agentCmd: "$ai-prompt-writing 请先诊断这段草稿目前的问题与修改优先级，去除 AI 套话并保留所有原数字与限定条件：[粘贴草稿]"
+          recommended: ["6.3", "6.2", "6.1", "6.5"],
+          agentCmd: "$ai-prompt-writing 请先诊断这段草稿的问题与修改优先级，去除 AI 套话并保留所有原数字与限定条件：[粘贴草稿]"
         },
         {
           id: "review",
-          label: "准备投稿 / 收到审稿意见",
-          badge: "状态诊断 · 07–09 审计与返修闭环",
-          summary: "重点排查「摘要、正文、表格、图注」数字冲突；返修时明确区分已改、待补实验与不采纳理由。",
+          label: "审稿返修",
+          badge: "状态诊断 · 07–09 自查与返修闭环",
+          summary: "排查摘要、正文、表格的数字冲突；返修时明确区分已改、待补实验与不采纳理由。",
           tips: [
-            "部分章节发过来查出的 consistency 只代表所见部分一致，不可宣称全文核验无误",
-            "没有真实补充新实验数据时，绝不能把“审稿人建议补做”写成“我们已补充实验”",
-            "逐条建立“意见编号—修改位置—关联章同步更新”的可核对记录"
+            "部分章节查出的一致性只代表所见部分，不可宣称全文核验无误",
+            "没有真实补充新实验数据时，绝不能把“审稿人建议补做”写成“已补充实验”",
+            "逐条建立“意见编号—修改位置—跨章同步检查”记录表"
           ],
           stage: "9",
           primary: "9.2",
-          recommended: ["7.1", "7.4", "8.2", "8.4", "9.2", "9.3"],
+          recommended: ["7.1", "7.4", "9.2", "9.3"],
           agentCmd: "$ai-prompt-writing 请对照原文与审稿意见先评估修改策略，再同步改稿并写出逐条可核对回复：[粘贴稿件与意见]"
         }
       ],
       en: [
         {
           id: "idea",
-          label: "Rough idea only",
+          label: "Idea only",
           badge: "Stage Check · 01 Topic Scoping",
-          summary: "You are at the starting point with a broad direction. Narrow down 3 verifiable questions from your actual resources before drafting claims.",
+          summary: "Narrow down 3 verifiable questions from your real resources before drafting claims or inventing research gaps.",
           tips: [
-            "Inventory accessible data, time budget, and methods to filter out unfeasible topics early",
-            "Treat literature gaps as candidate questions—never assert 'nobody has studied this' before checking",
-            "Specify the exact subject, period, and comparison baseline when scope feels too wide"
+            "List accessible datasets, time budget, and methods to filter out unfeasible scopes early",
+            "Treat literature gaps as candidate questions until actually verified",
+            "Specify subject, period, and comparison baseline when scope feels broad"
           ],
           stage: "1",
           primary: "1.1",
@@ -1247,176 +1874,145 @@
         },
         {
           id: "literature",
-          label: "Reading papers / PDFs",
+          label: "Reading PDFs",
           badge: "Stage Check · 02 Literature Grounding",
-          summary: "Focus on balanced search queries (including counter-evidence) and distinguish abstract-level vs full-text reading depth.",
+          summary: "Run balanced queries (including counter-evidence) and separate abstract-only notes from full-text reading.",
           tips: [
             "Search for competing explanations and negative results, not just confirming papers",
-            "State clearly if you only have abstracts—never extrapolate full methods or numbers from memory",
-            "Synthesize Related Work around debates and conditions rather than paper-by-paper summaries"
+            "State clearly if you only have abstracts—never infer unverified methods or metrics",
+            "Synthesize Related Work around debates rather than paper-by-paper summaries"
           ],
           stage: "2",
-          primary: "2.2",
+          primary: "2.3",
           recommended: ["2.1", "2.2", "2.3"],
           agentCmd: "$ai-prompt-writing Compare these papers/PDFs, index page anchors, map genuine gaps, and draft Related Work: [paste materials]"
         },
         {
           id: "evidence",
-          label: "Have data / proofs / charts",
+          label: "Have CSV / Data",
           badge: "Stage Check · 03–04 Design & Evidence",
-          summary: "Lock down your claim-evidence mapping before drafting full prose: separate pre-planned vs exploratory checks and surface limitations.",
+          summary: "Verify what claims your data genuinely justify and keep adverse nuances and units intact before drafting.",
           tips: [
             "Keep percentage points distinct from relative % changes, and SD distinct from SE",
-            "Keep adverse metrics and alternative explanations next to the supported findings",
-            "Separate proposed plots or future experiments from completed results"
+            "Keep adverse metrics and alternative explanations next to supported findings",
+            "Separate proposed figures or future analyses from completed results"
           ],
           stage: "4",
           primary: "4.2",
-          recommended: ["3.3", "3.4", "4.1", "4.2", "4.3"],
+          recommended: ["3.2", "3.4", "4.2", "4.3"],
           agentCmd: "$ai-prompt-writing Audit what claims these CSV numbers/proofs justify, flag counterexamples, and plan figures: [paste data]"
         },
         {
           id: "draft",
-          label: "Draft needs polish & de-slop",
-          badge: "Stage Check · 05–06 Drafting & Polishing",
-          summary: "Cut template clichés and bloated hedging without stripping away essential scope limits, units, sample sizes, or adverse nuances.",
+          label: "Polish Draft",
+          badge: "Stage Check · 05–06 Anti-Slop Editing",
+          summary: "Remove template clichés and hollow apologies while preserving exact numbers, units, and scope qualifications.",
           tips: [
-            "Run 6.1 first if section order feels off; use 6.2/6.3 once structural flow is settled",
-            "Never remove words like 'may', 'only', or 'within' merely to sound less AI-like",
-            "Keep already accurate sentences unchanged; grammar-only checks should not rewrite style"
+            "Run 6.1 first if section flow feels off; use 6.3/6.2 once structure is sound",
+            "Never delete 'may', 'only', or 'within' merely to sound less AI-like",
+            "Keep already clear sentences unchanged"
           ],
           stage: "6",
           primary: "6.3",
-          recommended: ["5.3", "6.1", "6.2", "6.3", "6.5", "6.6"],
+          recommended: ["6.3", "6.2", "6.1", "6.5"],
           agentCmd: "$ai-prompt-writing Diagnose structural vs stylistic issues first, remove AI clichés, and keep all numbers & limits intact: [paste draft]"
         },
         {
           id: "review",
-          label: "Submission / reviewer comments",
+          label: "Peer Review",
           badge: "Stage Check · 07–09 Audit & Revision",
-          summary: "Scan cross-section numeric conflicts between abstract, body, and tables, and track exact comment-to-change evidence during revision.",
+          summary: "Scan cross-section numeric conflicts and map every reviewer point to concrete edits without claiming unrun experiments.",
           tips: [
-            "Limit any consistency claim strictly to sections and tables supplied in this session",
-            "Never turn 'reviewer requested extra experiments' into 'we added experiments' without data",
-            "Map each reviewer comment to exact revision quotes and downstream abstract/conclusion checks"
+            "Restrict consistency statements strictly to supplied sections and tables",
+            "Never turn 'reviewer asked for extra experiments' into completed results without data",
+            "Track abstract, table, and conclusion ripple edits explicitly"
           ],
           stage: "9",
           primary: "9.2",
-          recommended: ["7.1", "7.4", "8.2", "8.4", "9.2", "9.3"],
+          recommended: ["7.1", "7.4", "9.2", "9.3"],
           agentCmd: "$ai-prompt-writing Triage reviewer comments against current evidence, revise affected sections, and draft point-by-point replies: [paste]"
         }
       ]
     };
 
-    const STAGE_GUIDANCE = {
+    const STAGE_SHORT_NAMES = {
       zh: {
-        "1": "阶段建议：从既有条件倒推可回答的研究问题，输出候选方向与待查缺口，不预设空泛创新点。",
-        "2": "阶段建议：检索需兼顾反例与不同方法；仅读到摘要时标明边界，不把“未提到”写成学界空白。",
-        "3": "阶段建议：事前计划与事后探索严格区分；缺结果时只建大纲槽位，不编造待验证发现。",
-        "4": "阶段建议：每项主张对应原始来源、样本量、单位与未排除解释，先验算再规划图表。",
-        "5": "阶段建议：按既定主张与材料写段落，缺失数字标 [待补]，不替作者补充未测参数。",
-        "6": "阶段建议：去套话与空洞自谦的同时保留必要限定条件与原始数值，原句准确直接保留。",
-        "7": "阶段建议：仅在提供范围内做数字、引用与逻辑审计；发现冲突并列原文位置供作者裁定。",
-        "8": "阶段建议：按目标期刊规范核对材料；未知的伦理审批、利益冲突或致谢标为待确认。",
-        "9": "阶段建议：逐条追踪意见并检查摘要/正文/图表联动修改，未完成的新增实验如实写明计划。",
-        "10": "阶段建议：校样差异区分排版笔误与实质变动；归档注明访问权限与隐私脱敏限制。"
+        "1": "选题与问题界定",
+        "2": "文献检索与综述",
+        "3": "研究方案与大纲",
+        "4": "证据整理与图表",
+        "5": "章节初稿撰写",
+        "6": "语言润色与去AI味",
+        "7": "交稿前全面自查",
+        "8": "期刊投稿准备",
+        "9": "审稿意见与返修",
+        "10": "校样与发表后"
       },
       en: {
-        "1": "Stage tip: Derive answerable questions from real constraints; keep research gaps as candidates until searched.",
-        "2": "Stage tip: Query for counter-evidence and alternative methods; declare abstract-only limits clearly.",
-        "3": "Stage tip: Separate pre-planned hypotheses from post-hoc exploration; use [TBD] slots when results are missing.",
-        "4": "Stage tip: Bind every claim to source IDs, sample sizes, units, and alternative explanations before plotting.",
-        "5": "Stage tip: Draft strictly from verified materials; mark missing figures or parameters as [TBD] instead of guessing.",
-        "6": "Stage tip: Strip boilerplate and hollow apologies while preserving numbers, units, and necessary scope caveats.",
-        "7": "Stage tip: Restrict checks to provided sections; report conflicting numbers side-by-side without guessing.",
-        "8": "Stage tip: Align with author guidelines; mark unconfirmed ethics, funding, or authorship notes for confirmation.",
-        "9": "Stage tip: Track every comment to actual text edits and downstream table/abstract updates; never claim unrun experiments.",
-        "10": "Stage tip: Separate typos from substantive shifts in proofs; note permissions and anonymization limits in archives."
+        "1": "Topic & Questions",
+        "2": "Literature & Review",
+        "3": "Study Plan & Outline",
+        "4": "Records & Figures",
+        "5": "Drafting Sections",
+        "6": "Editing & Anti-Slop",
+        "7": "Pre-Submit Audit",
+        "8": "Journal Submission",
+        "9": "Peer-Review Revision",
+        "10": "Proofs & Post-Pub"
       }
     };
 
-    const UI_TEXT = {
+    const STAGE_GUIDANCE = {
       zh: {
-        docTitle: "AI-prompts-writing · 自动判断写作状态 · 给出写作建议 · 辅助写稿改稿",
-        subtitle: "自动判断写作状态 · 给出写作建议 · 辅助全流程写稿改稿（43 项提示词）",
-        langBtnText: "English",
-        backLink: "https://github.com/huh7i5/AI-prompts-writing#readme",
-        backText: "GitHub 仓库",
-        diagHeading: "不确定选哪条？点一下你手头的材料状态，直接看写作建议与推荐任务：",
-        diagRecLabel: "点击直接加载推荐任务：",
-        copyAgentText: "复制 Agent 指令",
-        copiedAgentText: "已复制指令",
-        searchPh: "搜索任务、文献、润色…",
-        skipText: "跳到任务编辑区",
-        themeAria: "切换浅色或深色主题",
-        diagCloseAria: "收起写作状态建议",
-        navAria: "任务筛选与列表",
-        stageAria: "按阶段筛选",
-        listAria: "43 项学术任务",
-        previewAria: "完整提示词实时预览",
-        dockAria: "移动端快捷操作栏",
-        allStages: "全部",
-        emptyList: "未找到匹配任务，请更换关键词或点选“全部”阶段。",
-        resetText: "清空填写",
-        extraChk: "前置附带 14 条“补充写作要求”（更严格去 AI 腔与防幻觉）",
-        rawMode: "我有完整草稿或笔记，直接整段粘贴（跳过逐项分栏）",
-        presetLabel: "论文类型：",
-        presetAria: "按论文类型附加文体要求",
-        rawLabel: "我的完整材料 / 草稿：",
-        rawPh: "直接粘贴你的文章段落、笔记、表格或审稿意见（建议保留各自名称与版本号）…",
-        previewLabel: "完整提示词手稿（实时同步）",
-        copy: "复制完整提示词",
-        copied: "已复制提示词",
-        quickSendLabel: "复制并前往：",
-        emptyFallback: "未提供",
-        fieldFilled: "已填写",
-        fieldPending: "未填",
-        charUnit: "字符",
-        readyStatus: "字段已全部填好",
-        unfilledFmt: (n) => `还有 ${n} 处空位将保留默认标签`,
-        copiedNotice: (aiName) => aiName ? `已复制完整提示词，正在打开 ${aiName}…` : "完整提示词已复制到剪贴板，可直接粘贴发送给 AI。",
-        privacy: "安全提醒：上传前请删除不需要的姓名、学号等个人信息；AI 输出的数字与参考文献请对照原文核实。"
+        "1": "从手头真实数据与条件倒推可回答的研究问题，不预设空泛创新点。",
+        "2": "兼顾反证与不同方法；仅读到摘要时明确标出边界，不把未提及写成学界空白。",
+        "3": "区分事前计划与事后探索；缺结果时只搭大纲槽位，不编造待验证发现。",
+        "4": "逐条核对来源、单位、样本量与替代解释，先验算再规划图表。",
+        "5": "严格基于提供材料落笔，缺失参数标 [待补]，不替作者补写实验设置。",
+        "6": "修改初稿里空泛、生硬或重复的句子，去 AI 味同时完整保留数字与限定条件。",
+        "7": "仅对提供的版本做数值、引用与逻辑核查；冲突处并列原文位置供作者裁定。",
+        "8": "按目标期刊规范整理材料；未知的伦理审批、资助或贡献信息标待确认。",
+        "9": "逐条追踪审稿意见并联动检查摘要与图表，未补做的实验如实标明计划。",
+        "10": "区分排版笔误与实质性数值变动；归档写清访问边界与脱敏限制。"
       },
       en: {
-        docTitle: "AI-prompts-writing · Auto-Diagnose Writing Stage, Advise & Draft",
-        subtitle: "Auto-diagnose writing stage · Give advice · Draft & revise (43 prompts)",
-        langBtnText: "简体中文",
-        backLink: "https://github.com/huh7i5/AI-prompts-writing/blob/main/README.en.md",
-        backText: "GitHub Repo",
-        diagHeading: "Not sure where to start? Pick what you have on hand for tailored advice and recommended tasks:",
-        diagRecLabel: "Jump to a recommended task:",
-        copyAgentText: "Copy Agent Command",
-        copiedAgentText: "Command Copied",
-        searchPh: "Search topic, polish, review…",
-        skipText: "Skip to prompt composer",
-        themeAria: "Toggle light or dark theme",
-        diagCloseAria: "Collapse writing state advice",
-        navAria: "Task filter and list",
-        stageAria: "Filter by stage",
-        listAria: "43 academic prompt tasks",
-        previewAria: "Live prompt manuscript preview",
-        dockAria: "Mobile quick actions",
-        allStages: "All",
-        emptyList: "No matching tasks. Try another keyword or switch stage to All.",
-        resetText: "Clear Fields",
-        extraChk: "Prepend 14 extra writing constraints (stricter anti-hallucination & anti-slop)",
-        rawMode: "I have a complete draft or notes — paste all at once",
-        presetLabel: "Paper type:",
-        presetAria: "Attach paper-type boundary constraint",
-        rawLabel: "My complete materials / draft:",
-        rawPh: "Paste manuscript text, notes, tables, or reviewer comments directly (keep version labels)…",
-        previewLabel: "Assembled Prompt Manuscript (Live)",
-        copy: "Copy Full Prompt",
-        copied: "Copied Prompt",
-        quickSendLabel: "Copy & open:",
-        emptyFallback: "not provided",
-        fieldFilled: "Filled",
-        fieldPending: "Empty",
-        charUnit: "chars",
-        readyStatus: "All fields filled",
-        unfilledFmt: (n) => `${n} unfilled slot${n > 1 ? "s" : ""} kept as template tags`,
-        copiedNotice: (aiName) => aiName ? `Prompt copied. Opening ${aiName}…` : "Full prompt copied to clipboard. Paste into your AI chat to begin.",
-        privacy: "Reminder: Remove unnecessary personal details before uploading, and verify every number and citation against original sources."
+        "1": "Derive answerable questions from real constraints; keep research gaps as candidates until searched.",
+        "2": "Query counter-evidence and alternative methods; declare abstract-only boundaries clearly.",
+        "3": "Separate pre-planned hypotheses from post-hoc checks; use [TBD] slots when results are missing.",
+        "4": "Bind every claim to source IDs, sample sizes, units, and alternative explanations before plotting.",
+        "5": "Draft strictly from supplied materials; mark missing parameters as [TBD] instead of guessing.",
+        "6": "Remove vague, stiff, or repetitive phrasing while keeping exact numbers, units, and scope caveats.",
+        "7": "Limit checks to supplied sections; report conflicting numbers side-by-side without guessing.",
+        "8": "Align with journal guidelines; mark unconfirmed ethics, funding, or authorship notes clearly.",
+        "9": "Map every reviewer comment to concrete edits and downstream abstract/table updates.",
+        "10": "Separate typos from substantive numeric shifts in proofs; note permissions and anonymization limits."
+      }
+    };
+
+    const SAMPLE_INPUTS = {
+      zh: {
+        "1": "领域：高校本科生生成式 AI 辅助写作行为\n可用条件：手头有一门 86 人课程的两次作业修改记录与课堂观察笔记，时间 8 周，暂无跨校大样本。",
+        "2": "研究问题：基层医生为何频繁忽略电子病历弹窗提示？\n已读材料：[Chen2023，全文] 访谈 24 名城区全科医生，发现日均弹窗 42 次导致约 2/3 提示被跳过（局限：未覆盖农村卫生院）；[Taylor2024，摘要] 分析 18 份市政政策，指出仅靠改界面无法显著降低跳过率。",
+        "3": "研究问题：分段式提示脚手架能否减少本科生在文献综述中的引文幻觉？\n已有条件：计划在两门平行班（每班约 45 人）做准实验对比，目前处于开题阶段（尚未采集实验结果），目标撰写中文硕士学位论文第 1–3 章大纲。",
+        "4": "实验结果摘要：对照组（n=144）平均得分 75.2 分（SD=8.4），实验组（n=144）平均得分 81.7 分（SD=7.9），均值差 6.5 个百分点，独立样本 t 检验 p=0.008；但在长文综述任务中耗时增加 14%。",
+        "5": "研究背景：许多中文硕博生使用通用聊天式 AI 改稿时容易出现样本量被静默改写或限定语丢失。\n关键结果：在 4 所高校 288 份有效样本中，引入显式约束模板后，数值误改率由 18.4% 降至 3.1%，但首次上手准备时间增加约 6 分钟。",
+        "6": "随着相关研究的不断深入，该问题受到越来越多的关注。值得注意的是，虽然本研究样本量仅为 40 人且存在诸多不足请专家批评指正，但引入课堂实时提示工具后，实验组平均分从 75% 显著提升至 82%，具有划时代意义。",
+        "7": "【摘要片段】本文调研了 4 所高校共计 N=320 名本科生，有效回收率 85%。\n【第 3 章方法片段】剔除缺失作答后最终进入主回归的样本量为 n=288（实验班 144 人、对照班 144 人），平均分高 6.5 个百分点。",
+        "8": "目标期刊：某计算机教育类核心期刊（双盲审稿）。\n已知事实：三位作者分别负责实验设计、数据分析与文稿修订；已获院系教学改革伦理豁免编号待补；数据脱敏后拟随正文开放。",
+        "9": "审稿人意见 #1：第 1 章写 N=320，第 3 章写 n=288，两者相差 32 份未交代；且仅凭单一课程 6.5 个百分点的差异推论对全部学科有效，结论过强，建议补充稳健性检验。\n当前实情：32 份为缺失值剔除，稳健性检验尚未开始运行。",
+        "10": "接收稿表 2：实验组平均响应时间 1.42 s（n=144）。\n校样稿表 2：实验组平均响应时间 1.24 s（n=144），且表注遗漏了单侧/双侧检验说明。"
+      },
+      en: {
+        "1": "Field: Undergraduate academic writing with LLM scaffolds.\nAvailable resources: 86 student revision logs from one 8-week seminar; no multi-institution sample yet.",
+        "2": "Question: Why do clinicians override EHR alert pop-ups?\nSources: [Chen2023, full text] interviewed 24 urban physicians (42 alerts/day; ~2/3 overridden; rural clinics excluded); [Taylor2024, abstract only] reviewed 18 policy documents showing UI tweaks alone rarely lower override rates.",
+        "3": "Question: Does staged prompt scaffolding reduce citation fabrication in student literature reviews?\nStatus: Pre-study proposal for two parallel classes (n≈45 each); no empirical outcomes collected yet.",
+        "4": "Results summary: Control (n=144) mean 75.2 (SD=8.4); Intervention (n=144) mean 81.7 (SD=7.9), +6.5 percentage points (two-sample t-test p=0.008), while drafting time rose by 14%.",
+        "5": "Context: Unconstrained LLM editing often alters sample sizes or drops scope caveats.\nFindings: Across 288 valid responses from 4 universities, explicit constraint prompts lowered numeric drift from 18.4% to 3.1%, while setup time increased by ~6 minutes.",
+        "6": "In the rapidly evolving landscape of artificial intelligence, this groundbreaking study humbly attempts to explore real-time classroom prompts despite our tiny sample of only 40 students. Notably, the treatment group significantly improved from 75% to 82%, demonstrating universal transformative impact.",
+        "7": "[Abstract] We surveyed N=320 undergraduates across four universities (85% response rate).\n[Section 3 Methods] After dropping incomplete rows, n=288 entered the main regression (144 treatment, 144 control), showing a 6.5 percentage-point gap.",
+        "8": "Target venue: Double-blind educational technology journal.\nConfirmed facts: Three authors contributed to design, analysis, and writing; IRB exemption ID pending confirmation; anonymized CSV planned for release.",
+        "9": "Reviewer #1: Chapter 1 reports N=320 while Chapter 3 reports n=288 without explaining the 32-case gap; generalizing a 6.5 pp gain to all disciplines is too strong—please add a robustness check.\nActual status: 32 cases had missing values; the robustness check has not been run yet.",
+        "10": "Accepted Table 2: Mean latency 1.42 s (n=144).\nTypeset Proof Table 2: Mean latency 1.24 s (n=144), and the two-tailed test note was omitted from the footnote."
       }
     };
 
@@ -1435,59 +2031,191 @@
       ]
     };
 
+    const UI_TEXT = {
+      zh: {
+        docTitle: "AI-prompts-writing · 学术写作状态诊断与 43 项提示词工作台",
+        skipText: "跳到任务编辑区",
+        indexHeadTitle: "任务索引",
+        itemUnit: "项",
+        searchPh: "搜索任务 / 降AI味 / 综述…",
+        diagHeading: "按手头材料快速定位：",
+        diagHeadingPaper: "你现在卡在哪一步？",
+        recPrefix: "已推荐：",
+        expandAdvice: "看 3 条建议",
+        collapseAdvice: "收起建议",
+        diagRecLabel: "点击直接加载推荐任务：",
+        copyAgentText: "复制 Agent 指令",
+        copiedAgentText: "已复制指令",
+        presetLabel: "论文类型：",
+        presetAria: "按论文类型附加文体要求",
+        loadSample: "加载示例草稿试一试",
+        loadedSample: "已填入示例草稿，可直接查看右侧生成效果",
+        resetText: "清空内容",
+        extraChk: "附带 14 条严格防幻觉与去 AI 腔要求",
+        rawMode: "整段粘贴草稿模式",
+        rawLabel: "待处理草稿 / 材料：",
+        rawPh: "直接粘贴你的论文段落、笔记、数据或审稿意见（建议保留版本或章节标识）…",
+        previewLabelStudy: "实时提示词手稿",
+        previewLabelPaper: "生成提示词手稿",
+        charUnit: "字",
+        modeRaw: "纯文本",
+        modeProof: "校样排版",
+        copy: "复制完整提示词",
+        copied: "已复制到剪贴板",
+        sheetHintProof: "分段校样便于核对，点击复制输出完整纯文本",
+        sheetHintRaw: "以下为剪贴板实际复制的完整提示词文本",
+        readyStatus: "字段已全部填好",
+        unfilledFmt: (n) => `还有 ${n} 处空位保留默认标签`,
+        quickSendLabel: "复制并打开",
+        privacy: "安全提醒：上传前请删去姓名、学号等个人隐私；AI 输出的数字与参考文献请对照原文核实。",
+        copiedNotice: (ai) => ai ? `已复制完整提示词，正在打开 ${ai}…` : "完整提示词已复制到剪贴板，可直接粘贴发给 AI。",
+        emptyFallback: "未提供",
+        fieldFilled: "已填",
+        fieldPending: "待填",
+        emptyList: "未找到匹配任务，请更换关键词。",
+        themeToPaper: "温润纸墨",
+        themeToStudy: "墨绿书房",
+        langSwitch: "中文 / EN",
+        agentBtn: "Agent 模板",
+        tabWorkbench: "在线工作台",
+        tabAgent: "Agent 一键安装",
+        mobileMenu: (n) => `${n} 项任务`,
+        secPreset: "文体与格式约束",
+        secExtra: "补充写作要求（14 条）",
+        secTask: "写作任务",
+        secRules: "修改与核查要求",
+        secMaterials: "本次要求与待处理材料",
+        modalTitle: "Agent 一键安装与权威模板规范",
+        modalIntro: "克隆仓库后运行下方零依赖命令，即可自动挂载全部 1+4 写作工位（自动判断阶段、真文献查证、统计绘图、三线表 Word 与 LaTeX 导出）并跑通自检：",
+        copyCmd: "复制命令",
+        copiedCmd: "已复制",
+        backLink: "https://github.com/huh7i5/AI-prompts-writing#readme"
+      },
+      en: {
+        docTitle: "AI-prompts-writing · Academic Writing Stage & 43-Prompt Workbench",
+        skipText: "Skip to composer",
+        indexHeadTitle: "Task Index",
+        itemUnit: "tasks",
+        searchPh: "Search task, anti-slop, review…",
+        diagHeading: "Quick locate by material:",
+        diagHeadingPaper: "Where are you stuck right now?",
+        recPrefix: "Suggested:",
+        expandAdvice: "3 Tips",
+        collapseAdvice: "Hide Tips",
+        diagRecLabel: "Load a recommended task:",
+        copyAgentText: "Copy Agent Prompt",
+        copiedAgentText: "Copied",
+        presetLabel: "Paper type:",
+        presetAria: "Paper-type constraint selector",
+        loadSample: "Load Sample Draft",
+        loadedSample: "Loaded realistic sample input — inspect the assembled prompt on the right.",
+        resetText: "Clear",
+        extraChk: "Attach 14 strict anti-hallucination & anti-slop rules",
+        rawMode: "Single-box paste mode",
+        rawLabel: "Draft / Materials to process:",
+        rawPh: "Paste your manuscript paragraph, notes, data, or reviewer comments directly…",
+        previewLabelStudy: "Live Prompt Manuscript",
+        previewLabelPaper: "Generated Prompt Sheet",
+        charUnit: "chars",
+        modeRaw: "Plain Text",
+        modeProof: "Proof View",
+        copy: "Copy Full Prompt",
+        copied: "Copied to Clipboard",
+        sheetHintProof: "Structured proof view — copying exports full plain text",
+        sheetHintRaw: "Exact plain-text prompt copied to your clipboard",
+        readyStatus: "All fields filled",
+        unfilledFmt: (n) => `${n} unfilled slot${n > 1 ? "s" : ""} kept as tags`,
+        quickSendLabel: "Copy & open",
+        privacy: "Reminder: Remove personal identifiers before uploading, and verify every number and citation against original sources.",
+        copiedNotice: (ai) => ai ? `Prompt copied. Opening ${ai}…` : "Full prompt copied to clipboard. Paste into any AI chat.",
+        emptyFallback: "not provided",
+        fieldFilled: "Filled",
+        fieldPending: "Empty",
+        emptyList: "No matching tasks found. Try a different keyword.",
+        themeToPaper: "Paper Ink",
+        themeToStudy: "Forest Study",
+        langSwitch: "中文 / EN",
+        agentBtn: "Agent & TeX",
+        tabWorkbench: "Workbench",
+        tabAgent: "Agent Install",
+        mobileMenu: (n) => `${n} Tasks`,
+        secPreset: "Paper-Type Constraint",
+        secExtra: "Extra Writing Rules (14)",
+        secTask: "Writing Task",
+        secRules: "Editing & Verification Rules",
+        secMaterials: "Requirements & Supplied Materials",
+        modalTitle: "One-Click Agent Installer & Verified Templates",
+        modalIntro: "Clone the repository and run this zero-dependency installer to mount all 1+4 writing stations and run full selftests:",
+        copyCmd: "Copy Command",
+        copiedCmd: "Copied",
+        backLink: "https://github.com/huh7i5/AI-prompts-writing/blob/main/README.en.md"
+      }
+    };
+
+    const HOSTS = ["codex", "claude", "cursor", "antigravity", "opencode", "project"];
     const el = (id) => document.getElementById(id);
 
     function parseInitialState() {
       const params = new URLSearchParams(window.location.search);
       const qLang = params.get("lang");
       const lang = (qLang === "en" || qLang === "zh") ? qLang : "zh";
-      const qTask = params.get("task");
       const tasks = PROMPT_DATA[lang].tasks;
-      const validTask = qTask && tasks.some((t) => t.id === qTask) ? qTask : tasks[0].id;
+      const qTask = params.get("task");
+      const defaultId = tasks.some((t) => t.id === "6.3") ? "6.3" : tasks[0].id;
+      const validTask = qTask && tasks.some((t) => t.id === qTask) ? qTask : defaultId;
+      const activeTask = tasks.find((t) => t.id === validTask) || tasks[0];
       const qDiag = params.get("state");
-      const validDiag = qDiag && DIAGNOSTIC_DATA[lang].some((d) => d.id === qDiag) ? qDiag : null;
+      const validDiag = qDiag && DIAGNOSTIC_DATA[lang].some((d) => d.id === qDiag) ? qDiag : "draft";
       const qPreset = params.get("preset");
       const validPreset = qPreset && PAPER_PRESETS[lang].some((p) => p.id === qPreset) ? qPreset : "general";
       return {
         lang,
-        stageFilter: "ALL",
-        search: "",
         selectedId: validTask,
+        expandedStages: new Set([activeTask.stage]),
+        search: "",
         activeDiagId: validDiag,
+        diagDrawerOpen: Boolean(qDiag),
         preset: validPreset,
         includeExtra: false,
         rawPasteMode: false,
         rawPasteText: "",
         fieldValues: {},
+        rawPreviewMode: false,
+        activeHost: "codex",
+        lastFinalPrompt: ""
       };
     }
 
     const state = parseInitialState();
+
+    function currentTheme() {
+      return document.documentElement.getAttribute("data-theme") === "paper" ? "paper" : "study";
+    }
+
+    function applyTheme(theme) {
+      const clean = theme === "paper" ? "paper" : "study";
+      document.documentElement.setAttribute("data-theme", clean);
+      const meta = el("metaThemeColor");
+      if (meta) meta.setAttribute("content", clean === "paper" ? "#F6F3EC" : "#152822");
+      try { localStorage.setItem("apw-ui-theme", clean); } catch (e) {}
+      syncUrl();
+      renderChrome();
+    }
 
     function syncUrl() {
       try {
         const url = new URL(window.location.href);
         url.searchParams.set("lang", state.lang);
         url.searchParams.set("task", state.selectedId);
-        if (state.activeDiagId) url.searchParams.set("state", state.activeDiagId);
-        else url.searchParams.delete("state");
         if (state.preset && state.preset !== "general") url.searchParams.set("preset", state.preset);
         else url.searchParams.delete("preset");
+        if (state.diagDrawerOpen && state.activeDiagId) url.searchParams.set("state", state.activeDiagId);
+        else url.searchParams.delete("state");
+        const t = currentTheme();
+        if (t !== "study") url.searchParams.set("theme", t);
+        else url.searchParams.delete("theme");
         window.history.replaceState(null, "", url.toString());
       } catch (e) {}
-    }
-
-    function applyTheme(theme) {
-      document.documentElement.setAttribute("data-theme", theme);
-      const meta = el("metaThemeColor");
-      if (meta) meta.setAttribute("content", theme === "dark" ? "#0E1116" : "#FCFCFA");
-      el("themeIconSun").style.display = theme === "dark" ? "none" : "block";
-      el("themeIconMoon").style.display = theme === "dark" ? "block" : "none";
-      try { localStorage.setItem("apw-theme", theme); } catch (e) {}
-    }
-
-    function currentTheme() {
-      return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
     }
 
     function currentDataset() { return PROMPT_DATA[state.lang]; }
@@ -1517,7 +2245,7 @@
             token: m[0],
             hint: m[1],
             label,
-            multiline: line.trim() === m[0],
+            multiline: line.trim() === m[0]
           });
         });
       });
@@ -1526,41 +2254,157 @@
 
     function renderChrome() {
       const u = UI_TEXT[state.lang];
+      const ds = currentDataset();
+      const theme = currentTheme();
       document.documentElement.lang = state.lang === "zh" ? "zh-CN" : "en";
       document.title = u.docTitle;
       el("skipLink").textContent = u.skipText;
-      el("themeBtn").setAttribute("aria-label", u.themeAria);
-      el("themeBtn").title = u.themeAria;
-      el("diagCloseBtn").setAttribute("aria-label", u.diagCloseAria);
-      el("navRail").setAttribute("aria-label", u.navAria);
-      el("stageChips").setAttribute("aria-label", u.stageAria);
-      el("taskList").setAttribute("aria-label", u.listAria);
-      el("previewPane").setAttribute("aria-label", u.previewAria);
-      el("mobileDock").setAttribute("aria-label", u.dockAria);
-      el("subtitleText").textContent = u.subtitle;
-      el("langBtnText").textContent = u.langBtnText;
-      el("backLink").href = u.backLink;
-      el("backText").textContent = u.backText;
-      el("diagHeading").textContent = u.diagHeading;
+      el("indexHeadTitle").textContent = u.indexHeadTitle;
+      el("indexHeadCount").textContent = `${ds.tasks.length} ${u.itemUnit}`;
+      el("searchInput").placeholder = u.searchPh;
+      el("diagHeading").textContent = theme === "paper" ? u.diagHeadingPaper : u.diagHeading;
       el("diagRecLabel").textContent = u.diagRecLabel;
       el("copyAgentText").textContent = u.copyAgentText;
-      el("searchInput").placeholder = u.searchPh;
+      el("presetLabel").textContent = u.presetLabel;
+      el("presetBar").setAttribute("aria-label", u.presetAria);
+      el("loadSampleText").textContent = u.loadSample;
       el("resetText").textContent = u.resetText;
       el("extraChkLabel").textContent = u.extraChk;
       el("rawPasteLabel").textContent = u.rawMode;
-      el("presetLabel").textContent = u.presetLabel;
-      el("presetBar").setAttribute("aria-label", u.presetAria);
-      el("previewLabel").textContent = u.previewLabel;
+      el("previewLabel").textContent = theme === "paper" ? u.previewLabelPaper : u.previewLabelStudy;
+      el("previewModeBtn").textContent = state.rawPreviewMode ? u.modeProof : u.modeRaw;
+      el("sheetHintLabel").textContent = state.rawPreviewMode ? u.sheetHintRaw : u.sheetHintProof;
       el("copyBtnText").textContent = u.copy;
+      el("copyBtnPaperText").textContent = u.copy;
       el("mobileCopyText").textContent = u.copy;
       el("quickSendLabel").textContent = u.quickSendLabel;
       el("privacyNotice").textContent = u.privacy;
+      el("langBtn").textContent = u.langSwitch;
+      el("mastheadLangBtn").textContent = u.langSwitch;
+      el("mobileLangBtn").textContent = state.lang === "zh" ? "EN" : "中";
+      const nextThemeLabel = theme === "paper" ? u.themeToStudy : u.themeToPaper;
+      el("themeBtn").textContent = nextThemeLabel;
+      el("mastheadThemeBtn").textContent = nextThemeLabel;
+      el("mobileThemeBtn").textContent = theme === "paper" ? (state.lang === "zh" ? "书房" : "Study") : (state.lang === "zh" ? "纸墨" : "Paper");
+      el("agentBtn").textContent = u.agentBtn;
+      el("tabWorkbenchBtn").textContent = u.tabWorkbench;
+      el("tabAgentBtn").textContent = u.tabAgent;
+      el("backLink").href = u.backLink;
+      el("mastheadGithub").href = u.backLink;
+      el("mobileMenuText").textContent = u.mobileMenu(ds.tasks.length);
+      el("agentModalTitle").textContent = u.modalTitle;
+      el("agentModalIntro").textContent = u.modalIntro;
+      el("copyInstallCmdBtn").textContent = u.copyCmd;
+    }
+
+    function closeMobileDrawer() {
+      el("navRail").classList.remove("open");
+      el("drawerScrim").classList.remove("open");
+    }
+
+    function renderAccordion() {
+      const ds = currentDataset();
+      const u = UI_TEXT[state.lang];
+      const container = el("stageAccordion");
+      container.innerHTML = "";
+      const q = state.search.trim().toLowerCase();
+      const activeTask = currentTask();
+
+      let totalMatches = 0;
+      const stageKeys = Object.keys(ds.stages).sort((a, b) => Number(a) - Number(b));
+
+      stageKeys.forEach((stageKey) => {
+        const stageTasks = ds.tasks.filter((t) => {
+          if (t.stage !== stageKey) return false;
+          if (!q) return true;
+          return (t.id + " " + t.title + " " + t.stageLabel + " " + t.template).toLowerCase().includes(q);
+        });
+        if (q && !stageTasks.length) return;
+        totalMatches += stageTasks.length;
+
+        const hasActive = stageTasks.some((t) => t.id === activeTask.id);
+        const isExpanded = q ? true : state.expandedStages.has(stageKey);
+
+        const group = document.createElement("div");
+        group.className = "stage-group" + (isExpanded ? " expanded" : "") + (hasActive ? " has-active" : "");
+
+        const trig = document.createElement("button");
+        trig.type = "button";
+        trig.className = "stage-trigger";
+        trig.setAttribute("aria-expanded", String(isExpanded));
+
+        const num = document.createElement("span");
+        num.className = "stage-num";
+        num.textContent = stageKey.padStart(2, "0");
+
+        const name = document.createElement("span");
+        name.className = "stage-name";
+        name.textContent = STAGE_SHORT_NAMES[state.lang][stageKey] || ds.stages[stageKey];
+
+        const cnt = document.createElement("span");
+        cnt.className = "stage-count";
+        cnt.textContent = `${stageTasks.length} ${u.itemUnit}`;
+
+        const chev = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        chev.setAttribute("viewBox", "0 0 24 24");
+        chev.setAttribute("class", "ico stage-chevron");
+        chev.setAttribute("aria-hidden", "true");
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", "m9 18 6-6-6-6");
+        chev.appendChild(path);
+
+        trig.append(num, name, cnt, chev);
+        trig.onclick = () => {
+          if (state.expandedStages.has(stageKey)) state.expandedStages.delete(stageKey);
+          else state.expandedStages.add(stageKey);
+          renderAccordion();
+        };
+
+        const itemsWrap = document.createElement("div");
+        itemsWrap.className = "stage-items";
+        stageTasks.forEach((t) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "task-item" + (t.id === state.selectedId ? " active" : "");
+          btn.setAttribute("aria-current", t.id === state.selectedId ? "true" : "false");
+          const tid = document.createElement("span");
+          tid.className = "task-id";
+          tid.textContent = t.id;
+          const tname = document.createElement("span");
+          tname.textContent = t.title;
+          btn.append(tid, tname);
+          btn.onclick = () => {
+            state.selectedId = t.id;
+            state.expandedStages.add(t.stage);
+            state.fieldValues = {};
+            state.rawPasteText = "";
+            el("liveStatus").textContent = "";
+            syncUrl();
+            renderAccordion();
+            renderWorkspace();
+            closeMobileDrawer();
+          };
+          itemsWrap.appendChild(btn);
+        });
+
+        group.append(trig, itemsWrap);
+        container.appendChild(group);
+      });
+
+      if (!totalMatches) {
+        const empty = document.createElement("div");
+        empty.className = "task-empty";
+        empty.textContent = u.emptyList;
+        container.appendChild(empty);
+      }
     }
 
     function renderDiagnosticBar() {
       const pillsWrap = el("diagPills");
       pillsWrap.innerHTML = "";
       const list = DIAGNOSTIC_DATA[state.lang];
+      const ds = currentDataset();
+      const u = UI_TEXT[state.lang];
 
       list.forEach((item) => {
         const b = document.createElement("button");
@@ -1569,34 +2413,71 @@
         b.setAttribute("aria-pressed", String(state.activeDiagId === item.id));
         b.textContent = item.label;
         b.onclick = () => {
-          if (state.activeDiagId === item.id) {
-            state.activeDiagId = null;
-          } else {
-            state.activeDiagId = item.id;
-            state.stageFilter = item.stage;
-            state.selectedId = item.primary;
-            state.fieldValues = {};
-          }
+          const same = state.activeDiagId === item.id;
+          state.activeDiagId = item.id;
+          state.diagDrawerOpen = same ? !state.diagDrawerOpen : true;
+          state.selectedId = item.primary;
+          state.expandedStages = new Set([item.stage]);
+          state.fieldValues = {};
+          state.rawPasteText = "";
           syncUrl();
           renderDiagnosticBar();
-          renderStageChips();
-          renderTaskList();
+          renderAccordion();
           renderWorkspace();
         };
         pillsWrap.appendChild(b);
       });
 
+      const active = list.find((d) => d.id === state.activeDiagId) || list[3];
+      const right = el("diagRight");
+      right.innerHTML = "";
+      const pref = document.createElement("span");
+      pref.textContent = u.recPrefix;
+      right.appendChild(pref);
+
+      active.recommended.slice(0, 2).forEach((tid, idx) => {
+        const t = ds.tasks.find((x) => x.id === tid);
+        if (!t) return;
+        if (idx > 0) {
+          const dot = document.createElement("span");
+          dot.textContent = "·";
+          right.appendChild(dot);
+        }
+        const rb = document.createElement("button");
+        rb.type = "button";
+        rb.className = "diag-rec-inline";
+        rb.textContent = `${t.id} ${t.title.slice(0, 8)}`;
+        rb.title = `${t.id} ${t.title}`;
+        rb.onclick = () => {
+          state.selectedId = t.id;
+          state.expandedStages = new Set([t.stage]);
+          state.fieldValues = {};
+          syncUrl();
+          renderAccordion();
+          renderWorkspace();
+        };
+        right.appendChild(rb);
+      });
+
+      const expBtn = document.createElement("button");
+      expBtn.type = "button";
+      expBtn.className = "diag-expand-btn";
+      expBtn.textContent = state.diagDrawerOpen ? u.collapseAdvice : u.expandAdvice;
+      expBtn.onclick = () => {
+        state.diagDrawerOpen = !state.diagDrawerOpen;
+        syncUrl();
+        renderDiagnosticBar();
+      };
+      right.appendChild(expBtn);
+
       const drawer = el("diagDrawer");
-      const active = list.find((d) => d.id === state.activeDiagId);
-      if (!active) {
+      if (!state.diagDrawerOpen) {
         drawer.hidden = true;
         return;
       }
-
       drawer.hidden = false;
       el("diagBadge").textContent = active.badge;
       el("diagSummary").textContent = active.summary;
-
       const tipsUl = el("diagTips");
       tipsUl.innerHTML = "";
       active.tips.forEach((tip) => {
@@ -1605,7 +2486,6 @@
         tipsUl.appendChild(li);
       });
 
-      const ds = currentDataset();
       const linksWrap = el("diagRecLinks");
       linksWrap.innerHTML = "";
       active.recommended.forEach((tid) => {
@@ -1617,11 +2497,10 @@
         btn.textContent = `${t.id} ${t.title}`;
         btn.onclick = () => {
           state.selectedId = t.id;
-          state.stageFilter = t.stage;
+          state.expandedStages = new Set([t.stage]);
           state.fieldValues = {};
           syncUrl();
-          renderStageChips();
-          renderTaskList();
+          renderAccordion();
           renderWorkspace();
         };
         linksWrap.appendChild(btn);
@@ -1635,78 +2514,30 @@
       };
     }
 
-    function renderStageChips() {
-      const ds = currentDataset();
-      const u = UI_TEXT[state.lang];
-      const container = el("stageChips");
-      container.innerHTML = "";
-
-      const makeChip = (val, text, title) => {
+    function renderPresetBar() {
+      const bar = el("presetBar");
+      const lbl = el("presetLabel");
+      bar.innerHTML = "";
+      bar.appendChild(lbl);
+      PAPER_PRESETS[state.lang].forEach((p) => {
         const b = document.createElement("button");
         b.type = "button";
-        b.className = "chip" + (state.stageFilter === val ? " active" : "");
-        b.textContent = text;
-        if (title) b.title = title;
+        b.className = "preset-tab" + (state.preset === p.id ? " active" : "");
+        b.setAttribute("aria-pressed", String(state.preset === p.id));
+        b.textContent = p.label;
         b.onclick = () => {
-          state.stageFilter = val;
-          renderStageChips();
-          renderTaskList();
-        };
-        container.appendChild(b);
-      };
-
-      makeChip("ALL", u.allStages, u.allStages);
-      Object.entries(ds.stages).forEach(([k, label]) => {
-        makeChip(k, k.padStart(2, "0"), label);
-      });
-    }
-
-    function renderTaskList() {
-      const ds = currentDataset();
-      const container = el("taskList");
-      container.innerHTML = "";
-      const q = state.search.trim().toLowerCase();
-      const filtered = ds.tasks.filter((t) => {
-        if (state.stageFilter !== "ALL" && t.stage !== state.stageFilter) return false;
-        if (q && !(t.id + " " + t.title + " " + t.stageLabel + " " + t.template).toLowerCase().includes(q)) return false;
-        return true;
-      });
-
-      if (!filtered.length) {
-        const empty = document.createElement("div");
-        empty.className = "task-empty";
-        empty.textContent = UI_TEXT[state.lang].emptyList;
-        container.appendChild(empty);
-        return;
-      }
-
-      filtered.forEach((t) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.role = "option";
-        btn.setAttribute("aria-selected", String(t.id === state.selectedId));
-        btn.className = "task-item" + (t.id === state.selectedId ? " active" : "");
-        const span = document.createElement("span");
-        span.className = "task-id";
-        span.textContent = t.id;
-        const txt = document.createElement("span");
-        txt.textContent = t.title;
-        btn.append(span, txt);
-        btn.onclick = () => {
-          state.selectedId = t.id;
-          state.fieldValues = {};
+          state.preset = p.id;
           syncUrl();
-          renderTaskList();
-          renderWorkspace();
+          renderPresetBar();
+          updatePreview();
         };
-        container.appendChild(btn);
+        bar.appendChild(b);
       });
     }
 
     function renderWorkspace() {
       const task = currentTask();
       const u = UI_TEXT[state.lang];
-      el("stageBadge").textContent = task.stageLabel;
       el("taskHeading").textContent = `${task.id} ${task.title}`;
       el("stageGuidance").textContent = STAGE_GUIDANCE[state.lang][task.stage] || "";
 
@@ -1728,8 +2559,7 @@
 
         const ta = document.createElement("textarea");
         ta.id = "rawPasteTextarea";
-        ta.rows = 8;
-        ta.autocomplete = "off";
+        ta.className = "spacious";
         ta.placeholder = u.rawPh;
         ta.value = state.rawPasteText;
         ta.oninput = (e) => {
@@ -1747,24 +2577,22 @@
           const card = document.createElement("div");
           card.className = "field-card";
           const inputId = `field_${task.id.replace(".", "_")}_${idx}`;
-
           const row = document.createElement("div");
           row.className = "field-label-row";
           const lbl = document.createElement("label");
           lbl.htmlFor = inputId;
           lbl.textContent = f.label;
-
           const curVal = state.fieldValues[f.key] || "";
           const dot = document.createElement("span");
           dot.className = "field-state-dot" + (curVal.trim() ? " filled" : "");
           dot.textContent = curVal.trim() ? u.fieldFilled : u.fieldPending;
           row.append(lbl, dot);
 
-          const inp = f.multiline ? document.createElement("textarea") : document.createElement("input");
+          const isSingleBig = fields.length === 1;
+          const inp = (f.multiline || isSingleBig) ? document.createElement("textarea") : document.createElement("input");
           inp.id = inputId;
-          if (!f.multiline) inp.type = "text";
-          else inp.rows = 3;
-          inp.autocomplete = "off";
+          if (!f.multiline && !isSingleBig) inp.type = "text";
+          else if (isSingleBig) inp.className = "spacious";
           inp.placeholder = f.hint.endsWith("…") ? f.hint : `${f.hint}…`;
           inp.value = curVal;
           inp.oninput = (e) => {
@@ -1780,6 +2608,60 @@
       }
 
       updatePreview();
+    }
+
+    function appendHighlightedText(parentEl, text) {
+      const parts = text.split(/(\{\{[^}]+\}\})/g);
+      parts.forEach((part) => {
+        if (part.startsWith("{{") && part.endsWith("}}")) {
+          const span = document.createElement("span");
+          span.className = "token-pending";
+          span.textContent = part;
+          parentEl.appendChild(span);
+        } else if (part) {
+          parentEl.appendChild(document.createTextNode(part));
+        }
+      });
+    }
+
+    function renderProofSections(presetPrefix, extraText, taskBody) {
+      const u = UI_TEXT[state.lang];
+      const proof = el("proofBody");
+      proof.innerHTML = "";
+
+      const addSec = (title, content) => {
+        if (!content || !content.trim()) return;
+        const sec = document.createElement("div");
+        sec.className = "proof-section";
+        const h = document.createElement("div");
+        h.className = "proof-sec-head";
+        h.textContent = title;
+        const p = document.createElement("div");
+        p.className = "proof-sec-text";
+        appendHighlightedText(p, content.trim());
+        sec.append(h, p);
+        proof.appendChild(sec);
+      };
+
+      if (presetPrefix) addSec(u.secPreset, presetPrefix);
+      if (extraText) addSec(u.secExtra, extraText);
+
+      const matMarker = state.lang === "zh" ? "我的材料：" : "My materials:";
+      const reqMarker = state.lang === "zh" ? "本次要求：" : "Requirements for this session:";
+      const splitIdx = taskBody.indexOf(reqMarker) !== -1 ? taskBody.indexOf(reqMarker) : taskBody.indexOf(matMarker);
+
+      if (splitIdx !== -1) {
+        const upper = taskBody.slice(0, splitIdx).trim();
+        const lower = taskBody.slice(splitIdx).trim();
+        const paras = upper.split(/\n\n+/);
+        addSec(u.secTask, paras[0] || upper);
+        if (paras.length > 1) addSec(u.secRules, paras.slice(1).join("\n\n"));
+        addSec(u.secMaterials, lower);
+      } else {
+        const paras = taskBody.split(/\n\n+/);
+        addSec(u.secTask, paras[0] || taskBody);
+        if (paras.length > 1) addSec(u.secRules, paras.slice(1).join("\n\n"));
+      }
     }
 
     function updatePreview() {
@@ -1816,25 +2698,49 @@
       }
 
       const presetObj = PAPER_PRESETS[state.lang].find((p) => p.id === state.preset);
+      const presetPrefix = presetObj && presetObj.prefix ? presetObj.prefix : "";
+      const extraText = state.includeExtra ? ds.extra : "";
       const parts = [];
-      if (state.includeExtra) parts.push(ds.extra);
-      if (presetObj && presetObj.prefix) parts.push(presetObj.prefix);
+      if (extraText) parts.push(extraText);
+      if (presetPrefix) parts.push(presetPrefix);
       parts.push(body);
       const finalOut = parts.join("\n\n---\n\n");
+
+      state.lastFinalPrompt = finalOut;
       el("previewOutput").value = finalOut;
+      renderProofSections(presetPrefix, extraText, body);
 
-      const metricsEl = el("previewMetrics");
-      metricsEl.innerHTML = "";
-      const lenPill = document.createElement("span");
-      lenPill.className = "metric-pill";
-      lenPill.textContent = `${finalOut.length} ${u.charUnit}`;
+      el("proofBody").hidden = state.rawPreviewMode;
+      el("previewOutput").hidden = !state.rawPreviewMode;
 
-      const fillPill = document.createElement("span");
-      fillPill.className = "metric-pill " + (unfilledCount === 0 ? "ready" : "warn");
-      fillPill.textContent = unfilledCount === 0 ? u.readyStatus : u.unfilledFmt(unfilledCount);
-      metricsEl.append(lenPill, fillPill);
-
+      el("charStamp").textContent = `${finalOut.length} ${u.charUnit}`;
+      const fillEl = el("fillStatusText");
+      fillEl.className = "status-pill-inline" + (unfilledCount === 0 ? " ready" : "");
+      fillEl.textContent = unfilledCount === 0 ? u.readyStatus : u.unfilledFmt(unfilledCount);
       el("mobileDockMeta").textContent = `${task.id} · ${finalOut.length} ${u.charUnit}`;
+    }
+
+    function loadSampleIntoCurrentTask() {
+      const task = currentTask();
+      const sample = SAMPLE_INPUTS[state.lang][task.stage] || SAMPLE_INPUTS[state.lang]["6"];
+      if (state.rawPasteMode) {
+        state.rawPasteText = sample;
+      } else {
+        const fields = extractPlaceholders(task.template);
+        if (fields.length === 1) {
+          state.fieldValues[fields[0].key] = sample;
+        } else if (fields.length > 1) {
+          fields.forEach((f, idx) => {
+            if (idx === fields.length - 1 || f.multiline) {
+              state.fieldValues[f.key] = sample;
+            } else {
+              state.fieldValues[f.key] = state.lang === "zh" ? "中文学术期刊 / 硕博论文（演示样例）" : "Peer-reviewed academic manuscript (sample)";
+            }
+          });
+        }
+      }
+      renderWorkspace();
+      el("liveStatus").textContent = UI_TEXT[state.lang].loadedSample;
     }
 
     async function writeClipboard(txt) {
@@ -1842,75 +2748,116 @@
         await navigator.clipboard.writeText(txt);
       } catch (e) {
         const ta = el("previewOutput");
+        const wasHidden = ta.hidden;
+        ta.hidden = false;
         const prev = ta.value;
         ta.value = txt;
         ta.select();
         document.execCommand("copy");
         ta.value = prev;
+        ta.hidden = wasHidden;
       }
     }
 
     let copyTimer = null;
     async function triggerCopy(aiName) {
-      const txt = el("previewOutput").value;
-      await writeClipboard(txt);
+      await writeClipboard(state.lastFinalPrompt);
       const u = UI_TEXT[state.lang];
-      el("copyBtn").className = "btn btn-copied";
+      ["copyBtn", "copyBtnPaper", "mobileCopyBtn"].forEach((id) => el(id).classList.add("copied"));
       el("copyBtnText").textContent = u.copied;
-      el("mobileCopyBtn").className = "btn btn-copied";
+      el("copyBtnPaperText").textContent = u.copied;
       el("mobileCopyText").textContent = u.copied;
       el("liveStatus").textContent = u.copiedNotice(aiName);
       if (copyTimer) clearTimeout(copyTimer);
       copyTimer = setTimeout(() => {
-        el("copyBtn").className = "btn btn-primary";
-        el("copyBtnText").textContent = UI_TEXT[state.lang].copy;
-        el("mobileCopyBtn").className = "btn btn-primary";
-        el("mobileCopyText").textContent = UI_TEXT[state.lang].copy;
+        ["copyBtn", "copyBtnPaper", "mobileCopyBtn"].forEach((id) => el(id).classList.remove("copied"));
+        const cur = UI_TEXT[state.lang].copy;
+        el("copyBtnText").textContent = cur;
+        el("copyBtnPaperText").textContent = cur;
+        el("mobileCopyText").textContent = cur;
       }, 1800);
     }
 
-    function renderPresetBar() {
-      const bar = el("presetBar");
-      const lbl = el("presetLabel");
-      bar.innerHTML = "";
-      bar.appendChild(lbl);
-      PAPER_PRESETS[state.lang].forEach((p) => {
+    function renderHostTabs() {
+      const wrap = el("hostTabs");
+      wrap.innerHTML = "";
+      HOSTS.forEach((h) => {
         const b = document.createElement("button");
         b.type = "button";
-        b.className = "chip" + (state.preset === p.id ? " active" : "");
-        b.setAttribute("aria-pressed", String(state.preset === p.id));
-        b.textContent = p.label;
+        b.className = "host-pill" + (state.activeHost === h ? " active" : "");
+        b.textContent = h;
         b.onclick = () => {
-          state.preset = p.id;
-          syncUrl();
-          renderPresetBar();
-          updatePreview();
+          state.activeHost = h;
+          el("installCmdText").textContent = `python scripts/install_skill.py install --host ${h}`;
+          renderHostTabs();
         };
-        bar.appendChild(b);
+        wrap.appendChild(b);
       });
+      el("installCmdText").textContent = `python scripts/install_skill.py install --host ${state.activeHost}`;
     }
 
-    el("themeBtn").onclick = () => applyTheme(currentTheme() === "dark" ? "light" : "dark");
-    el("langBtn").onclick = () => {
+    function openAgentModal() {
+      renderHostTabs();
+      el("agentModal").hidden = false;
+      el("tabWorkbenchBtn").classList.remove("active");
+      el("tabAgentBtn").classList.add("active");
+      closeMobileDrawer();
+    }
+
+    function closeAgentModal() {
+      el("agentModal").hidden = true;
+      el("tabAgentBtn").classList.remove("active");
+      el("tabWorkbenchBtn").classList.add("active");
+    }
+
+    function toggleLanguage() {
       state.lang = state.lang === "zh" ? "en" : "zh";
       state.fieldValues = {};
+      state.rawPasteText = "";
       el("liveStatus").textContent = "";
       syncUrl();
       renderChrome();
       renderDiagnosticBar();
       renderPresetBar();
-      renderStageChips();
-      renderTaskList();
+      renderAccordion();
       renderWorkspace();
+    }
+
+    function toggleTheme() {
+      applyTheme(currentTheme() === "study" ? "paper" : "study");
+    }
+
+    el("themeBtn").onclick = toggleTheme;
+    el("mastheadThemeBtn").onclick = toggleTheme;
+    el("mobileThemeBtn").onclick = toggleTheme;
+    el("langBtn").onclick = toggleLanguage;
+    el("mastheadLangBtn").onclick = toggleLanguage;
+    el("mobileLangBtn").onclick = toggleLanguage;
+    el("agentBtn").onclick = openAgentModal;
+    el("tabAgentBtn").onclick = openAgentModal;
+    el("tabWorkbenchBtn").onclick = closeAgentModal;
+    el("agentModalClose").onclick = closeAgentModal;
+    el("agentModal").onclick = (e) => { if (e.target === el("agentModal")) closeAgentModal(); };
+    el("copyInstallCmdBtn").onclick = async () => {
+      await writeClipboard(el("installCmdText").textContent);
+      el("copyInstallCmdBtn").textContent = UI_TEXT[state.lang].copiedCmd;
+      setTimeout(() => { el("copyInstallCmdBtn").textContent = UI_TEXT[state.lang].copyCmd; }, 1600);
     };
+
+    el("mobileMenuBtn").onclick = () => {
+      el("navRail").classList.add("open");
+      el("drawerScrim").classList.add("open");
+    };
+    el("drawerScrim").onclick = closeMobileDrawer;
+
     el("diagCloseBtn").onclick = () => {
-      state.activeDiagId = null;
+      state.diagDrawerOpen = false;
       syncUrl();
       renderDiagnosticBar();
     };
     el("searchInput").oninput = (e) => {
       state.search = e.target.value;
-      renderTaskList();
+      renderAccordion();
     };
     el("includeExtraChk").onchange = (e) => {
       state.includeExtra = e.target.checked;
@@ -1920,12 +2867,20 @@
       state.rawPasteMode = e.target.checked;
       renderWorkspace();
     };
+    el("loadSampleBtn").onclick = loadSampleIntoCurrentTask;
     el("resetBtn").onclick = () => {
       state.fieldValues = {};
       state.rawPasteText = "";
+      el("liveStatus").textContent = "";
       renderWorkspace();
     };
+    el("previewModeBtn").onclick = () => {
+      state.rawPreviewMode = !state.rawPreviewMode;
+      renderChrome();
+      updatePreview();
+    };
     el("copyBtn").onclick = () => triggerCopy("");
+    el("copyBtnPaper").onclick = () => triggerCopy("");
     el("mobileCopyBtn").onclick = () => triggerCopy("");
 
     document.querySelectorAll(".ai-chip").forEach((a) => {
@@ -1935,6 +2890,10 @@
     });
 
     document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !el("agentModal").hidden) {
+        closeAgentModal();
+        return;
+      }
       const tag = (document.activeElement && document.activeElement.tagName || "").toLowerCase();
       if ((e.key === "/" && tag !== "input" && tag !== "textarea") || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k")) {
         e.preventDefault();
@@ -1947,8 +2906,7 @@
     renderChrome();
     renderDiagnosticBar();
     renderPresetBar();
-    renderStageChips();
-    renderTaskList();
+    renderAccordion();
     renderWorkspace();
     syncUrl();
   </script>
