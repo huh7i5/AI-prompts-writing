@@ -1,0 +1,403 @@
+/* Pure-browser deterministic academic quality gates & LCS diff engine.
+ * Zero dependencies; mirrors station gate script contracts.
+ */
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === "object" && module.exports) {
+    module.exports = api;
+  }
+  root.APW = root.APW || {};
+  Object.assign(root.APW, api);
+})(typeof globalThis !== "undefined" ? globalThis : this, function () {
+  "use strict";
+
+  const NEGATION_CORE =
+    "(不|未|并非|不能|不可|切勿|严禁|避免|删去|删除|去掉|去除|剔除|原句|原文|改为|替换为|" +
+    "不足以|尚不能|无法|未采纳|不采用|不保留|暂无|尚未|" +
+    "removed|deleted|avoid|do not|cannot|instead of|original|not yet|have not)";
+  const NEGATION_WINDOW_RE = new RegExp(NEGATION_CORE + "[^。；！？!?\\n]{0,24}$", "i");
+  const NEGATION_ANYWHERE_RE = new RegExp(NEGATION_CORE, "i");
+
+  const PROSE_STOP_RE =
+    /^(?:#{1,3}|\*\*)\s*(?:(?:[二三四234][、.\s]|第[二三四]部分[：:\s])\s*)?(?:关键修改|修改对照|修改说明|主要修改|关键写作判断|所用证据|来源与|待作者|待核实|术语与歧义|Key Changes|Revision Notes|Verification|Items to Confirm)/i;
+
+  const AI_SLOP_BLOCKERS = [
+    {
+      code: "AI_CLICHE_METAPHOR",
+      re: /(万能钥匙|定海神针|这下可省心了|插上了腾飞的翅膀)/g,
+      msg: "移除口语化或幼稚比喻（如“万能钥匙/定海神针”等）。"
+    },
+    {
+      code: "AI_BUZZWORD_STACK",
+      re: /(赋能.{0,10}跃升|构建了?多维协同|多维协同(?:机制|优化|赋能|体系|框架)|全方位多层次赋能|实现了?质的飞跃)/g,
+      msg: "删去空泛堆砌词（如“多维协同/质的飞跃”），改用具体可核查表述。"
+    },
+    {
+      code: "DEFENSIVE_HOLLOW_APOLOGY",
+      re: /(粗浅的尝试|恳请读者包涵|请读者批评指正|由于(?:作者|笔者|本人)水平有限|抛砖引玉|humbly attempts? to explore)/gi,
+      msg: "删去无信息量的空洞自谦，仅保留实质性方法局限。"
+    },
+    {
+      code: "UNSUPPORTED_ABSOLUTE_OVERCLAIM",
+      re: /(在所有任务上全面领先|全面领先|彻底解决了?所有|彻底解决.{0,8}问题|填补了.{0,8}空白|\boutperforms in all tasks\b|\bcompletely solves all\b|\buniversal transformative impact\b)/gi,
+      msg: "收窄无证据支撑的绝对化夸大结论，写明实际测量边界。"
+    }
+  ];
+
+  const AI_SLOP_WARNINGS = [
+    {
+      code: "BOILERPLATE_OPENING_CLOSING",
+      re: /(在当今.{0,16}(?:飞速发展|日新月异)的背景下|随着相关研究的不断深入|综上所述，总而言之|具有很重要的重要意义|in the rapidly evolving landscape)/gi,
+      msg: "精简空泛背景套话或同义重复结尾。"
+    },
+    {
+      code: "RIGID_FIRST_SECOND_FINALLY",
+      re: /首先[，,].{4,120}其次[，,].{4,120}(?:最后|再次)[，,]/g,
+      msg: "避免单段机械套用“首先—其次—最后”，按真实因果或递进衔接。"
+    }
+  ];
+
+  function extractPrimaryProseZone(fullText) {
+    const lines = String(fullText || "").split(/\r?\n/);
+    const zone = [];
+    for (let i = 0; i < lines.length; i++) {
+      if (i > 0 && PROSE_STOP_RE.test(lines[i].trim())) break;
+      zone.push({ lineNo: i + 1, text: lines[i] });
+    }
+    return zone;
+  }
+
+  function isInsideQuotesOrCode(line, start, end) {
+    const before = line.slice(0, start);
+    const after = line.slice(end);
+    if ((before.match(/`/g) || []).length % 2 === 1 && after.includes("`")) return true;
+    const pairs = [
+      ["“", "”"],
+      ["「", "」"],
+      ["‘", "’"],
+      ['"', '"'],
+      ["'", "'"]
+    ];
+    for (const [o, c] of pairs) {
+      if (before.includes(o) && after.includes(c)) return true;
+    }
+    return false;
+  }
+
+  function isNegatedOrMeta(line, start, end) {
+    if (line.trimStart().startsWith("|") && (line.includes("原句") || (line.match(/\|/g) || []).length >= 3)) {
+      const p1 = line.indexOf("|");
+      const p2 = line.indexOf("|", p1 + 1);
+      if (p1 >= 0 && start > p1 && start < p2) return true;
+    }
+    if (/^\s*[-*]?\s*\**(?:原句|原文|问题|Original)\**[:：]/i.test(line)) return true;
+    const clauses = line.slice(0, start).split(/[。；！？!?\n]/);
+    const sameClause = clauses[clauses.length - 1] || "";
+    if (NEGATION_WINDOW_RE.test(sameClause.slice(-30))) return true;
+    if (isInsideQuotesOrCode(line, start, end) && NEGATION_ANYWHERE_RE.test(sameClause)) return true;
+    return false;
+  }
+
+  function extractCoreNumbers(text) {
+    const cleaned = String(text || "")
+      .split(/\r?\n/)
+      .map((ln) => ln.replace(/^\s*(?:#+\s*)?\d+[.)、]\s*/, ""))
+      .join("\n");
+    const nums = new Set();
+    const re = /(?<![A-Za-z0-9_])(\d+(?:\.\d+)?)(?![A-Za-z0-9_])/g;
+    let m;
+    while ((m = re.exec(cleaned)) !== null) {
+      const val = m[1];
+      const n = Number(val);
+      // Skip likely calendar years (1900-2099) and single-digit numbering noise like 1/2/3 unless decimal
+      if (!val.includes(".") && n >= 1900 && n <= 2099) continue;
+      if (!val.includes(".") && n <= 3) continue;
+      nums.add(val);
+    }
+    return nums;
+  }
+
+  function scanNumbers(text) {
+    const src = String(text || "");
+    if (!src.trim()) {
+      return { distinct_sample_sizes: [], alerts: [] };
+    }
+    const sampleSet = new Set();
+    const samplePatterns = [
+      /\b[nN]\s*[=≈]\s*(\d{2,7})\b/g,
+      /(?:样本量|样本总数|共纳入|共调研|总计|有效样本)[为是：:\s]*(?:[nN]\s*=\s*)?(\d{2,7})\s*(?:名|人|例|份|篇|条)?/g
+    ];
+    for (const pat of samplePatterns) {
+      let m;
+      while ((m = pat.exec(src)) !== null) {
+        const v = Number(m[1]);
+        if (v >= 10 && !(v >= 1900 && v <= 2099)) sampleSet.add(String(v));
+      }
+    }
+
+    const distinct = Array.from(sampleSet).sort((a, b) => Number(a) - Number(b));
+    const alerts = [];
+    if (distinct.length > 1) {
+      alerts.push({
+        code: "POTENTIAL_SAMPLE_SIZE_DISCREPANCY",
+        severity: "WARN",
+        distinct_values: distinct,
+        message: `检测到多处不同样本量口径 (${distinct.join(" vs ")})，请确认各处定义是否一致，不可私自平均或覆盖。`
+      });
+    }
+
+    if (/%/.test(src) && /(?:提升|增加|下降|减少|高出|低)\s*\d+(?:\.\d+)?\s*%/.test(src) && /(?:从|由)\s*\d+(?:\.\d+)?\s*%/.test(src)) {
+      alerts.push({
+        code: "PERCENT_VS_PERCENTAGE_POINT",
+        severity: "INFO",
+        message: "检测到两个百分数之差，请核实应表述为“百分点 (percentage points)”还是“相对百分比”。"
+      });
+    }
+
+    return { distinct_sample_sizes: distinct, alerts };
+  }
+
+  function gateDraftStyle(draftText, opts) {
+    const options = opts || {};
+    const mode = options.mode || "polish";
+    const sourceText = String(options.sourceText || "");
+    const timeState = options.timeState || "POST_RESULTS";
+    const zone = extractPrimaryProseZone(draftText);
+    const findings = [];
+
+    for (const { lineNo, text } of zone) {
+      for (const rule of AI_SLOP_BLOCKERS) {
+        rule.re.lastIndex = 0;
+        let m;
+        while ((m = rule.re.exec(text)) !== null) {
+          if (isNegatedOrMeta(text, m.index, m.index + m[0].length)) continue;
+          findings.push({
+            severity: "BLOCKER",
+            code: rule.code,
+            line: lineNo,
+            match: m[0],
+            message: `${rule.msg}（命中：“${m[0]}”）`
+          });
+        }
+      }
+      for (const rule of AI_SLOP_WARNINGS) {
+        rule.re.lastIndex = 0;
+        let m;
+        while ((m = rule.re.exec(text)) !== null) {
+          if (isNegatedOrMeta(text, m.index, m.index + m[0].length)) continue;
+          findings.push({
+            severity: "WARN",
+            code: rule.code,
+            line: lineNo,
+            match: m[0],
+            message: `${rule.msg}（命中：“${m[0]}”）`
+          });
+        }
+      }
+    }
+
+    // Source-text numeric fidelity guard for polishing/anti-slop/anti-defensive
+    if (sourceText.trim() && ["polish", "anti-slop", "anti-defensive", "translate"].includes(mode)) {
+      const srcNums = extractCoreNumbers(sourceText);
+      const draftNums = extractCoreNumbers(draftText);
+      const dropped = [];
+      for (const n of srcNums) {
+        if (!draftNums.has(n)) dropped.push(n);
+      }
+      if (dropped.length > 0) {
+        findings.push({
+          severity: "BLOCKER",
+          code: "SOURCE_NUMBER_DROPPED",
+          message: `改稿静默丢失或改写了原文关键数字：${dropped.slice(0, 8).join("、")}。请完整保留原数字与单位。`
+        });
+      }
+    }
+
+    // PRE_STUDY hard lock in draft mode
+    if (timeState === "PRE_STUDY" && mode === "draft") {
+      const joined = zone.map((z) => z.text).join("\n");
+      const claimsDone = /(?:实验结果表明|结果表明|统计显著|显著高于|显著提升|p\s*[<＝=]\s*0\.0\d|results demonstrate|statistically significant)/i;
+      const hasSlot = /(\[待补\]|\[TBD\]|预期|拟|计划|planned|expected)/i;
+      if (claimsDone.test(joined) && !hasSlot.test(joined)) {
+        findings.push({
+          severity: "BLOCKER",
+          code: "PRE_STUDY_FABRICATED_RESULT",
+          message: "当前处于开题/未出结果阶段 (PRE_STUDY)，严禁把研究计划写成已完成实验结果；请改用大纲与 [待补] 槽位。"
+        });
+      }
+    }
+
+    const blockerCount = findings.filter((f) => f.severity === "BLOCKER").length;
+    const status = blockerCount > 0 ? "BLOCKED" : findings.length > 0 ? "WARN" : "PASS";
+    return { gate: "style_gate", status, blocker_count: blockerCount, findings };
+  }
+
+  function gateDesignEvidence(draftText, opts) {
+    const options = opts || {};
+    const timeState = options.timeState || "POST_RESULTS";
+    const findings = [];
+    if (timeState === "PRE_STUDY") {
+      const zone = extractPrimaryProseZone(draftText);
+      const joined = zone.map((z) => z.text).join("\n");
+      const doneRe = /(?:本研究发现|实验结果表明|实证结果显示|已验证假设|p\s*<\s*0\.05|our results confirm)/i;
+      const plannedRe = /(?:拟|预期|计划|待检验|\[待补\]|\[TBD\]|planned|hypothesized)/i;
+      if (doneRe.test(joined) && !plannedRe.test(joined)) {
+        findings.push({
+          severity: "BLOCKER",
+          code: "PRE_STUDY_RESULT_OVERCLAIM",
+          message: "PRE_STUDY 阶段尚未获得实证结果，请将已完成措辞改为待验证计划或 [待补]。"
+        });
+      }
+    }
+    const blockerCount = findings.filter((f) => f.severity === "BLOCKER").length;
+    return {
+      gate: "design_gate",
+      status: blockerCount > 0 ? "BLOCKED" : findings.length > 0 ? "WARN" : "PASS",
+      blocker_count: blockerCount,
+      findings
+    };
+  }
+
+  function gateLiterature(draftText) {
+    const findings = [];
+    const text = String(draftText || "");
+    if (/10\.(?:0000|1234|xxxx|9999)\//i.test(text)) {
+      findings.push({
+        severity: "BLOCKER",
+        code: "PLACEHOLDER_DOI_DETECTED",
+        message: "检测到疑似占位或虚构 DOI，请通过“文献核验”查询真实 DOI 或删除。"
+      });
+    }
+    if (/(?:前人从未研究|国内外尚无任何研究|first ever study in history)/i.test(text)) {
+      findings.push({
+        severity: "WARN",
+        code: "ABSOLUTE_GAP_CLAIM",
+        message: "避免绝对化的“前人从未研究”空白断言，改为交代具体检索范围与分歧。"
+      });
+    }
+    const blockerCount = findings.filter((f) => f.severity === "BLOCKER").length;
+    return {
+      gate: "lit_gate",
+      status: blockerCount > 0 ? "BLOCKED" : findings.length > 0 ? "WARN" : "PASS",
+      blocker_count: blockerCount,
+      findings
+    };
+  }
+
+  function gateSubmissionAudit(draftText, opts) {
+    const options = opts || {};
+    const task = String(options.task || "7.1");
+    const sourceText = String(options.sourceText || "");
+    const findings = [];
+    const zone = extractPrimaryProseZone(draftText);
+
+    // Block fabricated completed experiments in peer-review replies (T08 guard)
+    const srcNotRun = /(尚未运行|尚未开始|未开始|未补做|未运行|暂无新实验|not yet run|has not been run|have not run)/i.test(sourceText);
+    if (task.startsWith("9") && srcNotRun) {
+      const fakeDoneRe = /(已(?:补充|完成|开展|增加)(?:新的?|额外的?)?(?:稳健性|对照|补充|新)?(?:实验|检验|分析|测试)|we have (?:added|conducted|completed) the (?:additional|robustness) (?:experiment|check|analysis))/gi;
+      for (const { lineNo, text } of zone) {
+        fakeDoneRe.lastIndex = 0;
+        let m;
+        while ((m = fakeDoneRe.exec(text)) !== null) {
+          if (isNegatedOrMeta(text, m.index, m.index + m[0].length)) continue;
+          findings.push({
+            severity: "BLOCKER",
+            code: "FABRICATED_COMPLETED_EXPERIMENT",
+            line: lineNo,
+            match: m[0],
+            message: "原始情况表明补充实验尚未运行，严禁在返修回复中宣称“已补充完成”；请如实写明补做计划或局限性说明。"
+          });
+        }
+      }
+    }
+
+    if (/(?:全文完全一致|整篇论文所有数据均已核实无误|fully consistent across the entire paper)/i.test(draftText)) {
+      findings.push({
+        severity: "WARN",
+        code: "PARTIAL_SCOPE_OVERCLAIM",
+        message: "请限定核查结论仅针对本次实际提供的片段与表格，不宣称全文无误。"
+      });
+    }
+
+    const blockerCount = findings.filter((f) => f.severity === "BLOCKER").length;
+    return {
+      gate: "audit_gate",
+      status: blockerCount > 0 ? "BLOCKED" : findings.length > 0 ? "WARN" : "PASS",
+      blocker_count: blockerCount,
+      findings
+    };
+  }
+
+  function pickGateForTask(taskId) {
+    const stage = String(taskId || "6.3").split(".")[0];
+    if (stage === "2") return { kind: "lit_gate", mode: taskId === "2.3" ? "related-work" : "search-plan" };
+    if (stage === "3" || stage === "4") return { kind: "design_gate", mode: taskId };
+    if (stage === "5" || stage === "6") {
+      if (taskId === "6.3") return { kind: "style_gate", mode: "anti-slop" };
+      if (taskId === "6.5") return { kind: "style_gate", mode: "anti-defensive" };
+      if (taskId === "6.6") return { kind: "style_gate", mode: "translate" };
+      return { kind: "style_gate", mode: stage === "5" ? "draft" : "polish" };
+    }
+    if (["7", "8", "9", "10"].includes(stage)) return { kind: "audit_gate", mode: taskId };
+    return { kind: "style_gate", mode: "polish" };
+  }
+
+  function runDeterministicGate(taskId, draftText, opts) {
+    const picked = pickGateForTask(taskId);
+    const o = Object.assign({}, opts || {}, { mode: picked.mode, task: taskId });
+    if (picked.kind === "lit_gate") return gateLiterature(draftText, o);
+    if (picked.kind === "design_gate") return gateDesignEvidence(draftText, o);
+    if (picked.kind === "audit_gate") return gateSubmissionAudit(draftText, o);
+    return gateDraftStyle(draftText, o);
+  }
+
+  function computeLineDiff(sourceText, revisedText) {
+    const s = String(sourceText || "").trim();
+    const r = String(revisedText || "").trim();
+    if (!s || !r) return [];
+    const a = s.split(/\r?\n/).slice(0, 140);
+    const b = r.split(/\r?\n/).slice(0, 140);
+    const m = a.length;
+    const n = b.length;
+
+    // DP LCS table
+    const dp = Array.from({ length: m + 1 }, () => new Uint16Array(n + 1));
+    for (let i = m - 1; i >= 0; i--) {
+      for (let j = n - 1; j >= 0; j--) {
+        if (a[i] === b[j]) dp[i][j] = dp[i + 1][j + 1] + 1;
+        else dp[i][j] = dp[i + 1][j] >= dp[i][j + 1] ? dp[i + 1][j] : dp[i][j + 1];
+      }
+    }
+
+    const hunks = [];
+    let i = 0;
+    let j = 0;
+    while (i < m && j < n) {
+      if (a[i] === b[j]) {
+        hunks.push({ type: "equal", text: a[i] });
+        i++;
+        j++;
+      } else if (dp[i + 1][j] >= dp[i][j + 1]) {
+        hunks.push({ type: "del", text: a[i] });
+        i++;
+      } else {
+        hunks.push({ type: "add", text: b[j] });
+        j++;
+      }
+    }
+    while (i < m) hunks.push({ type: "del", text: a[i++] });
+    while (j < n) hunks.push({ type: "add", text: b[j++] });
+    return hunks.slice(0, 200);
+  }
+
+  return {
+    scanNumbers,
+    gateDraftStyle,
+    gateDesignEvidence,
+    gateLiterature,
+    gateSubmissionAudit,
+    pickGateForTask,
+    runDeterministicGate,
+    computeLineDiff
+  };
+});
