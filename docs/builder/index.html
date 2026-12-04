@@ -1,44 +1,47 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-kraft-theme="paper">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="AI-prompts-writing：43 项学术论文全流程提示词与 BYOK 可验证写作工作台。" />
-  <meta name="theme-color" content="#E6D8BF" />
+  <meta name="description" content="AI-prompts-writing：43 项学术论文全流程提示词与纯网页可验证写作工作台。" />
+  <meta name="theme-color" content="#f4eee2" id="metaThemeColor" />
   <title>AI-prompts-writing · 学术写作纸笺</title>
+  <script>
+    (function () {
+      try {
+        var q = new URLSearchParams(window.location.search).get("theme");
+        var saved = localStorage.getItem("apw-kraft-theme");
+        var t = (q === "night" || q === "paper") ? q : ((saved === "night" || saved === "paper") ? saved : "paper");
+        document.documentElement.setAttribute("data-kraft-theme", t);
+        var m = document.getElementById("metaThemeColor");
+        if (m) m.setAttribute("content", t === "night" ? "#1c1712" : "#f4eee2");
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="./lib/kraft-tokens.css" />
   <style>
     :root {
-      color-scheme: light;
-      /* Authentic Unbleached Kraft Paper Tonal Ladder */
-      --kraft-cover: #E3D4BA;
-      --kraft-desk: #ECE0CA;
-      --kraft-sheet: #F6EFE0;
-      --kraft-inset: #FAF4E8;
-      --kraft-hover: rgba(43, 33, 24, 0.055);
-      --kraft-active: rgba(43, 33, 24, 0.09);
-
-      /* Walnut-Charcoal Ink & Seal-Wax Accent */
-      --ink: #261E17;
-      --ink-soft: #574A3B;
-      --ink-muted: #867661;
-      --rule: #D3C3A8;
-      --rule-strong: #BDA98A;
-      --accent: #8D3A24;
-      --accent-soft: rgba(141, 58, 36, 0.10);
-      --press-bg: #2A2119;
-      --press-hover: #3D3024;
-      --press-ink: #F6EFE0;
-      --ok: #2D5D43;
-      --warn: #8D3A24;
-      --warn-tint: rgba(141, 58, 36, 0.09);
-
-      /* Editorial Typography */
-      --font-serif: "Source Han Serif SC", "Noto Serif SC", "Songti SC", "STSong", "Newsreader", Georgia, serif;
-      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
-      --font-mono: "JetBrains Mono", "Cascadia Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-
-      --radius: 3px;
-      --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.78' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.24  0 0 0 0 0.17  0 0 0 0 0.09  0 0 0 0.065 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23f)'/%3E%3C/svg%3E");
+      --kraft-cover: var(--kraft-kraft);
+      --kraft-inset: var(--kraft-card);
+      --kraft-active: var(--kraft-sheet);
+      --ink: var(--kraft-ink);
+      --ink-soft: var(--kraft-text-muted-paper);
+      --ink-muted: var(--kraft-text-faint-paper);
+      --rule: var(--kraft-line);
+      --rule-strong: var(--kraft-edge);
+      --accent: var(--kraft-red);
+      --accent-soft: var(--kraft-red-soft);
+      --press-bg: var(--kraft-press-bg);
+      --press-hover: var(--kraft-press-hover);
+      --press-ink: var(--kraft-press-ink);
+      --ok: var(--kraft-green);
+      --warn: var(--kraft-red-2);
+      --warn-tint: var(--kraft-red-soft);
+      --font-serif: var(--kraft-font-serif);
+      --font-sans: var(--kraft-font-sans);
+      --font-mono: var(--kraft-font-mono);
+      --radius: var(--kraft-radius-4);
+      --grain: var(--kraft-pulp-paper);
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -57,9 +60,8 @@
       line-height: 1.65;
       background-color: var(--kraft-desk);
       background-image:
-        var(--grain),
-        radial-gradient(ellipse at 18% 0%, rgba(255, 249, 236, 0.42), transparent 58%),
-        radial-gradient(ellipse at 88% 100%, rgba(164, 134, 92, 0.14), transparent 55%);
+        var(--kraft-pulp-paper),
+        radial-gradient(ellipse at 22% 0%, var(--kraft-face), transparent 58%);
       -webkit-font-smoothing: antialiased;
     }
 
@@ -85,10 +87,12 @@
       gap: 16px;
       height: 54px;
       padding: 0 26px;
-      background-color: var(--kraft-cover);
-      background-image: var(--grain);
-      border-bottom: 1px solid var(--rule-strong);
-      box-shadow: inset 0 -3px 0 0 var(--kraft-cover), inset 0 -4px 0 0 var(--rule);
+      background:
+        linear-gradient(135deg, var(--kraft-face), transparent 55%),
+        var(--kraft-pulp-paper),
+        var(--kraft-paper);
+      border-bottom: 1px solid var(--kraft-edge);
+      box-shadow: var(--kraft-lift-paper-1);
     }
 
     .masthead-left {
@@ -239,13 +243,17 @@
       grid-template-columns: 0 minmax(0, 1fr);
     }
 
-    /* ================= Left Kraft Index Rail ================= */
+    /* ================= Left Kraft Binder Rail (@randalvance/kraft-ui material) ================= */
     .index-rail {
       display: flex;
       flex-direction: column;
-      background-color: var(--kraft-cover);
-      background-image: var(--grain);
-      border-right: 1px solid var(--rule-strong);
+      color: var(--kraft-ink-kraft);
+      background:
+        linear-gradient(145deg, var(--kraft-face), transparent 55%),
+        var(--kraft-pulp-board),
+        var(--kraft-kraft);
+      border-right: 1.5px solid var(--kraft-kraft-2);
+      box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.14);
       position: sticky;
       top: 54px;
       height: calc(100vh - 54px);
@@ -258,30 +266,31 @@
 
     .rail-search {
       padding: 16px 16px 12px;
-      border-bottom: 1px solid var(--rule);
+      border-bottom: 1px dashed var(--kraft-kraft-2);
       position: relative;
     }
     .rail-search input {
       width: 100%;
       height: 32px;
-      padding: 0 24px 0 4px;
-      border: none;
-      border-bottom: 1px solid var(--rule-strong);
-      background: transparent;
-      color: var(--ink);
+      padding: 0 26px 0 9px;
+      border: 1px solid var(--kraft-kraft-2);
+      border-radius: var(--radius);
+      background: var(--kraft-sheet);
+      color: var(--kraft-ink);
       font-family: inherit;
-      font-size: 0.84rem;
+      font-size: 0.83rem;
       outline: none;
+      box-shadow: var(--kraft-recess);
     }
-    .rail-search input::placeholder { color: var(--ink-muted); }
-    .rail-search input:focus { border-bottom-color: var(--accent); }
+    .rail-search input::placeholder { color: var(--kraft-text-faint-paper); }
+    .rail-search input:focus { border-color: var(--kraft-ink); }
     .rail-kbd {
       position: absolute;
-      right: 18px;
-      top: 21px;
+      right: 24px;
+      top: 23px;
       font-family: var(--font-mono);
       font-size: 0.72rem;
-      color: var(--ink-muted);
+      color: var(--kraft-text-faint-paper);
       pointer-events: none;
     }
 
@@ -290,11 +299,11 @@
       overflow-y: auto;
       padding: 10px 12px 20px;
       scrollbar-width: thin;
-      scrollbar-color: var(--rule-strong) transparent;
+      scrollbar-color: var(--kraft-kraft-2) transparent;
     }
 
     .stage-group {
-      border-bottom: 1px solid rgba(189, 169, 138, 0.45);
+      border-bottom: 1px solid rgba(163, 132, 79, 0.35);
       padding: 2px 0;
     }
     .stage-group:last-child { border-bottom: none; }
@@ -307,27 +316,27 @@
       padding: 9px 6px;
       border: none;
       background: transparent;
-      color: var(--ink-soft);
+      color: var(--kraft-text-muted-kraft);
       font-family: inherit;
       font-size: 0.85rem;
       text-align: left;
       cursor: pointer;
-      transition: color 0.14s ease;
+      transition: color 0.14s var(--kraft-ease);
     }
-    .stage-btn:hover { color: var(--ink); }
+    .stage-btn:hover { color: var(--kraft-ink-kraft); }
     .stage-group.has-active > .stage-btn,
     .stage-group.expanded > .stage-btn {
-      color: var(--ink);
-      font-weight: 600;
+      color: var(--kraft-ink-kraft);
+      font-weight: 700;
     }
     .stage-num {
       font-family: var(--font-mono);
       font-size: 0.74rem;
-      color: var(--ink-muted);
+      color: var(--kraft-text-faint-kraft);
       width: 18px;
       flex: none;
     }
-    .stage-group.has-active > .stage-btn .stage-num { color: var(--accent); }
+    .stage-group.has-active > .stage-btn .stage-num { color: var(--kraft-ink-kraft); }
     .stage-label {
       flex: 1;
       min-width: 0;
@@ -338,13 +347,13 @@
     .stage-sign {
       font-family: var(--font-mono);
       font-size: 0.78rem;
-      color: var(--ink-muted);
+      color: var(--kraft-text-faint-kraft);
       flex: none;
     }
 
     .task-list {
       display: none;
-      padding: 2px 0 10px 14px;
+      padding: 2px 0 10px 10px;
     }
     .stage-group.expanded > .task-list { display: block; }
 
@@ -354,37 +363,40 @@
       display: flex;
       align-items: baseline;
       gap: 8px;
-      padding: 6px 8px 6px 10px;
-      border: none;
+      padding: 6px 9px 6px 11px;
+      margin: 3px 0;
+      border: 1px solid transparent;
       background: transparent;
-      color: var(--ink-soft);
+      color: var(--kraft-text-muted-kraft);
       font-family: inherit;
       font-size: 0.82rem;
       line-height: 1.45;
       text-align: left;
       cursor: pointer;
       border-radius: var(--radius);
-      transition: background 0.12s ease, color 0.12s ease;
+      transition: background 0.12s var(--kraft-ease), color 0.12s var(--kraft-ease), box-shadow 0.12s var(--kraft-ease);
     }
-    .task-btn:hover { background: var(--kraft-hover); color: var(--ink); }
+    .task-btn:hover { background: var(--kraft-hover); color: var(--kraft-ink-kraft); }
     .task-btn.active {
-      background: var(--kraft-active);
-      color: var(--ink);
+      background: linear-gradient(135deg, var(--kraft-face), transparent 55%), var(--kraft-pulp-paper), var(--kraft-sheet);
+      border-color: var(--kraft-edge);
+      box-shadow: var(--kraft-lift-paper-1);
+      color: var(--kraft-ink);
       font-weight: 600;
     }
     .task-btn.active::before {
       content: "";
       position: absolute;
       left: 0;
-      top: 7px;
-      bottom: 7px;
-      width: 2px;
+      top: 6px;
+      bottom: 6px;
+      width: 2.5px;
       background: var(--accent);
     }
     .task-id {
       font-family: var(--font-mono);
       font-size: 0.73rem;
-      color: var(--ink-muted);
+      color: var(--kraft-text-faint-kraft);
       flex: none;
     }
     .task-btn.active .task-id { color: var(--accent); }
@@ -519,16 +531,17 @@
     .field-block input[type="text"],
     .field-block textarea {
       width: 100%;
-      padding: 13px 15px;
-      border: 1px solid var(--rule-strong);
+      padding: 14px 16px;
+      border: 1px solid var(--kraft-edge);
       border-radius: var(--radius);
-      background-color: var(--kraft-inset);
+      background: var(--kraft-pulp-paper), var(--kraft-card);
       color: var(--ink);
       font-family: inherit;
       font-size: 0.93rem;
-      line-height: 1.75;
+      line-height: 1.78;
       outline: none;
-      transition: border-color 0.15s ease, background-color 0.15s ease;
+      box-shadow: var(--kraft-lift-paper-1);
+      transition: border-color 0.15s var(--kraft-ease), box-shadow 0.15s var(--kraft-ease);
     }
     .field-block textarea {
       resize: vertical;
@@ -540,7 +553,7 @@
     .field-block input:focus,
     .field-block textarea:focus {
       border-color: var(--ink);
-      background-color: #FDF9F0;
+      box-shadow: var(--kraft-recess);
     }
 
     .options-foot {
@@ -568,18 +581,20 @@
       cursor: pointer;
     }
 
-    /* ================= Right Kraft Folio Sheet ================= */
+    /* ================= Right Kraft Folio Sheet (@randalvance/kraft-ui Paper Surface) ================= */
     .folio {
       position: sticky;
       top: 78px;
       display: flex;
       flex-direction: column;
-      background-color: var(--kraft-sheet);
-      background-image: var(--grain);
-      border: 1px solid var(--rule-strong);
+      background:
+        linear-gradient(135deg, var(--kraft-face), transparent 55%),
+        var(--kraft-pulp-paper),
+        var(--kraft-sheet);
+      border: 1px solid var(--kraft-edge);
       border-radius: var(--radius);
-      padding: 22px 26px 20px;
-      box-shadow: 0 1px 0 rgba(255, 252, 245, 0.7) inset, 0 8px 24px rgba(58, 42, 24, 0.06);
+      padding: 24px 26px 20px;
+      box-shadow: var(--kraft-lift-paper-2);
     }
 
     .folio-tabs {
@@ -588,7 +603,7 @@
       justify-content: space-between;
       gap: 12px;
       padding-bottom: 11px;
-      border-bottom: 1px solid var(--rule);
+      border-bottom: 1px dashed var(--kraft-line);
       margin-bottom: 16px;
     }
     .folio-tab-group {
@@ -692,7 +707,7 @@
     }
     .raw-box[hidden] { display: none; }
 
-    /* Letterpress Action Button */
+    /* Tactile Cardstock Letterpress Action Button */
     .press-btn {
       width: 100%;
       height: 42px;
@@ -700,16 +715,18 @@
       padding: 0 18px;
       border: 1px solid var(--press-bg);
       border-radius: var(--radius);
-      background: var(--press-bg);
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.08), transparent 60%), var(--press-bg);
       color: var(--press-ink);
       font-family: var(--font-serif);
       font-size: 0.94rem;
       font-weight: 600;
       letter-spacing: 0.06em;
+      box-shadow: 0 2px 0 var(--kraft-press-edge), 2px 4px 8px var(--kraft-amb);
       cursor: pointer;
-      transition: background 0.15s ease, border-color 0.15s ease;
+      transition: background 0.14s var(--kraft-ease), transform 0.12s var(--kraft-ease), box-shadow 0.12s var(--kraft-ease);
     }
-    .press-btn:hover { background: var(--press-hover); border-color: var(--press-hover); }
+    .press-btn:hover { background: var(--press-hover); border-color: var(--press-hover); transform: translateY(-0.5px); }
+    .press-btn:active { transform: translateY(1.5px); box-shadow: var(--kraft-press-paper); }
     .press-btn.done { background: var(--ok); border-color: var(--ok); }
 
     .send-row {
@@ -909,16 +926,19 @@
     .modal-bg[hidden] { display: none; }
 
     .modal-sheet {
+      position: relative;
       width: 100%;
       max-width: 640px;
       max-height: 86vh;
       overflow-y: auto;
-      background-color: var(--kraft-sheet);
-      background-image: var(--grain);
-      border: 1px solid var(--rule-strong);
+      background:
+        linear-gradient(135deg, var(--kraft-face), transparent 55%),
+        var(--kraft-pulp-paper),
+        var(--kraft-sheet);
+      border: 1px solid var(--kraft-edge);
       border-radius: var(--radius);
       padding: 26px 28px;
-      box-shadow: 0 18px 44px rgba(32, 22, 12, 0.24);
+      box-shadow: var(--kraft-lift-paper-3);
     }
 
     .modal-head {
@@ -927,7 +947,7 @@
       justify-content: space-between;
       gap: 12px;
       padding-bottom: 12px;
-      border-bottom: 1px solid var(--rule);
+      border-bottom: 1px dashed var(--kraft-line);
       margin-bottom: 16px;
     }
     .modal-title {
@@ -1134,6 +1154,7 @@
       <button type="button" class="nav-text-btn" id="diagToggleBtn">定位</button>
       <button type="button" class="nav-text-btn" id="litVerifyNavBtn">文献核验</button>
       <button type="button" class="nav-text-btn" id="mastheadApiBtn">API</button>
+      <button type="button" class="nav-text-btn" id="kraftThemeBtn">夜览</button>
       <button type="button" class="nav-text-btn" id="langBtn">EN</button>
     </nav>
   </header>
@@ -1200,6 +1221,7 @@
 
       <!-- Right Kraft Folio Sheet -->
       <aside class="folio" id="previewPane" aria-label="手稿与运行区">
+        <span class="kraft-tape" aria-hidden="true"></span>
         <div class="folio-tabs">
           <div class="folio-tab-group" role="tablist">
             <button type="button" class="folio-tab active" id="sheetTabPrompt" role="tab" aria-selected="true">
@@ -1309,6 +1331,7 @@
   <!-- Live Browser Citation Verification Modal (CrossRef + OpenAlex) -->
   <div class="modal-bg" id="litModal" hidden role="dialog" aria-modal="true" aria-labelledby="litModalTitle">
     <div class="modal-sheet">
+      <span class="kraft-tape" aria-hidden="true"></span>
       <div class="modal-head">
         <h3 class="modal-title" id="litModalTitle">真实文献与 DOI 核验</h3>
         <button type="button" class="quiet-btn" id="litModalClose">关闭</button>
@@ -1329,6 +1352,7 @@
   <!-- BYOK API Settings Modal -->
   <div class="modal-bg" id="apiModal" hidden role="dialog" aria-modal="true" aria-labelledby="apiModalTitle">
     <div class="modal-sheet">
+      <span class="kraft-tape" aria-hidden="true"></span>
       <div class="modal-head">
         <h3 class="modal-title" id="apiModalTitle">API 设置</h3>
         <button type="button" class="quiet-btn" id="apiModalClose">关闭</button>
@@ -1764,6 +1788,8 @@
       el("diagToggleBtn").classList.toggle("active", state.diagOpen);
       el("litVerifyNavBtn").textContent = u.litBtn;
       el("mastheadApiBtn").textContent = u.apiBtn;
+      const isNight = document.documentElement.getAttribute("data-kraft-theme") === "night";
+      el("kraftThemeBtn").textContent = state.lang === "zh" ? (isNight ? "日纸" : "夜览") : (isNight ? "Paper" : "Night");
       el("langBtn").textContent = u.langBtn;
       el("searchInput").placeholder = u.searchPh;
       el("importFileBtn").textContent = u.importBtn;
@@ -2279,6 +2305,15 @@
         card.appendChild(meta);
         listEl.appendChild(card);
       });
+    };
+
+    el("kraftThemeBtn").onclick = () => {
+      const next = document.documentElement.getAttribute("data-kraft-theme") === "night" ? "paper" : "night";
+      document.documentElement.setAttribute("data-kraft-theme", next);
+      const m = el("metaThemeColor");
+      if (m) m.setAttribute("content", next === "night" ? "#1c1712" : "#f4eee2");
+      try { localStorage.setItem("apw-kraft-theme", next); } catch (e) {}
+      renderChrome();
     };
 
     el("langBtn").onclick = () => {

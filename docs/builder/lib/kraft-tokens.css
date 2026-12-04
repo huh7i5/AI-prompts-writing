@@ -1,0 +1,140 @@
+/* Kraft UI Material Foundation & Tactile Paper Tokens
+ * Adapted from @randalvance/kraft-ui (MIT License, Copyright (c) 2026 Randal Vance)
+ * paired with Editorial Kraft Paper contrast principles (op7418/guizang-social-card-skill).
+ */
+
+:root,
+html[data-kraft-theme="paper"] {
+  color-scheme: light;
+  /* Surface & Material Ladder */
+  --kraft-desk: #f4eee2;
+  --kraft-desk-2: #e4dac6;
+  --kraft-sheet: #fbf7ee;
+  --kraft-sheet-warm: #f9f4e8;
+  --kraft-card: #fdfaf3;
+  --kraft-paper: #f6f0e4;
+  --kraft-paper-2: #efe7d6;
+  --kraft-hover: rgba(42, 34, 25, 0.06);
+  --kraft-board: #cfae78;
+  --kraft-board-2: #a3844f;
+  --kraft-kraft: #dcc08c;
+  --kraft-kraft-2: #b3905a;
+
+  /* Ink & Contrast-Verified Roles (WCAG >= 4.5:1) */
+  --kraft-ink: #2a2219;
+  --kraft-ink-kraft: #2a1e13;
+  --kraft-text-muted-paper: #5b4f40;
+  --kraft-text-faint-paper: #72654f;
+  --kraft-text-muted-kraft: #3c2f1e;
+  --kraft-text-faint-kraft: #4a3a26;
+  --kraft-line: #d9ccb1;
+  --kraft-edge: #cbbc9a;
+  --kraft-edge-2: #a89570;
+
+  /* Accent, Status & Stationery Marks */
+  --kraft-red: #b94832;
+  --kraft-red-2: #8a3626;
+  --kraft-red-soft: rgba(185, 72, 50, 0.11);
+  --kraft-green: #3d6b4a;
+  --kraft-green-soft: rgba(61, 107, 74, 0.10);
+  --kraft-amber: #9b5a2e;
+  --kraft-marker: #ffe775;
+  --kraft-tape: rgba(241, 227, 166, 0.72);
+  --kraft-press-bg: #2a1e13;
+  --kraft-press-hover: #3d2c1d;
+  --kraft-press-ink: #fbf7ee;
+  --kraft-press-edge: #140d07;
+
+  /* Directional Paper Sheen & Physical Edge Thickness Shadows */
+  --kraft-face: rgba(255, 255, 255, 0.22);
+  --kraft-amb: rgba(60, 40, 15, 0.24);
+  --kraft-amb-2: rgba(60, 40, 15, 0.14);
+  --kraft-lift-paper-1: 0 1px 0 #cbbc9a, 1px 2px 4px rgba(60, 40, 15, 0.18);
+  --kraft-lift-paper-2: 1px 1px 0 #cbbc9a, 3px 5px 10px rgba(60, 40, 15, 0.22);
+  --kraft-lift-paper-3: 1px 2px 0 #a89570, 5px 8px 14px rgba(60, 40, 15, 0.24), 10px 18px 28px -8px rgba(60, 40, 15, 0.16);
+  --kraft-press-paper: 0 0 0 #cbbc9a, 1px 1px 1px rgba(60, 40, 15, 0.22);
+  --kraft-recess: inset 1px 1px 3px rgba(60, 40, 15, 0.10);
+
+  /* Dual-Layer Procedural Pulp Fiber Grain (Zero External Image Requests) */
+  --kraft-pulp-paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.28  0 0 0 0 0.20  0 0 0 0 0.10  0 0 0 0.048 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23p)'/%3E%3C/svg%3E");
+  --kraft-pulp-board: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.68 0.92' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.22  0 0 0 0 0.14  0 0 0 0 0.06  0 0 0 0.095 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23b)'/%3E%3C/svg%3E");
+
+  /* Typography & Motion */
+  --kraft-font-serif: "Source Han Serif SC", "Noto Serif SC", "Songti SC", "STSong", "Fraunces", Georgia, serif;
+  --kraft-font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --kraft-font-mono: "JetBrains Mono", "Cascadia Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --kraft-radius-3: 3px;
+  --kraft-radius-4: 4px;
+  --kraft-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+html[data-kraft-theme="night"] {
+  color-scheme: dark;
+  --kraft-desk: #1c1712;
+  --kraft-desk-2: #100d09;
+  --kraft-sheet: #2b241d;
+  --kraft-sheet-warm: #27211a;
+  --kraft-card: #221c16;
+  --kraft-paper: #241e18;
+  --kraft-paper-2: #312921;
+  --kraft-hover: rgba(239, 230, 211, 0.07);
+  --kraft-board: #4a3a24;
+  --kraft-board-2: #241b0f;
+  --kraft-kraft: #3d3020;
+  --kraft-kraft-2: #292014;
+
+  --kraft-ink: #efe6d3;
+  --kraft-ink-kraft: #f3ead8;
+  --kraft-text-muted-paper: #c2b398;
+  --kraft-text-faint-paper: #9a8d77;
+  --kraft-text-muted-kraft: #d7c9ae;
+  --kraft-text-faint-kraft: #b5a68a;
+  --kraft-line: #493e31;
+  --kraft-edge: #3e3428;
+  --kraft-edge-2: #120d08;
+
+  --kraft-red: #d97757;
+  --kraft-red-2: #e8997d;
+  --kraft-red-soft: rgba(217, 119, 87, 0.16);
+  --kraft-green: #82b380;
+  --kraft-green-soft: rgba(130, 179, 128, 0.14);
+  --kraft-amber: #d6964a;
+  --kraft-marker: #5c4f14;
+  --kraft-tape: rgba(235, 212, 134, 0.26);
+  --kraft-press-bg: #d9b578;
+  --kraft-press-hover: #e4c58e;
+  --kraft-press-ink: #1c1712;
+  --kraft-press-edge: #8d6d39;
+
+  --kraft-face: rgba(255, 255, 255, 0.04);
+  --kraft-amb: rgba(0, 0, 0, 0.54);
+  --kraft-amb-2: rgba(0, 0, 0, 0.36);
+  --kraft-lift-paper-1: 0 1px 0 #0f0b07, 1px 2px 4px rgba(0, 0, 0, 0.48);
+  --kraft-lift-paper-2: 1px 1px 0 #0f0b07, 3px 5px 10px rgba(0, 0, 0, 0.56);
+  --kraft-lift-paper-3: 1px 2px 0 #070503, 5px 8px 14px rgba(0, 0, 0, 0.62), 10px 18px 28px -8px rgba(0, 0, 0, 0.42);
+  --kraft-press-paper: 0 0 0 #0f0b07, 1px 1px 1px rgba(0, 0, 0, 0.52);
+  --kraft-recess: inset 1px 1px 3px rgba(0, 0, 0, 0.42);
+
+  --kraft-pulp-paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cfilter id='pn'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.94  0 0 0 0 0.88  0 0 0 0 0.76  0 0 0 0.032 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23pn)'/%3E%3C/svg%3E");
+  --kraft-pulp-board: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cfilter id='bn'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.68 0.92' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.94  0 0 0 0 0.86  0 0 0 0 0.70  0 0 0 0.045 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23bn)'/%3E%3C/svg%3E");
+}
+
+::selection {
+  background: var(--kraft-marker);
+  color: var(--kraft-ink);
+}
+
+/* Signature Kraft UI Torn Masking Tape Strip */
+.kraft-tape {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 50%;
+  width: 68px;
+  height: 18px;
+  translate: -50% -48%;
+  rotate: -2.2deg;
+  background: var(--kraft-pulp-paper), var(--kraft-tape);
+  clip-path: polygon(0 0, 100% 0, 97% 26%, 100% 50%, 96% 74%, 99% 100%, 0 100%, 3% 72%, 0 46%, 4% 22%);
+  pointer-events: none;
+}
