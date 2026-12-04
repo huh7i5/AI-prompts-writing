@@ -28,9 +28,9 @@
 <br>
 
 <a href="https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en">
-  <img src="assets/workbench-preview.png" alt="AI-prompts-writing Academic Writing Workbench UI Preview (Forest Study & Paper Ink themes)" width="840">
+  <img src="assets/workbench-preview.png" alt="AI-prompts-writing Academic Writing Folio UI Preview (Kraft Paper & Night themes)" width="840">
 </a>
-<p><sub>Live Web Workbench preview (<strong>Forest Study</strong> default · 1-click toggle to <a href="https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en&theme=paper">Paper Ink</a> editorial mode · Zero setup)</sub></p>
+<p><sub>Live Web Workbench preview (<strong>Kraft Folio</strong> · Zero-install browser gates, Word/LaTeX export &amp; <a href="https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en&theme=night">Night theme</a>)</sub></p>
 
 </div>
 

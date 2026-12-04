@@ -1117,10 +1117,11 @@
     }
 
     @media (max-width: 820px) {
-      .masthead { padding: 0 14px; gap: 10px; }
-      .masthead-left { gap: 12px; }
-      .masthead-nav { gap: 12px; }
-      .brand-mark { font-size: 0.96rem; }
+      .masthead { padding: 0 12px; gap: 8px; }
+      .masthead-left { gap: 10px; overflow: hidden; }
+      .masthead-nav { gap: 10px; }
+      .brand-mark { font-size: 0.92rem; overflow: hidden; text-overflow: ellipsis; }
+      .nav-text-btn { font-size: 0.8rem; }
       .shell, .shell.rail-collapsed {
         grid-template-columns: minmax(0, 1fr);
       }

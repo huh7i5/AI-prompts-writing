@@ -28,9 +28,9 @@
 <br>
 
 <a href="https://huh7i5.github.io/AI-prompts-writing/builder/">
-  <img src="assets/workbench-preview.png" alt="AI-prompts-writing 在线学术写作工作台界面预览（墨绿书房主题，支持一键切换温润纸墨主题）" width="840">
+  <img src="assets/workbench-preview.png" alt="AI-prompts-writing 在线学术写作纸笺界面预览（牛皮纸质感，支持日纸与灯下夜览切换）" width="840">
 </a>
-<p><sub>在线工作台实拍（默认<strong>墨绿书房</strong> · 支持一键切换<a href="https://huh7i5.github.io/AI-prompts-writing/builder/?theme=paper">温润纸墨</a>主题 · 零安装打开即用）</sub></p>
+<p><sub>在线工作台实拍（<strong>牛皮纸笺</strong> · 零安装纯网页全量质检与 Word/LaTeX 导出 · 支持<a href="https://huh7i5.github.io/AI-prompts-writing/builder/?theme=night">灯下夜览</a>）</sub></p>
 
 </div>
 
