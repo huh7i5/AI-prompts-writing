@@ -2,9 +2,9 @@
 
 <h1>🎓 AI-prompts-writing</h1>
 
-<p><strong>自动判断写作状态 · 给出写作建议 · 辅助 AI 写作与论文写作全流程写稿改稿</strong></p>
+<p><strong>先判断写作阶段、给具体修改建议，再辅助写稿改稿的论文写作工具箱</strong></p>
 
-<p><sub>去 AI 味润色 · 查真文献与 PDF 页码锚定 · CSV 统计画图 · 导出 <code>.docx</code> &amp; <code>.tex</code> · 含 43 项网页提示词与 1+4 Agent Skills<br>网页直用适配 <b>DeepSeek / ChatGPT / Claude / Kimi / 豆包</b> · Agent 兼容 <b>Claude Code / Codex / Cursor / Antigravity / WorkBuddy</b></sub></p>
+<p><sub>去 AI 味不改数字 · 核查真实文献 · 统计出图 · 导出三线表 Word &amp; LaTeX · 网页零安装直用 + AI Agent 自动协同</sub></p>
 
 <p><strong>简体中文</strong> · <a href="README.en.md">English</a> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <a href="README.pt.md">Português</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.ru.md">Русский</a></p>
 
@@ -12,58 +12,60 @@
   <a href="https://github.com/huh7i5/AI-prompts-writing/stargazers"><img src="https://img.shields.io/github/stars/huh7i5/AI-prompts-writing?style=flat-square" alt="GitHub Stars"></a>
   <a href="https://github.com/huh7i5/AI-prompts-writing/forks"><img src="https://img.shields.io/github/forks/huh7i5/AI-prompts-writing?style=flat-square" alt="GitHub Forks"></a>
   <a href="https://github.com/huh7i5/AI-prompts-writing/releases/tag/v1.0.0"><img src="https://img.shields.io/github/v/release/huh7i5/AI-prompts-writing?style=flat-square&color=1f6feb" alt="Release v1.0.0"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2ea44f?style=flat-square" alt="MIT License"></a>
   <a href="#catalog"><img src="https://img.shields.io/badge/prompts-43_tasks-475569?style=flat-square" alt="43 Prompts"></a>
-  <a href="#skill"><img src="https://img.shields.io/badge/agent_skills-1+4_pipeline-475569?style=flat-square" alt="Agent Skills Suite"></a>
 </p>
 
 <p>
-  <a href="#why">核心差异</a> ·
-  <a href="#start">快速上手</a> ·
+  <a href="https://huh7i5.github.io/AI-prompts-writing/builder/"><strong>打开在线工作台</strong></a> ·
+  <a href="#start">两种用法</a> ·
   <a href="#examples">实跑样稿</a> ·
-  <a href="#catalog">任务目录</a> ·
-  <a href="https://huh7i5.github.io/AI-prompts-writing/builder/">在线拼接器</a> ·
-  <a href="#templates">预设与模板</a> ·
-  <a href="#skill">Agent 技能</a> ·
-  <a href="https://github.com/huh7i5/AI-prompts-writing/releases/tag/v1.0.0">v1.0.0 发布</a>
+  <a href="#catalog">43 项提示词</a> ·
+  <a href="#templates">模板与导出</a> ·
+  <a href="docs/agent-guide.md">Agent 命令手册</a>
 </p>
+
+<br>
+
+<a href="https://huh7i5.github.io/AI-prompts-writing/builder/">
+  <img src="assets/workbench-preview.png" alt="AI-prompts-writing 在线学术写作工作台界面预览（墨绿书房主题，支持一键切换温润纸墨主题）" width="840">
+</a>
+<p><sub>在线工作台实拍（默认<strong>墨绿书房</strong> · 支持一键切换<a href="https://huh7i5.github.io/AI-prompts-writing/builder/?theme=paper">温润纸墨</a>主题 · 零安装打开即用）</sub></p>
 
 </div>
 
-> **把“瞎聊式 AI 写作”变成先判断状态、再给建议、最后有据落笔的可核查流程。** 直接发来几句想法、PDF 文献、CSV 数据、半成品草稿或审稿意见，系统即可**自动识别写作阶段、诊断证据缺口并给出可落地写作建议**，再按需辅助完成写作、改稿与核验（觉得有帮助欢迎右上角点亮 ⭐ Star）。
+<a id="start"></a>
 
-- **网页直接用**：不用下载或写代码，在[下方目录](#catalog)选任务复制，或打开[在线拼接网页](https://huh7i5.github.io/AI-prompts-writing/builder/)（直达文体预设：[期刊小论文](https://huh7i5.github.io/AI-prompts-writing/builder/?preset=journal) · [硕博大论文](https://huh7i5.github.io/AI-prompts-writing/builder/?preset=thesis) · [文献综述](https://huh7i5.github.io/AI-prompts-writing/builder/?preset=review)）填表生成后发给 DeepSeek / ChatGPT / Claude / Kimi / 豆包。
-- **装入 Agent 自动做**：兼容 Claude Code、Codex、Cursor、Antigravity、OpenCode 与 WorkBuddy；一条安装命令即可挂载 1+4 工位，自动跑通文献查证、PDF 页码锚定、统计出图、去 AI 味改稿与 `.docx`/`.tex` 导出（[查看安装与模板](#skill)）。
-- **先看真实跑通记录**：下方[实跑样稿与差异化示例](#examples)展示实证 CSV 复算论文、自动诊断改稿对话、GB/T 7713.1 硕博大论文跨章冲突排查，以及无 CSV 质性/综述逐段锚定。
+## 两种使用方式，30 秒上手
+
+| 方式 A：网页零安装（推荐大多数用户） | 方式 B：装进 AI Agent 自动做（适合写整篇论文） |
+| :--- | :--- |
+| 打开[在线工作台](https://huh7i5.github.io/AI-prompts-writing/builder/)或直接翻到[下方 43 项目录](#catalog)，选好当前卡点，复制发给 **DeepSeek / ChatGPT / Claude / Kimi / 豆包**。 | 兼容 **Claude Code / Codex / Cursor / Antigravity / OpenCode / WorkBuddy**，把想法、PDF、CSV 或草稿直接发给它，自动走完全流程。 |
+| **高频场景一键直达**：<br>• [初稿降 AI 味（不乱改数字）](https://huh7i5.github.io/AI-prompts-writing/builder/?task=6.3)<br>• [文献对比与综述写作](https://huh7i5.github.io/AI-prompts-writing/builder/?task=2.3&preset=review)<br>• [硕博大论文列分章大纲](https://huh7i5.github.io/AI-prompts-writing/builder/?task=3.2&preset=thesis)<br>• [审稿意见逐条返修回复](https://huh7i5.github.io/AI-prompts-writing/builder/?task=9.2) | **一行命令挂载全部工位**：<br>`python scripts/install_skill.py install --host codex`<br>自动支持真文献查证、PDF 页码定位、数据统计绘图，以及三线表 Word / 清华北大等 LaTeX 模板导出（[查看完整手册](docs/agent-guide.md)）。 |
+
+> **怎么发给 AI 效果最好？** ① 选任务（工作台支持点「加载示例草稿试一试」直接看效果）→ ② 把草稿、数据或要求贴在末尾“我的材料”下 → ③ 整段复制发给 AI；上传前请删去个人隐私，AI 输出的数字与文献请核对原文。
 
 <a id="why"></a>
 
-## 为什么选这个，而不是普通 AI 写作 / 静态提示词库？
+## 和普通 AI 聊天有什么不同？
 
-| 对比维度 | 普通 AI 写作工具 / 静态 Prompt 合集 | AI-prompts-writing（本仓库） |
+| 痛点 | 直接找 AI 聊天 | 用 AI-prompts-writing |
 | :--- | :--- | :--- |
-| <nobr>**怎么开始**</nobr> | 要自己从几十页里翻找该用哪一条提示词 | **自动判断写作状态**：发来想法、草稿、PDF 或数据，先识别处于 1–10 哪个阶段、是否已出结果 |
-| <nobr>**怎么辅助写**</nobr> | 无约束直接生成，易编造文献、改数字、堆砌 AI 套话 | **先给建议、再辅助写**：指出缺什么证据与冲突之处，去 AI 腔同时保留原始数值与限定条件 |
-| <nobr>**能做到哪一步**</nobr> | 仅在聊天窗口输出零散文字 | **Web + Agent 双闭环**：网页提供 43 项规范提示词与拼接器；Agent 端可本地核查真文献、算统计出图并导出 `.docx/.tex` |
-
-<a id="start"></a>
-
-## 快速上手
-
-1. **选任务**：在[任务目录](#catalog)点开当前要做的事，复制整个文字框（无材料可先试[图书馆到场率](docs/examples/reading-room.md)或[渡口日记](docs/examples/text-reading.md)）。
-2. **填材料**：要求写在前面，草稿、数据或笔记直接贴在末尾“我的材料”下（`{{……}}` 按需替换，不用的栏目可删）。
-3. **查结果**：合在一条消息发送；AI 输出的数字与文献请核对原文，上传前删去个人隐私信息。
+| **不知从哪开始** | 面对空白输入框不知怎么提要求 | 按手头材料自动定位写作阶段，先给 3 条具体修改建议 |
+| **容易瞎编乱改** | 编造文献 DOI、私自改动样本量、把计划写成已完成 | 未出结果只给大纲占位，发现数字冲突原样列出供你确认 |
+| **降 AI 味失真** | 为了“不像 AI”删掉必要限定语或堆砌口水话 | 去掉空泛套话与自谦，保留专业术语、单位和结论边界 |
 
 <a id="examples"></a>
 
-## 实跑样稿与差异化示例
+## 先看真实跑通的样稿
 
-| 场景 / 论文形态 | 重点展示能力 | 查看记录 |
+| 论文形态 / 痛点场景 | 你能看到什么 | 查看示例 |
 | :--- | :--- | :--- |
-| **完整实证研究**（英文定量） | 1+4 工位全流程跑通：真实共享单车 CSV 复算、SVG 制图与三张结果表审计 | [实证成稿](docs/examples/capital-bikeshare/paper.md) · [复算三张表](docs/examples/capital-bikeshare/README.md) |
-| **半成品片段**（免查任务编号） | 自动判定写作阶段 → 先给出 3 条具体写作建议 → 去 AI 腔改稿并守住样本口径 | [自动状态诊断对话实录](docs/examples/state-diagnosis-demo.md) |
-| **中文硕博学位大论文**（GB/T 7713.1） | `thesis_zh` 预设 + `check_numbers.py` 抓出第 1 章 `N=320` 与第 3 章 `n=288` 冲突 | [大论文跨章返修示例](docs/examples/thesis-chapter-revision.md) |
-| **质性研究 / 纯文献综述**（无 CSV） | `review` 预设 + `fulltext_indexer.py` 逐段页码硬锚定 `[file, p.X, para.Y]` 与过门禁 | [综述页码锚定实录](docs/examples/qualitative-review-anchoring.md) |
-| **零门槛网页试用** | 不依赖数据文件的短篇成稿，以及同一任务改稿前后逐句对照 | [图书馆短篇示例](docs/examples/reading-room-paper.md) · [改稿前后对照](#showcase) |
+| **完整英文实证论文** | 从真实公开数据统计复算、出图到成稿与三张结果表审计全流程 | [实证成稿](docs/examples/capital-bikeshare/paper.md) · [数据复算记录](docs/examples/capital-bikeshare/README.md) |
+| **只有一段粗糙初稿** | 不背任务编号：系统先指出 3 个硬伤，再给出去 AI 味改稿 | [自动诊断改稿实录](docs/examples/state-diagnosis-demo.md) |
+| **中文硕博毕业大论文** | 自动抓出第 1 章（320 份）与第 3 章（288 份）样本量打架并生成返修表 | [大论文跨章审校示例](docs/examples/thesis-chapter-revision.md) |
+| **质性研究 / 纯文献综述** | 无统计数据场景：每条观点精准锚定原文页码与段落，避免综述流水账 | [综述页码锚定实录](docs/examples/qualitative-review-anchoring.md) |
+| **零门槛短篇试用** | 无需准备数据文件，直观感受同一段引言改稿前后的逐句差别 | [短篇示范](docs/examples/reading-room-paper.md) · [改稿前后对照](#showcase) |
 
 <a id="control"></a>
 
@@ -1647,80 +1649,51 @@ AI 工具的实际用途和核查记录：
 
 <a id="skill"></a>
 
-## 装进 AI Agent（自动诊断状态 · 给出写作建议 · 全流程辅助）
+## 装进 AI Agent（自动协同 · 论文模板 · 导出 Word & LaTeX）
 
-装入支持 `SKILL.md` 的 Agent 后，**不用自己判断阶段或记命令**——直接把现有原料（模糊想法、PDF 文献、CSV 数据、初稿段落或审稿意见）丢给总控 `ai-prompt-writing`，它会自动完成：
-
-1. **自动判断写作状态**：识别处于 1–10 哪个环节、区分“未出结果（`PRE_STUDY`）”与“已有实证结果（`POST_RESULTS`）”。
-2. **先给写作建议与缺口提示**：点明当前还缺什么证据、有哪些数字/文献冲突、这一步该怎么改最有效。
-3. **协同四工位脚本辅助写作**：按需联动文献查证、PDF 页码锚定、CSV 统计与 SVG 制图、去 AI 腔写稿，以及冲突审计与 `.docx`/`.tex` 导出。
-
-```mermaid
-flowchart LR
-    Raw["任意手头材料<br>想法 / PDF / CSV / 初稿 / 审稿意见"] --> Router["ai-prompt-writing 智能总控<br>1.判断写作状态 · 2.给建议 · 3.调度执行"]
-    Router --> S1["1 选题与全文核验"]
-    Router --> S2["2 统计制图与账本"]
-    Router --> S3["3 起草与去AI腔"]
-    Router --> S4["4 审计与导出.docx/.tex"]
-```
-
-### 一键跨宿主安装（1 个智能总控 + 4 个专职工位）
-
-克隆仓库后运行零第三方依赖安装脚本（自动复制全部 5 个工位并运行 `pipeline_doctor.py selftest` 自检）：
+把仓库装进支持 `SKILL.md` 的 AI 编程/写作客户端后，不用自己挑提示词编号——直接把想法、PDF、CSV 数据或草稿发给总控 `ai-prompt-writing`，它会自动判断写作阶段、先给改进建议，再按需调用文献查证、统计出图、跨章查数字和排版导出。
 
 ```bash
+# 零第三方依赖，一键挂载全部 1+4 工位并自动完成自检
 python scripts/install_skill.py install --host codex   # 支持 claude / codex / cursor / antigravity / opencode / project
-python scripts/install_skill.py verify --host codex    # 核查已安装工位并跑通全部自检
-python scripts/install_skill.py update --host codex --backup-existing  # 备份旧版后安全升级
 ```
-
-或将 `.agents/skills/` 下的 5 个文件夹直接复制到论文项目 `.agents/skills/` 目录，Codex、Antigravity 等客户端会自动加载全部工位（零第三方 Python 依赖；单装 `ai-prompt-writing` 也可独立运行）。
-
-| 模块 | 职责与内置脚本 |
-| :--- | :--- |
-| <nobr>[ai-prompt-writing](.agents/skills/ai-prompt-writing/SKILL.md)</nobr> | **智能总控**：现状诊断、主笔/盲审对抗闭环、`pipeline_doctor.py` 全站联检 |
-| <nobr>[paper-topic-literature](.agents/skills/paper-topic-literature/SKILL.md)</nobr> | **1号工位**：选题、OpenAlex/CrossRef/arXiv 真文献核验、`fulltext_indexer.py` PDF 页码锚定 |
-| <nobr>[paper-design-evidence](.agents/skills/paper-design-evidence/SKILL.md)</nobr> | **2号工位**：分章大纲、推导反例审查、`init_workspace.py --preset` 与 `stats_and_plot.py` 统计/SVG |
-| <nobr>[paper-draft-polish](.agents/skills/paper-draft-polish/SKILL.md)</nobr> | **3号工位**：分章起草、去套话与反防御写作、`style_and_draft_gate.py` 数值保真扫描 |
-| <nobr>[paper-audit-submission](.agents/skills/paper-audit-submission/SKILL.md)</nobr> | **4号工位**：跨章样本量冲突扫描、审稿联动、校样比对、`export_manuscript.py` 一键导出 `.docx/.tex` |
 
 <a id="templates"></a>
 
-### 内置论文预设、Word 排版与权威源头 LaTeX 适配
+### 支持哪些论文类型与导出模板？
 
-- **5 种工作区论文预设**（`init_workspace.py --preset`）：`general`（通用）、`journal_en`（英文期刊/会议）、`journal_zh`（中文核心期刊）、`thesis_zh`（**GB/T 7713.1** 中文硕博大论文，含开篇创新点→末章闭合与跨章口径自查）、`review`（默认匹配 `FOCUSED_REVIEW` 检索纳入与证据综合矩阵）。
-- **Word `.docx` 零依赖升级导出**：自动嵌入 PNG/JPEG 插图（`<w:drawing>`）、规范学术三线表（顶/底 1.5pt、表头下 0.75pt、无竖线）、居中页脚页码与大论文章前自动分页。
-- **10 套已核实上游源头 `.tex` 模板与 BYO 校模板适配**（`export_manuscript.py`；**不复制受版权/商标约束的第三方 `.cls` 或校徽图形**）：
-  - **开箱可编期刊与国标大论文**：`ctexart`、`article`、`ctexbook`（CTAN + GB/T 7713.1 / `gbt7714`）、`ieee`（CTAN `IEEEtran`）、`elsarticle`（CTAN `elsarticle`）、`sn-jnl`（Springer Nature）。
-  - **高校学位论文官方结构对接**：清华大学 `thuthesis`（`data/chap*.tex` + `ref/refs.bib`）、北京大学 `pkuthss`（`chap/chap*.tex` + `\parencite`）、上海交通大学 `sjtuthesis`（`contents/*.tex`）、中国科学技术大学 `ustcthesis`（`chapters/*.tex` + `\declarationofaiusage`）。
-  - **任意自带校/刊模板适配（BYO）**：`--inspect-tex` 只读识别本地模板目录的文档类、章节指令与引用宏命令，`--template-tex` 安全注入正文而不破坏学校封面与盲审配置（详见[权威模板来源清单](.agents/skills/paper-audit-submission/references/verified-latex-templates.md)与[模板适配规程](.agents/skills/paper-audit-submission/references/04-latex-and-thesis-templates.md)）。
+- **5 种内置论文预设**：通用论文、英文期刊/会议小论文、中文核心期刊、**中文硕博学位大论文（按 GB/T 7713.1 跨章闭环自查）**、文献综述。
+- **Word（`.docx`）一键排版**：自动嵌入 PNG/JPEG 图表、规范学术三线表、居中页脚页码与大论文章前分页。
+- **10 套权威源头 LaTeX 适配 + 自带校模板接入**：开箱支持 `ctexart`、`ctexbook`（GB/T 7714）、`IEEEtran`、`elsarticle`、`sn-jnl`，以及清华 `thuthesis`、北大 `pkuthss`、上交 `sjtuthesis`、中科大 `ustcthesis` 官方分章规范（不搬运受版权/校徽限制的 `.cls` 文件）；也支持直接探测并注入你本地下载的任意学校/期刊 `.tex` 模板。
+
+> 完整 1+4 工位说明、全部命令行参数与脚本用法，详见 **[Agent 套件与命令行手册](docs/agent-guide.md)** 及 **[权威模板来源清单](.agents/skills/paper-audit-submission/references/verified-latex-templates.md)**。
 
 <details>
-<summary><strong>Codex：远程一键安装与调用示例</strong></summary>
+<summary><strong>Codex：对话中远程安装与调用</strong></summary>
 
 ```text
 $skill-installer 请安装 https://github.com/huh7i5/AI-prompts-writing/tree/main/.agents/skills/ai-prompt-writing 中的技能。
 ```
 
 ```text
-$ai-prompt-writing 我刚整理好实验记录和草稿片段，请判断现在该先补哪一步，
-帮我把引言或结果改清楚，保留必要术语和限定条件，核对前后数字是否一致。
+$ai-prompt-writing 我刚整理好实验记录和草稿片段，请先判断现在该补哪一步，
+再帮我把引言改清楚，保留必要限定条件并核对前后数字是否一致。
 
 [粘贴现有材料]
 ```
 
-也可通过 `/skills` 选择；参见 [Codex 技能文档](https://learn.chatgpt.com/docs/build-skills)。
+也可直接将 `.agents/skills/` 下 5 个文件夹复制到项目目录自动加载；参见 [Codex 技能文档](https://learn.chatgpt.com/docs/build-skills)。
 
 </details>
 
 <details>
 <summary><strong>WorkBuddy：上传压缩包使用</strong></summary>
 
-下载仓库后将 `.agents/skills/ai-prompt-writing`（及按需使用的 `paper-*` 文件夹）分别压缩，在“技能 → 添加技能 → 上传技能”中导入并启用。参见 [WorkBuddy 技能说明](https://www.codebuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market)。
+下载仓库后将 `.agents/skills/ai-prompt-writing`（及按需使用的 `paper-*` 文件夹）分别压缩，在「技能 → 添加技能 → 上传技能」中导入启用。参见 [WorkBuddy 技能说明](https://www.codebuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market)。
 
 </details>
 
-真实联网检索依赖宿主网络，脚本依赖 Python 3；受限时会自动降级并标明边界。投稿前请核对所有事实及目标期刊/院校的 AI 披露要求。
+真实联网文献核查依赖客户端网络权限，本地核验脚本需要 Python 3；投稿前请复核最终数字、引文原文及期刊/学校的 AI 披露要求。
 
 <a id="quality"></a>
 

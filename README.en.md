@@ -2,9 +2,9 @@
 
 <h1>🎓 AI-prompts-writing</h1>
 
-<p><strong>Auto-Diagnose Writing Stage · Give Actionable Advice · Draft &amp; Revise Full Papers with AI</strong></p>
+<p><strong>Diagnose Your Writing Stage First · Get Concrete Advice · Draft &amp; Revise Full Papers Cleanly</strong></p>
 
-<p><sub>Anti-AI-slop polishing · Verified citations &amp; PDF page anchors · CSV stats &amp; SVG plots · Export <code>.docx</code> &amp; <code>.tex</code> · 43 Web Prompts + 1+4 Agent Skills<br>Copy-paste on Web (ChatGPT / Claude / DeepSeek / Kimi) · Native Agent Skills (Claude Code / Codex / Cursor / Antigravity / WorkBuddy)</sub></p>
+<p><sub>Anti-AI-slop polishing without altering numbers · Real citation checks · Stats &amp; plots · Word &amp; LaTeX export · Web Workbench + Agent Skills</sub></p>
 
 <p><a href="README.md">简体中文</a> · <strong>English</strong> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <a href="README.pt.md">Português</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.ru.md">Русский</a></p>
 
@@ -12,46 +12,48 @@
   <a href="https://github.com/huh7i5/AI-prompts-writing/stargazers"><img src="https://img.shields.io/github/stars/huh7i5/AI-prompts-writing?style=flat-square" alt="GitHub Stars"></a>
   <a href="https://github.com/huh7i5/AI-prompts-writing/forks"><img src="https://img.shields.io/github/forks/huh7i5/AI-prompts-writing?style=flat-square" alt="GitHub Forks"></a>
   <a href="https://github.com/huh7i5/AI-prompts-writing/releases/tag/v1.0.0"><img src="https://img.shields.io/github/v/release/huh7i5/AI-prompts-writing?style=flat-square&color=1f6feb" alt="Release v1.0.0"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2ea44f?style=flat-square" alt="MIT License"></a>
   <a href="#catalog"><img src="https://img.shields.io/badge/prompts-43_tasks-475569?style=flat-square" alt="43 Prompts"></a>
-  <a href="#skill"><img src="https://img.shields.io/badge/agent_skills-1+4_pipeline-475569?style=flat-square" alt="Agent Skills Suite"></a>
 </p>
 
 <p>
-  <a href="#why">Why This</a> ·
-  <a href="#start">Quick Start</a> ·
+  <a href="https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en"><strong>Open Web Workbench</strong></a> ·
+  <a href="#start">Two Ways to Use</a> ·
   <a href="#examples">Examples</a> ·
-  <a href="#catalog">43 Tasks</a> ·
-  <a href="https://huh7i5.github.io/AI-prompts-writing/builder/">Prompt Builder</a> ·
-  <a href="#templates">Presets &amp; Templates</a> ·
-  <a href="#skill">Agent Skills</a> ·
-  <a href="https://github.com/huh7i5/AI-prompts-writing/releases/tag/v1.0.0">v1.0.0 Release</a>
+  <a href="#catalog">43 Prompts</a> ·
+  <a href="#templates">Templates &amp; Export</a> ·
+  <a href="docs/agent-guide.md">Agent CLI Guide</a>
 </p>
+
+<br>
+
+<a href="https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en">
+  <img src="assets/workbench-preview.png" alt="AI-prompts-writing Academic Writing Workbench UI Preview (Forest Study & Paper Ink themes)" width="840">
+</a>
+<p><sub>Live Web Workbench preview (<strong>Forest Study</strong> default · 1-click toggle to <a href="https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en&theme=paper">Paper Ink</a> editorial mode · Zero setup)</sub></p>
 
 </div>
 
-> **Turn ad-hoc AI writing into a state-aware, verifiable workflow.** Drop in a rough idea, PDFs, CSV tables, draft paragraphs, or reviewer comments—**automatically diagnose what stage you are in, get specific writing advice on missing evidence or weak logic, and draft or revise cleanly** without inventing data or references (if helpful, consider leaving a ⭐ Star).
+<a id="start"></a>
 
-- **Copy & paste on the web**: Zero setup—pick any task in the [directory below](#catalog) or open the [interactive Prompt Builder](https://huh7i5.github.io/AI-prompts-writing/builder/) with paper-type presets ([Journal Paper](https://huh7i5.github.io/AI-prompts-writing/builder/?preset=journal) · [Thesis / Dissertation](https://huh7i5.github.io/AI-prompts-writing/builder/?preset=thesis) · [Literature Review](https://huh7i5.github.io/AI-prompts-writing/builder/?preset=review)) for ChatGPT, Claude, DeepSeek, or Kimi.
-- **Run inside an AI Agent**: Compatible with Claude Code, Codex, Cursor, Antigravity, OpenCode, and WorkBuddy via a one-line installer—automatically diagnoses stage, advises on missing evidence, verifies citations, anchors PDF pages, computes CSV stats/SVG plots, and exports `.docx`/`.tex` ([see setup & templates](#skill)).
-- **Inspect real-run outputs first**: See the [worked examples table](#examples) below for empirical CSV recomputation, auto state diagnosis, Chinese thesis cross-chapter conflict sync, and qualitative/review page anchoring.
+## Two Ways to Use It (Ready in 30 Seconds)
+
+| Path A: Zero-Setup Web Workbench (Best for Quick Edits) | Path B: Full-Pipeline AI Agent Skills (Best for Whole Papers) |
+| :--- | :--- |
+| Open the [Web Workbench](https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en) or scroll to the [43 Tasks below](#catalog), copy your assembled prompt, and paste into **ChatGPT / Claude / DeepSeek / Kimi**. | Compatible with **Claude Code / Codex / Cursor / Antigravity / OpenCode / WorkBuddy**—drop in PDFs, CSVs, rough drafts, or reviewer letters directly. |
+| **Popular one-click presets**:<br>• [Remove AI clichés without altering numbers](https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en&task=6.3)<br>• [Synthesize Related Work & literature](https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en&task=2.3&preset=review)<br>• [Outline a thesis or dissertation](https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en&task=3.2&preset=thesis)<br>• [Revise after peer-review feedback](https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en&task=9.2) | **Install all 1+4 stations in one command**:<br>`python scripts/install_skill.py install --host codex`<br>Adds live citation checks, PDF page anchoring, CSV stats/SVG charts, three-line-table Word export, and verified LaTeX/thesis adapters ([full Agent guide](docs/agent-guide.md)). |
+
+> **Quick tip**: Pick a task (or click **Load Sample Draft** in the workbench to preview immediately), paste your materials at the end, and send in one message. Remove personal identifiers before uploading and verify every number and citation yourself.
 
 <a id="why"></a>
 
-## How This Differs from Static Prompt Lists & Generic AI Writers
+## How This Differs from Ordinary AI Chat
 
-| Dimension | Static Prompt Lists / Unconstrained AI Chat | AI-prompts-writing |
+| Pain Point | Generic AI Chat | AI-prompts-writing |
 | :--- | :--- | :--- |
-| <nobr>**Where to start**</nobr> | Dig through long prompt catalogs to guess which template fits | **Auto-diagnoses your writing state**: identifies which of the 10 stages and evidence level (`PRE_STUDY` vs `POST_RESULTS`) you are in |
-| <nobr>**How it assists**</nobr> | Rewrites blindly, drops qualifiers, mutates numbers, or fabricates DOIs | **Advises first, then assists writing**: highlights missing evidence, keeps numbers/scope intact, and removes AI clichés without fluff |
-| <nobr>**End-to-end scope**</nobr> | Disconnected chat outputs only | **Web + Agent dual pipeline**: 43 prompts & [Prompt Builder](https://huh7i5.github.io/AI-prompts-writing/builder/) on Web, plus 1+4 Agent Skills with Python stdlib verification & `.docx`/`.tex` export |
-
-<a id="start"></a>
-
-## Quick Start
-
-1. **Pick a task**: Open the step you need below and copy the box (or try [library attendance](docs/examples/reading-room.en.md) / [ferry diary](docs/examples/text-reading.en.md)).
-2. **Add materials**: Put language/length rules first and paste drafts, notes, or data at the end (replace `{{…}}` as needed; delete unused labels).
-3. **Verify outputs**: Send in one message; check every number and citation yourself, and remove private details before uploading.
+| **Where to start** | Blank prompt box with guesswork | Diagnoses your writing stage from what you have and gives 3 focused edits first |
+| **Hallucinations & drift** | Fabricates DOIs, alters sample sizes, turns plans into fake results | Keeps missing results as placeholders and lists numeric conflicts side-by-side |
+| **Over-polishing** | Drops essential caveats or adds fluff to sound "less AI" | Removes clichés and hollow apologies while preserving units, terms, and scope |
 
 <a id="examples"></a>
 
@@ -59,10 +61,10 @@
 
 | Scenario / Manuscript Type | What It Demonstrates | Key Artifacts |
 | :--- | :--- | :--- |
-| **Full Empirical Study** (Quantitative) | End-to-end 1+4 pipeline with CSV verification, SVG plots & 3 audited tables | [Final Paper](docs/examples/capital-bikeshare/paper.md) · [Recomputation Log](docs/examples/capital-bikeshare/README.md) |
+| **Full Empirical Study** (Quantitative) | End-to-end real-data CSV recomputation, SVG figures & 3 audited tables | [Final Paper](docs/examples/capital-bikeshare/paper.md) · [Recomputation Log](docs/examples/capital-bikeshare/README.md) |
 | **Rough Draft (No Task ID Given)** | Auto stage diagnosis → 3 concrete edits → anti-AI-slop rewrite preserving numbers | [Auto State-Diagnosis Demo (ZH)](docs/examples/state-diagnosis-demo.md) |
-| **Multi-Chapter Thesis** (`GB/T 7713.1`) | `thesis_zh` preset + `check_numbers.py` catching `N=320` vs `n=288` chapter conflict | [Thesis Revision Demo (ZH)](docs/examples/thesis-chapter-revision.md) |
-| **Qualitative / Focused Review** (No CSV) | `review` preset + `fulltext_indexer.py` `[file, p.X, para.Y]` page anchoring & gate check | [Review Anchoring Demo (ZH)](docs/examples/qualitative-review-anchoring.md) |
+| **Multi-Chapter Thesis** (`GB/T 7713.1`) | Catches Chapter 1 (`N=320`) vs Chapter 3 (`n=288`) mismatch & builds synced reply table | [Thesis Revision Demo (ZH)](docs/examples/thesis-chapter-revision.md) |
+| **Qualitative / Focused Review** (No CSV) | Anchors every claim to exact source pages & paragraphs without forcing statistical templates | [Review Anchoring Demo (ZH)](docs/examples/qualitative-review-anchoring.md) |
 | **Short Zero-Setup Tryouts** | Quick web prompt test cases & line-by-line before/after editing comparison | [Library Sample Paper](docs/examples/reading-room-paper.en.md) · [Before/After Showcase](#showcase) |
 
 <a id="control"></a>
@@ -1647,53 +1649,24 @@ Confirmed correct information and remaining unknowns:
 
 <a id="skill"></a>
 
-## Use with AI Agents (Auto-Diagnose State · Advise · Assist Writing)
+## Use with AI Agents (Auto Pipeline · Presets · Word & LaTeX Export)
 
-Install the Skills Suite into any host supporting `SKILL.md`, then drop in your raw materials (idea, PDFs, CSV data, rough draft, or reviewer comments) to `ai-prompt-writing`—no manual stage lookup required:
-
-1. **Auto-diagnose writing state**: Detects where you sit across stages 1–10 and distinguishes `PRE_STUDY` (plans/outlines only) from `POST_RESULTS` (empirical findings).
-2. **Deliver actionable writing advice**: Flags missing evidence, numeric conflicts, or weak transitions, and recommends concrete next steps first.
-3. **Execute end-to-end writing assistance**: Routes across Stations 01–04 for real citation verification, PDF page anchoring, CSV stats & SVG plotting, anti-slop drafting, audit gates, and `.docx`/`.tex` export.
-
-```mermaid
-flowchart LR
-    Raw["Any Raw Material<br>Idea / PDF / CSV / Draft / Review"] --> Router["ai-prompt-writing Router<br>1.Diagnose State · 2.Advise · 3.Route"]
-    Router --> S1["1 Topic & Full-Text"]
-    Router --> S2["2 Stats, SVG & Ledger"]
-    Router --> S3["3 Draft & Anti-Slop"]
-    Router --> S4["4 Audit & Export .docx/.tex"]
-```
-
-### One-Command Cross-Host Installer (1 Router + 4 Stations)
-
-Clone this repository and run the zero-dependency Python stdlib installer (automatically copies all 5 skills and runs `pipeline_doctor.py selftest`):
+Install the `1+4` Skills Suite into any `SKILL.md`-compatible agent, then drop in your raw idea, PDFs, CSV data, rough draft, or reviewer comments—no manual stage lookup required:
 
 ```bash
+# Zero external dependencies: installs all 5 skills and runs full self-checks
 python scripts/install_skill.py install --host codex   # supports claude / codex / cursor / antigravity / opencode / project
-python scripts/install_skill.py verify --host codex    # verify installed skills and run full selftests
-python scripts/install_skill.py update --host codex --backup-existing  # backup existing copies before updating
 ```
-
-Or copy the 5 folders under `.agents/skills/` directly into your project's `.agents/skills/` directory for automatic discovery in Codex and Antigravity (`ai-prompt-writing` also runs standalone).
-
-| Skill | Role & Built-in Scripts |
-| :--- | :--- |
-| <nobr>[ai-prompt-writing](.agents/skills/ai-prompt-writing/SKILL.md)</nobr> | **Router**: stage diagnosis, Writer-vs-Reviewer loop, `pipeline_doctor.py` |
-| <nobr>[paper-topic-literature](.agents/skills/paper-topic-literature/SKILL.md)</nobr> | **Station 01**: OpenAlex/CrossRef/arXiv checks, `fulltext_indexer.py` PDF page anchoring |
-| <nobr>[paper-design-evidence](.agents/skills/paper-design-evidence/SKILL.md)</nobr> | **Station 02**: outlines, proof checks, `init_workspace.py --preset`, `stats_and_plot.py` CSV/SVG |
-| <nobr>[paper-draft-polish](.agents/skills/paper-draft-polish/SKILL.md)</nobr> | **Station 03**: drafting, anti-slop & anti-defensive edits, `style_and_draft_gate.py` |
-| <nobr>[paper-audit-submission](.agents/skills/paper-audit-submission/SKILL.md)</nobr> | **Station 04**: number scans, review sync, proofs, `export_manuscript.py` (`.docx`/`.tex`) |
 
 <a id="templates"></a>
 
-### Built-in Paper Presets, Word Export & Verified LaTeX Adapters
+### Built-in Paper Presets & Export Templates
 
-- **5 Workspace Presets** (`init_workspace.py --preset`): `general`, `journal_en`, `journal_zh`, `thesis_zh` (**GB/T 7713.1** Chinese Master/PhD thesis with cross-chapter closure checks), and `review` (defaults to `FOCUSED_REVIEW` with inclusion/exclusion matrix).
-- **Stdlib Word `.docx` Export**: embeds PNG/JPEG plots (`<w:drawing>`), three-line academic tables, centered page footers, and thesis chapter page breaks—zero external Python packages required.
-- **10 Verified Upstream `.tex` Profiles & BYO Template Adaptation** (`export_manuscript.py`; **never copies restricted third-party `.cls` files or university trademark logos**):
-  - **Standalone journals & GB/T thesis**: `ctexart`, `article`, `ctexbook` + `gbt7714`, `ieee` (`IEEEtran`), `elsarticle`, `sn-jnl` (Springer Nature).
-  - **Chinese university thesis adapters**: Tsinghua `thuthesis` (`data/chap*.tex` + `ref/refs.bib`), Peking University `pkuthss` (`chap/chap*.tex` + `\parencite`), Shanghai Jiao Tong `sjtuthesis` (`contents/*.tex`), and USTC `ustcthesis` (`chapters/*.tex` + `\declarationofaiusage`).
-  - **Bring-Your-Own school/journal template (BYO)**: `--inspect-tex` detects documentclass, chapter vs section depth, and citation macros (`\cite`/`\parencite`/`\supercite`); `--template-tex` safely injects drafted chapters without altering frontmatter or cover styles ([verified sources & license boundaries](.agents/skills/paper-audit-submission/references/verified-latex-templates.md) · [template usage guide](.agents/skills/paper-audit-submission/references/04-latex-and-thesis-templates.md)).
+- **5 Workspace Presets**: General, English Journal/Conference, Chinese Core Journal, **Chinese Thesis (`GB/T 7713.1` cross-chapter closure)**, and Literature Review.
+- **Zero-Dependency Word (`.docx`)**: Embeds PNG/JPEG figures, academic three-line tables, centered page footers, and thesis chapter page breaks.
+- **10 Verified LaTeX Profiles + Bring-Your-Own School Template**: Supports `ctexart`, `ctexbook` (`gbt7714`), `IEEEtran`, `elsarticle`, `sn-jnl`, plus official chapter adapters for Tsinghua (`thuthesis`), Peking University (`pkuthss`), Shanghai Jiao Tong (`sjtuthesis`), and USTC (`ustcthesis`)—without copying restricted third-party `.cls` or logo files—plus `--inspect-tex` / `--template-tex` for any local template.
+
+> For the full station table, CLI flags, and verification scripts, see the **[Agent Suite & CLI Guide](docs/agent-guide.md)** and **[Verified LaTeX Template Sources](.agents/skills/paper-audit-submission/references/verified-latex-templates.md)**.
 
 <details>
 <summary><strong>Codex: remote install & invocation example</strong></summary>
@@ -1709,7 +1682,7 @@ clarify the main claim and limitations, and flag any numbers or citations to ver
 [Paste your materials]
 ```
 
-See [Codex skills documentation](https://learn.chatgpt.com/docs/build-skills).
+Or copy the 5 folders in `.agents/skills/` into your project directory for automatic discovery; see [Codex skills documentation](https://learn.chatgpt.com/docs/build-skills).
 
 </details>
 
@@ -1720,7 +1693,7 @@ Compress `.agents/skills/ai-prompt-writing` (and any `paper-*` folders needed) a
 
 </details>
 
-Live citation checks require network access, and local gate scripts require Python 3; otherwise skills degrade cleanly and state their scope. Check target journal and university AI-disclosure rules before submission.
+Live citation checks require network access, and local scripts require Python 3; always verify final numbers, original references, and your venue's AI-disclosure policy before submission.
 
 <a id="quality"></a>
 

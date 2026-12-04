@@ -296,6 +296,8 @@
       color: var(--rail-ink);
       font-family: inherit;
       font-size: 0.8rem;
+      white-space: nowrap;
+      flex: none;
       cursor: pointer;
     }
 
@@ -575,11 +577,11 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 4px;
-      padding: 11px 14px;
+      flex-wrap: nowrap;
+      gap: 2px;
+      padding: 10px 10px;
       border-top: 1px solid var(--rail-border);
-      font-size: 0.79rem;
+      font-size: 0.74rem;
     }
     html[data-theme="paper"] .spine-footer { display: none; }
 
@@ -588,8 +590,8 @@
       background: transparent;
       color: var(--rail-muted);
       font-family: inherit;
-      font-size: 0.78rem;
-      padding: 4px 6px;
+      font-size: 0.74rem;
+      padding: 4px 4px;
       border-radius: 5px;
       text-decoration: none;
       cursor: pointer;
@@ -1093,25 +1095,29 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      flex-wrap: wrap;
+      gap: 8px 10px;
       margin-bottom: 14px;
     }
     .sheet-title {
       margin: 0;
       font-family: var(--font-serif);
-      font-size: 1.24rem;
+      font-size: 1.2rem;
       font-weight: 700;
       color: var(--ink);
+      white-space: nowrap;
     }
     .sheet-meta {
       display: flex;
       align-items: center;
       gap: 8px;
+      flex: none;
     }
     .char-stamp {
       font-family: var(--font-mono);
-      font-size: 0.8rem;
+      font-size: 0.79rem;
       color: var(--ink-muted);
+      white-space: nowrap;
     }
     .mode-mini-btn {
       border: 1px solid var(--hairline-strong);
@@ -1119,8 +1125,10 @@
       color: var(--ink-muted);
       font-family: inherit;
       font-size: 0.74rem;
-      padding: 2px 8px;
+      padding: 3px 8px;
       border-radius: 4px;
+      white-space: nowrap;
+      flex: none;
       cursor: pointer;
     }
     .mode-mini-btn:hover { color: var(--ink); border-color: var(--accent); }
@@ -1153,27 +1161,31 @@
     html[data-theme="paper"] .cta-paper-inline {
       display: inline-flex;
       width: auto;
-      height: 36px;
-      padding: 0 16px;
-      font-size: 0.86rem;
+      height: 34px;
+      padding: 0 13px;
+      font-size: 0.82rem;
       border-radius: var(--radius-sm);
+      white-space: nowrap;
+      flex: none;
     }
 
     .sheet-status-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      flex-wrap: wrap;
+      gap: 6px 8px;
       margin-top: 10px;
       padding-bottom: 10px;
       border-bottom: 1px solid var(--hairline);
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       color: var(--ink-muted);
     }
     .status-pill-inline {
       font-family: var(--font-mono);
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       color: var(--warn);
+      white-space: nowrap;
     }
     .status-pill-inline.ready {
       color: var(--success);
@@ -1251,25 +1263,27 @@
       display: flex;
       align-items: center;
       flex-wrap: wrap;
-      gap: 6px 10px;
+      gap: 4px 6px;
       margin-top: 10px;
       padding-top: 12px;
       border-top: 1px solid var(--hairline);
-      font-size: 0.82rem;
+      font-size: 0.79rem;
     }
     .quick-send-label {
       color: var(--ink);
       font-weight: 600;
       padding-bottom: 2px;
       border-bottom: 1.5px solid var(--cta-bg);
-      margin-right: 4px;
+      margin-right: 2px;
+      white-space: nowrap;
     }
     .ai-chip {
       color: var(--ink-secondary);
       text-decoration: none;
       font-weight: 500;
-      padding: 2px 5px;
+      padding: 2px 4px;
       border-radius: 4px;
+      white-space: nowrap;
       transition: color 0.14s ease, background 0.14s ease;
     }
     .ai-chip:hover {
@@ -2062,10 +2076,10 @@
         modeProof: "校样排版",
         copy: "复制完整提示词",
         copied: "已复制到剪贴板",
-        sheetHintProof: "分段校样便于核对，点击复制输出完整纯文本",
+        sheetHintProof: "分段校样 · 复制即获完整纯文本",
         sheetHintRaw: "以下为剪贴板实际复制的完整提示词文本",
-        readyStatus: "字段已全部填好",
-        unfilledFmt: (n) => `还有 ${n} 处空位保留默认标签`,
+        readyStatus: "字段已填好",
+        unfilledFmt: (n) => `${n} 处空位保留标签`,
         quickSendLabel: "复制并打开",
         privacy: "安全提醒：上传前请删去姓名、学号等个人隐私；AI 输出的数字与参考文献请对照原文核实。",
         copiedNotice: (ai) => ai ? `已复制完整提示词，正在打开 ${ai}…` : "完整提示词已复制到剪贴板，可直接粘贴发给 AI。",
