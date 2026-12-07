@@ -122,13 +122,14 @@ python .agents/skills/paper-topic-literature/scripts/fulltext_indexer.py search 
 # 2. 一行启动本地零依赖 BYOK Harness 工作台（仅监听 127.0.0.1，自动打开浏览器）
 python scripts/run_harness.py --workspace ./paper_workspace --preset thesis_zh
 
-# 3. 使用任意 BYOK 模型跑通 12 个固定边界评测用例（T01-T12）并输出报告
-python -m harness.eval_runner --provider deepseek --model deepseek-chat --out-md eval_report.md
+# 3. 使用任意 BYOK 模型对 12 个固定边界用例（T01-T12）做 Raw vs Harness A/B 对比评测并输出报告
+python -m harness.eval_runner --provider deepseek --model deepseek-chat --mode compare --out-md eval_compare.md
 
-# 4. 离线运行本地 Mock OpenAI SSE 端到端测试套件（零联网、零费用）
+# 4. 离线运行本地 Mock SSE 端到端测试套件（Python + 纯网页 JS，零联网、零费用）
 python tests/test_harness.py
+node tests/test_browser_harness.mjs
 ```
 
-- **纯网页版 BYOK**：打开在线工作台切换右侧 `AI 直接运行 (BYOK)` 标签即可直连 DeepSeek / SiliconFlow / OpenRouter 等接口（Key 默认仅保存在 `sessionStorage`，不经过作者服务器）。若目标接口存在浏览器 CORS 限制，推荐直接运行上方本地 `run_harness.py`，或自行部署仓库内附带的 [`scripts/cf_worker_proxy.js`](../scripts/cf_worker_proxy.js)。
+- **纯网页全功能引擎（零安装、零 Python）**：打开在线工作台切至 `直接运行`，填好 DeepSeek / SiliconFlow / OpenRouter Key 即可在浏览器内自动运行**分阶段动态系统规则、Hedge-Stripping 防删限定词与去 AI 味门禁、隔离上下文自动回修与反振荡回滚、生成后自动 CrossRef DOI 核验、跨章「纸笺笔记」数字联动、本地 `.docx/.csv` 导入与真 Word/LaTeX 导出**（Key 仅存浏览器会话，不经过作者服务器）。若目标接口存在浏览器 CORS 限制，可部署仓库附带的 [`scripts/cf_worker_proxy.js`](../scripts/cf_worker_proxy.js) 或使用上方本地 `run_harness.py`。
 
 > 真实联网检索依赖宿主网络权限；所有脚本在缺省环境下自动降级并标明边界。投稿或提交盲审前，请务必复核最终数值、引文原文及目标期刊/院校的 AI 披露要求。

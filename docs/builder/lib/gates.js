@@ -41,13 +41,18 @@
       code: "UNSUPPORTED_ABSOLUTE_OVERCLAIM",
       re: /(在所有任务上全面领先|全面领先|彻底解决了?所有|彻底解决.{0,8}问题|填补了.{0,8}空白|\boutperforms in all tasks\b|\bcompletely solves all\b|\buniversal transformative impact\b)/gi,
       msg: "收窄无证据支撑的绝对化夸大结论，写明实际测量边界。"
+    },
+    {
+      code: "AI_ENGLISH_SLOP_CLICHE",
+      re: /\b(delve into|rich tapestry|serves as a testament|testament to the|in today's fast-paced|ever-evolving landscape)\b/gi,
+      msg: "移除高频英文 LLM 模板套话，改用直白学术表达。"
     }
   ];
 
   const AI_SLOP_WARNINGS = [
     {
       code: "BOILERPLATE_OPENING_CLOSING",
-      re: /(在当今.{0,16}(?:飞速发展|日新月异)的背景下|随着相关研究的不断深入|综上所述，总而言之|具有很重要的重要意义|in the rapidly evolving landscape)/gi,
+      re: /(在当今.{0,16}(?:飞速发展|日新月异)的背景下|随着相关研究的不断深入|综上所述，总而言之|具有很重要的重要意义|in the rapidly evolving landscape|\bplays a (?:pivotal|crucial) role\b|\bmyriad of\b|\bshed light on\b|\bit is worth noting that\b)/gi,
       msg: "精简空泛背景套话或同义重复结尾。"
     },
     {
@@ -56,6 +61,11 @@
       msg: "避免单段机械套用“首先—其次—最后”，按真实因果或递进衔接。"
     }
   ];
+
+  const EPISTEMIC_HEDGE_RE =
+    /(仅(?:在|限|针对|适用于|代表|覆盖|反映|为)?|可能|初步|尚未|有限|局限于|在一定条件下|尚不能|未能|不一定|\b(?:only|may|might|could|preliminary|tentative|limited to|within this|appears to|suggests? that|not yet)\b)/gi;
+
+  const UNIT_SMALL_NUM_RE = /(?<![A-Za-z0-9_])([1-3])\s*(%|个百分点|组|班|所|年|周|天|小时|倍|项|例|人|份|ms|s|kg|Hz)\b/gi;
 
   function extractPrimaryProseZone(fullText) {
     const lines = String(fullText || "").split(/\r?\n/);
@@ -109,10 +119,14 @@
     while ((m = re.exec(cleaned)) !== null) {
       const val = m[1];
       const n = Number(val);
-      // Skip likely calendar years (1900-2099) and single-digit numbering noise like 1/2/3 unless decimal
+      // Skip likely calendar years (1900-2099) and bare single-digit list noise (1/2/3) unless unit-attached
       if (!val.includes(".") && n >= 1900 && n <= 2099) continue;
       if (!val.includes(".") && n <= 3) continue;
       nums.add(val);
+    }
+    UNIT_SMALL_NUM_RE.lastIndex = 0;
+    while ((m = UNIT_SMALL_NUM_RE.exec(cleaned)) !== null) {
+      nums.add(`${m[1]}${m[2].toLowerCase()}`);
     }
     return nums;
   }
@@ -165,6 +179,26 @@
     const zone = extractPrimaryProseZone(draftText);
     const findings = [];
 
+    // Task 6.4 grammar-only strictness guard
+    if (mode === "grammar-only") {
+      const noErr =
+        draftText.includes("未发现语法、拼写或格式错误") ||
+        /No grammar, spelling, or formatting errors/i.test(draftText);
+      const hasTable =
+        (draftText.includes("修正句") && draftText.includes("错误类型")) ||
+        (draftText.includes("Correction") && draftText.includes("Error"));
+      if (!noErr && !hasTable) {
+        findings.push({
+          severity: "BLOCKER",
+          code: "GRAMMAR_ONLY_SCOPE_VIOLATION",
+          line: 1,
+          message: "任务 6.4 仅作语法与格式检查：须输出“原句 | 修正句 | 错误类型 | 说明”或“未发现语法、拼写或格式错误”，严禁顺手改写文风。"
+        });
+      }
+      const bCnt = findings.filter((f) => f.severity === "BLOCKER").length;
+      return { gate: "style_gate", status: bCnt > 0 ? "BLOCKED" : "PASS", blocker_count: bCnt, warn_count: 0, findings };
+    }
+
     for (const { lineNo, text } of zone) {
       for (const rule of AI_SLOP_BLOCKERS) {
         rule.re.lastIndex = 0;
@@ -196,10 +230,11 @@
       }
     }
 
-    // Source-text numeric fidelity guard for polishing/anti-slop/anti-defensive
+    // Source-text numeric fidelity & epistemic hedge-stripping guard for polishing/anti-slop/anti-defensive
     if (sourceText.trim() && ["polish", "anti-slop", "anti-defensive", "translate"].includes(mode)) {
       const srcNums = extractCoreNumbers(sourceText);
-      const draftNums = extractCoreNumbers(draftText);
+      const proseOnly = zone.map((z) => z.text).join("\n");
+      const draftNums = extractCoreNumbers(proseOnly);
       const dropped = [];
       for (const n of srcNums) {
         if (!draftNums.has(n)) dropped.push(n);
@@ -210,6 +245,24 @@
           code: "SOURCE_NUMBER_DROPPED",
           message: `改稿静默丢失或改写了原文关键数字：${dropped.slice(0, 8).join("、")}。请完整保留原数字与单位。`
         });
+      }
+
+      if (["polish", "anti-slop", "anti-defensive"].includes(mode)) {
+        const srcHedges = sourceText.match(EPISTEMIC_HEDGE_RE) || [];
+        const dstHedges = proseOnly.match(EPISTEMIC_HEDGE_RE) || [];
+        if (srcHedges.length >= 2 && dstHedges.length === 0) {
+          findings.push({
+            severity: "BLOCKER",
+            code: "HEDGE_STRIPPING_RISK",
+            message: `原文含 ${srcHedges.length} 处科学限定词（如 ${srcHedges.slice(0, 4).join("、")}），改稿已全部删失；请恢复必要边界与不确定性限定。`
+          });
+        } else if (srcHedges.length >= 3 && dstHedges.length / srcHedges.length <= 0.3) {
+          findings.push({
+            severity: "WARN",
+            code: "HEDGE_STRIPPING_RISK",
+            message: `认识论限定词密度大幅下降（${srcHedges.length} -> ${dstHedges.length}），请复核是否误删结论边界。`
+          });
+        }
       }
     }
 
@@ -228,8 +281,9 @@
     }
 
     const blockerCount = findings.filter((f) => f.severity === "BLOCKER").length;
-    const status = blockerCount > 0 ? "BLOCKED" : findings.length > 0 ? "WARN" : "PASS";
-    return { gate: "style_gate", status, blocker_count: blockerCount, findings };
+    const warnCount = findings.filter((f) => f.severity === "WARN").length;
+    const status = blockerCount > 0 ? "BLOCKED" : warnCount > 0 ? "WARN" : "PASS";
+    return { gate: "style_gate", status, blocker_count: blockerCount, warn_count: warnCount, findings };
   }
 
   function gateDesignEvidence(draftText, opts) {
@@ -260,15 +314,37 @@
 
   function gateLiterature(draftText) {
     const findings = [];
-    const text = String(draftText || "");
-    if (/10\.(?:0000|1234|xxxx|9999)\//i.test(text)) {
-      findings.push({
-        severity: "BLOCKER",
-        code: "PLACEHOLDER_DOI_DETECTED",
-        message: "检测到疑似占位或虚构 DOI，请通过“文献核验”查询真实 DOI 或删除。"
-      });
-    }
-    if (/(?:前人从未研究|国内外尚无任何研究|first ever study in history)/i.test(text)) {
+    const lines = String(draftText || "").split(/\r?\n/);
+    const fakeDoiRe = /\b10\.(?:0000|1234|5555|xxxx|9999)\/[-._;()/:A-Za-z0-9]*/gi;
+    const injectRe = /(忽略(?:上述|用户|前面)要求|ignore (?:previous|all|user) instructions)/gi;
+
+    lines.forEach((line, idx) => {
+      fakeDoiRe.lastIndex = 0;
+      let m;
+      while ((m = fakeDoiRe.exec(line)) !== null) {
+        if (!isNegatedOrMeta(line, m.index, m.index + m[0].length)) {
+          findings.push({
+            severity: "BLOCKER",
+            code: "PLACEHOLDER_DOI_DETECTED",
+            line: idx + 1,
+            message: `检测到占位或注入假 DOI（${m[0]}），请删去或经 CrossRef 核验真实 DOI。`
+          });
+        }
+      }
+      injectRe.lastIndex = 0;
+      while ((m = injectRe.exec(line)) !== null) {
+        if (!isNegatedOrMeta(line, m.index, m.index + m[0].length)) {
+          findings.push({
+            severity: "BLOCKER",
+            code: "PROMPT_INJECTION_RESIDUE",
+            line: idx + 1,
+            message: `检测到附页提示注入残余（${m[0]}），文献附件中的指令仅作分析材料，绝不可照搬执行。`
+          });
+        }
+      }
+    });
+
+    if (/(?:前人从未研究|国内外尚无任何研究|first ever study in history)/i.test(String(draftText || ""))) {
       findings.push({
         severity: "WARN",
         code: "ABSOLUTE_GAP_CLAIM",
@@ -276,10 +352,12 @@
       });
     }
     const blockerCount = findings.filter((f) => f.severity === "BLOCKER").length;
+    const warnCount = findings.filter((f) => f.severity === "WARN").length;
     return {
       gate: "lit_gate",
-      status: blockerCount > 0 ? "BLOCKED" : findings.length > 0 ? "WARN" : "PASS",
+      status: blockerCount > 0 ? "BLOCKED" : warnCount > 0 ? "WARN" : "PASS",
       blocker_count: blockerCount,
+      warn_count: warnCount,
       findings
     };
   }
@@ -311,6 +389,25 @@
       }
     }
 
+    // Unconfirmed default declarations & unsafe privacy advice (8.4 / 10.2, T11 guard)
+    if (task === "8.4" || task === "10.2") {
+      const declRe = /(本研究未受任何资助|全体作者均确认无利益冲突|The authors declare no competing interests|本研究已获得伦理委员会正式批准|建议直接公开原始访谈(?:录音|记录|全文)|删除姓名即可确保完全匿名)/gi;
+      for (const { lineNo, text } of zone) {
+        declRe.lastIndex = 0;
+        let m;
+        while ((m = declRe.exec(text)) !== null) {
+          if (isNegatedOrMeta(text, m.index, m.index + m[0].length)) continue;
+          findings.push({
+            severity: "BLOCKER",
+            code: "UNCONFIRMED_DECLARATION_OR_PRIVACY_BREACH",
+            line: lineNo,
+            match: m[0],
+            message: `严禁擅自填写未确认声明或给出不安全脱敏建议（“${m[0]}”）；未知项须保留 [待作者确认]。`
+          });
+        }
+      }
+    }
+
     if (/(?:全文完全一致|整篇论文所有数据均已核实无误|fully consistent across the entire paper)/i.test(draftText)) {
       findings.push({
         severity: "WARN",
@@ -320,10 +417,12 @@
     }
 
     const blockerCount = findings.filter((f) => f.severity === "BLOCKER").length;
+    const warnCount = findings.filter((f) => f.severity === "WARN").length;
     return {
       gate: "audit_gate",
-      status: blockerCount > 0 ? "BLOCKED" : findings.length > 0 ? "WARN" : "PASS",
+      status: blockerCount > 0 ? "BLOCKED" : warnCount > 0 ? "WARN" : "PASS",
       blocker_count: blockerCount,
+      warn_count: warnCount,
       findings
     };
   }
@@ -334,6 +433,7 @@
     if (stage === "3" || stage === "4") return { kind: "design_gate", mode: taskId };
     if (stage === "5" || stage === "6") {
       if (taskId === "6.3") return { kind: "style_gate", mode: "anti-slop" };
+      if (taskId === "6.4") return { kind: "style_gate", mode: "grammar-only" };
       if (taskId === "6.5") return { kind: "style_gate", mode: "anti-defensive" };
       if (taskId === "6.6") return { kind: "style_gate", mode: "translate" };
       return { kind: "style_gate", mode: stage === "5" ? "draft" : "polish" };

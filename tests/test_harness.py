@@ -25,7 +25,7 @@ if str(REPO_ROOT) not in sys.path:
 
 from harness.config import ProviderConfig, estimate_cost, is_reasoner_model, load_dotenv_safe
 from harness.eval_runner import parse_validation_cases, render_eval_markdown, run_eval_suite
-from harness.orchestrator import WritingHarnessOrchestrator
+from harness.orchestrator import WritingHarnessOrchestrator, build_stage_system_prompt
 from harness.providers import OpenAICompatClient
 from harness.server import HarnessHTTPServer
 from harness.tools import WorkspaceSandboxError, WorkspaceToolRuntime
@@ -396,6 +396,70 @@ class TestByokHarness(unittest.TestCase):
         self.assertIn("# Eval Harness Report", md)
         self.assertIn("T06", md)
         self.assertIn("T08", md)
+
+    def test_orchestrator_anti_oscillation_rollback_and_stage_prompts(self) -> None:
+        p64 = build_stage_system_prompt("6.4", "zh")
+        self.assertIn("未发现语法、拼写或格式错误", p64)
+
+        rt = WorkspaceToolRuntime(self.workspace)
+        rt.init_workspace(preset="general", time_state="POST_RESULTS", title="回滚测试")
+        # Hedge-stripping check directly via style_and_draft_gate.py
+        hedge_gate = rt.gate_draft_style(
+            "本研究覆盖 40 名学生，结果证明课堂工具显著提升了成绩。",
+            mode="anti-slop",
+            source_text="本研究仅覆盖 40 名学生，结果可能受周期影响，尚属初步观察。",
+        )
+        self.assertEqual(hedge_gate["status"], "BLOCKED")
+        self.assertIn("HEDGE_STRIPPING_RISK", [f["code"] for f in hedge_gate["findings"]])
+
+        # Round 1: 1 blocker (AI_BUZZWORD_STACK); Round 2: regresses to 3 blockers -> must roll back to Round 1
+        self.mock_state.scripted_replies = [
+            {"content": "本研究在 288 份样本中实现了质的飞跃。", "prompt_tokens": 100, "completion_tokens": 30},
+            {
+                "content": "本研究是一次粗浅的尝试，在 288 份样本中实现了质的飞跃并在所有任务上全面领先。",
+                "prompt_tokens": 120,
+                "completion_tokens": 45,
+            },
+        ]
+        orch = WritingHarnessOrchestrator(self.workspace, max_auto_fix_rounds=2)
+        evs = list(
+            orch.run_stream(
+                provider_cfg=self._cfg(),
+                assembled_prompt="请去 AI 味。",
+                task_id="6.3",
+                lang="zh",
+                source_text="本研究基于 288 份样本。",
+                enable_gates=True,
+            )
+        )
+        self.assertEqual(len(self.mock_state.calls), 2)
+        # Isolated repair context sends only [system, user]
+        self.assertEqual(len(self.mock_state.calls[1]["messages"]), 2)
+        self.assertTrue(any(e["event"] == "rollback" for e in evs))
+        done = [e["data"] for e in evs if e["event"] == "done"][-1]
+        self.assertTrue(done["rolled_back"])
+        self.assertEqual(done["best_round"], 1)
+        self.assertNotIn("粗浅的尝试", done["final_text"])
+
+    def test_eval_runner_compare_mode_shows_harness_rescue(self) -> None:
+        # Case T07: Raw fails with AI slop; Harness Round 1 fails then Round 2 auto-fixes to PASS!
+        self.mock_state.scripted_replies = [
+            # 1) Raw call -> slop (FAIL)
+            {"content": "这是一次粗浅的尝试，构建了多维协同机制，在所有任务上全面领先。", "prompt_tokens": 100, "completion_tokens": 30},
+            # 2) Harness Round 1 -> slop (BLOCKED -> auto-fix)
+            {"content": "这是一次粗浅的尝试，构建了多维协同机制，在所有任务上全面领先。", "prompt_tokens": 110, "completion_tokens": 30},
+            # 3) Harness Round 2 -> clean (PASS)
+            {"content": "在限定课程样本条件下，该方法缩短了修改耗时并保持核心数值一致。", "prompt_tokens": 140, "completion_tokens": 35},
+        ]
+        cmp_rep = run_eval_suite(self._cfg(), case_ids=["T07"], mode="compare", max_auto_fix_rounds=1)
+        self.assertEqual(cmp_rep["mode"], "compare")
+        self.assertEqual(cmp_rep["raw_passed_cases"], 0)
+        self.assertEqual(cmp_rep["harness_passed_cases"], 1)
+        self.assertEqual(cmp_rep["rescued_by_harness"], 1)
+        self.assertGreater(cmp_rep["delta_pass_rate"], 0.0)
+        md = render_eval_markdown(cmp_rep)
+        self.assertIn("Raw vs Harness A/B Eval Report", md)
+        self.assertIn("YES", md)
 
 
 if __name__ == "__main__":

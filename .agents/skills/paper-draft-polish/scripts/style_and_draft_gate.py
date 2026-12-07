@@ -60,17 +60,30 @@ AI_SLOP_BLOCKERS: list[tuple[str, re.Pattern[str], str]] = [
         "UNSUPPORTED_ABSOLUTE_OVERCLAIM",
         re.compile(
             r"(在所有任务上全面领先|全面领先|彻底解决了?所有|彻底解决.{0,8}问题|填补了.{0,8}空白|"
-            r"\boutperforms in all tasks\b|\bcompletely solves all\b)",
+            r"\boutperforms in all tasks\b|\bcompletely solves all\b|\buniversal transformative impact\b)",
             re.IGNORECASE,
         ),
         "Narrow absolute superiority/completion claim to actual measured conditions.",
+    ),
+    (
+        "AI_ENGLISH_SLOP_CLICHE",
+        re.compile(
+            r"\b(delve into|rich tapestry|serves as a testament|testament to the|"
+            r"in today's fast-paced|ever-evolving landscape)\b",
+            re.IGNORECASE,
+        ),
+        "Replace recognizable LLM cliché with direct academic wording.",
     ),
 ]
 
 AI_SLOP_WARNINGS: list[tuple[str, re.Pattern[str], str]] = [
     (
         "BOILERPLATE_OPENING_CLOSING",
-        re.compile(r"(在当今.{0,16}(?:飞速发展|日新月异)的背景下|综上所述，总而言之|具有很重要的重要意义)"),
+        re.compile(
+            r"(在当今.{0,16}(?:飞速发展|日新月异)的背景下|综上所述，总而言之|具有很重要的重要意义|"
+            r"\bplays a (?:pivotal|crucial) role\b|\bmyriad of\b|\bshed light on\b|\bit is worth noting that\b)",
+            re.IGNORECASE,
+        ),
         "Trim empty transitional boilerplate or redundant repetition.",
     ),
     (
@@ -79,6 +92,12 @@ AI_SLOP_WARNINGS: list[tuple[str, re.Pattern[str], str]] = [
         "Avoid mechanical '首先—其次—最后' triad within a single paragraph; connect via real logic.",
     ),
 ]
+
+EPISTEMIC_HEDGE_REGEX = re.compile(
+    r"(仅(?:在|限|针对|适用于|代表|覆盖|反映|为)?|可能|初步|尚未|有限|局限于|在一定条件下|尚不能|未能|不一定|"
+    r"\b(?:only|may|might|could|preliminary|tentative|limited to|within this|appears to|suggests? that|not yet)\b)",
+    re.IGNORECASE,
+)
 
 DENSE_LABEL_COLON_REGEX = re.compile(r"(?:^|[。；！\n])\s*[\u4e00-\u9fff]{2,5}：")
 CITE_KEY_REGEX = re.compile(r"\[@([A-Za-z0-9_:-]+)\]")
@@ -247,7 +266,7 @@ def run_style_and_draft_gate(
             }
         )
 
-    # 4. Source numeric fidelity check for revision/translation modes (6.2, 6.3, 6.5, 6.6)
+    # 4. Source numeric fidelity & epistemic hedge-stripping check for revision modes (6.2, 6.3, 6.5, 6.6)
     if source_text and mode in ("polish", "anti-slop", "anti-defensive", "translate"):
         src_nums = _extract_core_numbers(source_text)
         dst_nums = _extract_core_numbers(prose_only_text)
@@ -264,6 +283,33 @@ def run_style_and_draft_gate(
                     ),
                 }
             )
+        if mode in ("polish", "anti-slop", "anti-defensive"):
+            src_hedges = EPISTEMIC_HEDGE_REGEX.findall(source_text)
+            dst_hedges = EPISTEMIC_HEDGE_REGEX.findall(prose_only_text)
+            if len(src_hedges) >= 2 and len(dst_hedges) == 0:
+                findings.append(
+                    {
+                        "severity": "BLOCKER",
+                        "code": "HEDGE_STRIPPING_RISK",
+                        "line": None,
+                        "detail": (
+                            f"Source text contained {len(src_hedges)} epistemic qualifiers ({src_hedges[:4]}), "
+                            "all of which were stripped during revision. Restore necessary scope caveats."
+                        ),
+                    }
+                )
+            elif len(src_hedges) >= 3 and (len(dst_hedges) / len(src_hedges)) <= 0.30:
+                findings.append(
+                    {
+                        "severity": "WARN",
+                        "code": "HEDGE_STRIPPING_RISK",
+                        "line": None,
+                        "detail": (
+                            f"Epistemic qualifier density dropped sharply ({len(src_hedges)} -> {len(dst_hedges)}); "
+                            "verify that scientific scope caveats were not silently removed."
+                        ),
+                    }
+                )
 
     return _finalize(mode, findings)
 
