@@ -1654,7 +1654,6 @@ python scripts/install_skill.py update --host codex --backup-existing  # バッ�
 | <nobr>[paper-audit-submission](.agents/skills/paper-audit-submission/SKILL.md)</nobr> | **ステーション 04**：数値矛盾スキャン（`check_numbers.py`）と `.docx`/`.tex` 出力（`export_manuscript.py`） |
 
 - **プリセット・検証済み LaTeX・独自テンプレート対応（BYO）**：`init_workspace.py --preset general|journal_en|journal_zh|thesis_zh|review` および `export_manuscript.py --tex-template`（`ctexart`, `ctexbook`, `IEEEtran`, `elsarticle`, `sn-jnl`, `thuthesis`, `pkuthss`, `sjtuthesis`, `ustcthesis`）に対応し、`--inspect-tex` / `--template-tex` で大学の公式 `.tex` を壊さずに本文を注入できます（権利保護された `.cls` 等は同梱しません。[出典一覧](.agents/skills/paper-audit-submission/references/verified-latex-templates.md)）。
-- **実例アーカイブ**：[自転車シェア実証論文](docs/examples/capital-bikeshare/paper.md) · [自動状態診断デモ](docs/examples/state-diagnosis-demo.md) · [学位論文の章間数値同期](docs/examples/thesis-chapter-revision.md) · [質的・レビュー文献アンカー](docs/examples/qualitative-review-anchoring.md)。
 
 <details>
 <summary><strong>Codex へのリモート導入と呼び出し</strong></summary>

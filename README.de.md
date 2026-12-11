@@ -1654,7 +1654,6 @@ python scripts/install_skill.py update --host codex --backup-existing  # Sicher 
 | <nobr>[paper-audit-submission](.agents/skills/paper-audit-submission/SKILL.md)</nobr> | **Station 04**: Zahlenabgleich (`check_numbers.py`) und `.docx`/`.tex`-Export (`export_manuscript.py`) |
 
 - **Vorlagen, verifiziertes LaTeX & eigene Templates (BYO)**: `init_workspace.py --preset general|journal_en|journal_zh|thesis_zh|review` sowie `export_manuscript.py --tex-template` (`ctexart`, `ctexbook`, `IEEEtran`, `elsarticle`, `sn-jnl`, `thuthesis`, `pkuthss`, `sjtuthesis`, `ustcthesis`) oder `--inspect-tex` / `--template-tex` zur Einbindung eigener `.tex`-Vorlagen ohne Kopieren geschützter `.cls`-Dateien ([verifizierte Quellen](.agents/skills/paper-audit-submission/references/verified-latex-templates.md)).
-- **Praxisbeispiele**: [Empirische Studie](docs/examples/capital-bikeshare/paper.md) · [Automatische Statusdiagnose](docs/examples/state-diagnosis-demo.md) · [Dissertationsabgleich](docs/examples/thesis-chapter-revision.md) · [Qualitative/Review-Verankerung](docs/examples/qualitative-review-anchoring.md).
 
 <details>
 <summary><strong>Codex: Remote-Installation und Aufruf</strong></summary>

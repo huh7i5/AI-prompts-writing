@@ -1654,7 +1654,6 @@ python scripts/install_skill.py update --host codex --backup-existing  # обн�
 | <nobr>[paper-audit-submission](.agents/skills/paper-audit-submission/SKILL.md)</nobr> | **Станция 04**: поиск расхождений чисел (`check_numbers.py`) и экспорт `.docx`/`.tex` (`export_manuscript.py`) |
 
 - **Пресеты, проверенные профили LaTeX и собственные шаблоны (BYO)**: поддерживаются `init_workspace.py --preset general|journal_en|journal_zh|thesis_zh|review` и `export_manuscript.py --tex-template` (`ctexart`, `ctexbook`, `IEEEtran`, `elsarticle`, `sn-jnl`, `thuthesis`, `pkuthss`, `sjtuthesis`, `ustcthesis`), а также `--inspect-tex` / `--template-tex` для безопасной вставки текста в локальный шаблон вуза/журнала без копирования проприетарных `.cls` ([реестр источников](.agents/skills/paper-audit-submission/references/verified-latex-templates.md)).
-- **Рабочие примеры**: [Эмпирическое исследование](docs/examples/capital-bikeshare/paper.md) · [Автодиагностика этапа](docs/examples/state-diagnosis-demo.md) · [Межглавная сверка диссертации](docs/examples/thesis-chapter-revision.md) · [Качественный/обзорный анкоринг](docs/examples/qualitative-review-anchoring.md).
 
 <details>
 <summary><strong>Codex: удалённая установка и вызов</strong></summary>

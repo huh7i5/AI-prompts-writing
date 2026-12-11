@@ -18,7 +18,7 @@
 
 <p>
   <a href="https://huh7i5.github.io/AI-prompts-writing/builder/?task=6.2"><strong>试试润色一段初稿</strong></a> ·
-  <a href="docs/showcase/README.md">看改稿前后</a> ·
+  <a href="#examples">完整论文样稿</a> ·
   <a href="#catalog">43 项提示词</a> ·
   <a href="#skill">安装 Agent Skills</a>
 </p>
@@ -30,8 +30,6 @@
 ## 第一次用，先试一段
 
 打开润色任务，填入要求，把草稿贴在最后。点「复制提示词」，整段发给你平时用的 AI。复制提示词无需安装软件或填写 API Key。[打开润色任务](https://huh7i5.github.io/AI-prompts-writing/builder/?task=6.2)
-
-手头没有草稿也可以先看对照。我们试改了一段引言，把末尾泛泛谈意义的一句改成具体研究问题，同时保留了研究仍在准备阶段的表述。[改前、改后与原始输入](docs/showcase/README.md)
 
 <details>
 <summary>查看其他用法和工作台截图</summary>
@@ -61,15 +59,9 @@
 
 <a id="examples"></a>
 
-## 从一段改稿到一篇完整论文
+## 完整研究样稿
 
-| 论文形态 / 痛点场景 | 你能看到什么 | 查看示例 |
-| :--- | :--- | :--- |
-| **完整中文实证研究样稿** | 分析 731 天的共享单车记录，含两张图、三张可复算的结果表 | [论文样稿](docs/examples/capital-bikeshare/paper.md) · [数据与脚本](docs/examples/capital-bikeshare/README.md) |
-| **只有一段初稿** | 找出结论超出证据的地方，保留原文的数字和比较对象 | [初稿诊断示例](docs/examples/state-diagnosis-demo.md) |
-| **硕博论文跨章修改** | 对照第 1 章的 320 与第 3 章的 288，提示作者核对各自的统计口径 | [大论文跨章审校示例](docs/examples/thesis-chapter-revision.md) |
-| **质性研究 / 纯文献综述** | 无统计数据场景：每条观点精准锚定原文页码与段落，避免综述流水账 | [综述页码锚定实录](docs/examples/qualitative-review-anchoring.md) |
-| **零门槛短篇试用** | 无需准备数据文件，直观感受同一段引言改稿前后的逐句差别 | [短篇示范](docs/examples/reading-room-paper.md) · [改稿前后对照](#showcase) |
+华盛顿的共享单车在工作日平均租得更多，多出的租借集中在哪些时段？这篇样稿用 731 天的公开记录逐月比较。注册用户在工作日租得更多，临时用户租得更少，这两个方向在 24 个月里都一致。正文包含两张图，三张结果表都能从原始数据复算。[读论文](docs/examples/capital-bikeshare/paper.md) · [看数据与复算步骤](docs/examples/capital-bikeshare/README.md)
 
 <a id="control"></a>
 
@@ -160,7 +152,7 @@
 
 <a id="lifecycle"></a>
 
-## 写作流程与改稿示例
+## 写作流程
 
 <div align="center">
   <img src="assets/research-writing-lifecycle.png" alt="从选题到发表后的研究与写作流程" width="760">
@@ -169,10 +161,15 @@
 
 <a id="showcase"></a>
 
+<details>
+<summary>查看短引言的改稿记录</summary>
+
 <div align="center">
   <img src="assets/showcase-before-after.png" alt="短引言修改前后及具体修改说明" width="760">
   <p><sub>同一份任务改稿前后逐句对照（<a href="docs/showcase/README.md">查看完整记录</a> · <a href="docs/showcase/README.en.md">English Example</a>）</sub></p>
 </div>
+
+</details>
 
 <a id="topic"></a>
 
@@ -1712,7 +1709,6 @@ $ai-prompt-writing 我刚整理好实验记录和草稿片段，请先判断现�
 
 - [流程来源与任务覆盖](docs/coverage.md)：每个阶段参考了什么，已有入口在哪里，还有哪些边界。
 - [验证方法与实际记录](docs/validation/README.md)：固定输入、判定条件和原始输出，区分文字审查与行为试跑。
-- [差异化真实示例](docs/examples/state-diagnosis-demo.md)：[自动状态诊断](docs/examples/state-diagnosis-demo.md) · [中文大论文跨章修改](docs/examples/thesis-chapter-revision.md) · [质性与综述页码锚定](docs/examples/qualitative-review-anchoring.md)。
 - [权威 LaTeX / 高校模板来源清单](.agents/skills/paper-audit-submission/references/verified-latex-templates.md)：可核对的上游仓储、许可协议与章节/引用宏规范。
 - [多语言版本说明](docs/translations.md)：当前语言文件、同步方式和翻译验证边界。
 - [插图说明与生成提示词](assets/research-writing-lifecycle-prompt.md)：图示表达的范围与绘制方法。

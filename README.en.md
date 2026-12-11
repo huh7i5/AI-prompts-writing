@@ -18,7 +18,7 @@
 
 <p>
   <a href="https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en&amp;task=6.2"><strong>Try editing a paragraph</strong></a> ·
-  <a href="docs/showcase/README.en.md">See before and after</a> ·
+  <a href="#examples">Read a full sample paper</a> ·
   <a href="#catalog">43 Prompts</a> ·
   <a href="#skill">Install Agent Skills</a>
 </p>
@@ -30,8 +30,6 @@
 ## Start with one paragraph
 
 Open the editing task, specify what you want to change, and paste your draft at the end. Copy the full prompt into the AI chat you already use. The prompt builder requires no installation or API key in copy mode. [Open the editing task](https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en&task=6.2)
-
-For a quick preview, see how a short introduction went from a broad statement of significance to a specific research question while keeping the study at the planning stage. The page includes an English translation of the recorded Chinese run. [Before, after, and original input](docs/showcase/README.en.md)
 
 <details>
 <summary>See more ways to use the project and a workbench screenshot</summary>
@@ -61,15 +59,9 @@ For a quick preview, see how a short introduction went from a broad statement of
 
 <a id="examples"></a>
 
-## Examples, from one paragraph to a full paper
+## Full sample paper
 
-| Scenario / Manuscript Type | What It Demonstrates | Key Artifacts |
-| :--- | :--- | :--- |
-| **Full empirical sample (Chinese)** | Analyzes 731 days of bike-share records, with two figures and three reproducible tables | [Sample paper](docs/examples/capital-bikeshare/paper.md) · [Data and scripts](docs/examples/capital-bikeshare/README.md) |
-| **Rough draft** | Flags an overclaim and revises the text using the original numbers and comparison | [Draft diagnosis (Chinese)](docs/examples/state-diagnosis-demo.md) |
-| **Multi-chapter thesis** | Flags 320 and 288 for a check of what each chapter counted | [Thesis revision (Chinese)](docs/examples/thesis-chapter-revision.md) |
-| **Qualitative / Focused Review** (No CSV) | Anchors every claim to exact source pages & paragraphs without forcing statistical templates | [Review Anchoring Demo (ZH)](docs/examples/qualitative-review-anchoring.md) |
-| **Short Zero-Setup Tryouts** | Quick web prompt test cases & line-by-line before/after editing comparison | [Library Sample Paper](docs/examples/reading-room-paper.en.md) · [Before/After Showcase](#showcase) |
+Capital Bikeshare rentals were higher on workdays overall. In each of the 24 months studied, registered users rented more on workdays on average, while casual users rented less. The paper uses 731 days of public records and breaks the workday differences down by time of day. All three results tables can be reproduced from the original data and scripts. [Read the paper (Chinese)](docs/examples/capital-bikeshare/paper.md) · [Data and reproduction steps](docs/examples/capital-bikeshare/README.md)
 
 <a id="control"></a>
 
@@ -160,7 +152,7 @@ Jump directly to the stage you need—no need to go in order:
 
 <a id="lifecycle"></a>
 
-## Workflow & Editing Example
+## Research and writing workflow
 
 <div align="center">
   <img src="assets/research-writing-lifecycle.png" alt="Research and writing stages, in Chinese" width="760">
@@ -169,10 +161,15 @@ Jump directly to the stage you need—no need to go in order:
 
 <a id="showcase"></a>
 
+<details>
+<summary>See the editing record for a short introduction</summary>
+
 <div align="center">
   <img src="assets/showcase-before-after-en.png" alt="A short introduction before and after revision, with specific edits" width="760">
   <p><sub>Line-by-line revision example (<a href="docs/showcase/README.en.md">Full Record</a> · <a href="docs/showcase/README.md">中文示例</a>)</sub></p>
 </div>
+
+</details>
 
 <a id="topic"></a>
 
@@ -1712,7 +1709,6 @@ This library supports common research preparation, academic writing, and revisio
 
 - [Sources and task coverage (Chinese)](docs/coverage.md) maps workflow stages, supporting sources, tasks, and remaining boundaries.
 - [Evaluation methods and records (Chinese)](docs/validation/README.md) contains fixed inputs, criteria, raw outputs, and the distinction between static review and behavior trials.
-- [Differentiated worked demos](docs/examples/state-diagnosis-demo.md): [Auto state diagnosis](docs/examples/state-diagnosis-demo.md), [Thesis chapter sync](docs/examples/thesis-chapter-revision.md), and [Qualitative/review page anchoring](docs/examples/qualitative-review-anchoring.md).
 - [Verified LaTeX & thesis template registry](.agents/skills/paper-audit-submission/references/verified-latex-templates.md): upstream repositories, licenses, and verified macro conventions.
 - [English behavior trials](docs/validation/runs/2026-11-10-en/README.md) records six fixed cases, one targeted retry, and a Chinese synchronization check, including the initial partial result.
 - [Language versions](docs/translations.md) lists the supported languages, synchronization policy, and translation-evaluation limits.

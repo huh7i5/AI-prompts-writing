@@ -1654,7 +1654,6 @@ python scripts/install_skill.py update --host codex --backup-existing  # mise à
 | <nobr>[paper-audit-submission](.agents/skills/paper-audit-submission/SKILL.md)</nobr> | **Poste 04** : audit chiffré (`check_numbers.py`) et export `.docx`/`.tex` (`export_manuscript.py`) |
 
 - **Préréglages, LaTeX vérifié et modèles locaux (BYO)** : `init_workspace.py --preset general|journal_en|journal_zh|thesis_zh|review` et `export_manuscript.py --tex-template` (`ctexart`, `ctexbook`, `IEEEtran`, `elsarticle`, `sn-jnl`, `thuthesis`, `pkuthss`, `sjtuthesis`, `ustcthesis`) ou `--inspect-tex` / `--template-tex` pour adapter vos propres modèles `.tex` sans copier de `.cls` soumis à licence ([sources vérifiées](.agents/skills/paper-audit-submission/references/verified-latex-templates.md)).
-- **Exemples détaillés** : [Étude empirique](docs/examples/capital-bikeshare/paper.md) · [Diagnostic automatique](docs/examples/state-diagnosis-demo.md) · [Révision de thèse](docs/examples/thesis-chapter-revision.md) · [Ancrage qualitatif/revue](docs/examples/qualitative-review-anchoring.md).
 
 <details>
 <summary><strong>Codex : installation à distance et utilisation</strong></summary>

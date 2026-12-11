@@ -1654,7 +1654,6 @@ python scripts/install_skill.py update --host codex --backup-existing  # 기존 
 | <nobr>[paper-audit-submission](.agents/skills/paper-audit-submission/SKILL.md)</nobr> | **스테이션 04**: 수치 충돌 점검(`check_numbers.py`) 및 `.docx`/`.tex` 내보내기(`export_manuscript.py`) |
 
 - **프리셋·검증된 LaTeX·사용자 템플릿(BYO) 지원**: `init_workspace.py --preset general|journal_en|journal_zh|thesis_zh|review` 및 `export_manuscript.py --tex-template` (`ctexart`, `ctexbook`, `IEEEtran`, `elsarticle`, `sn-jnl`, `thuthesis`, `pkuthss`, `sjtuthesis`, `ustcthesis`)을 지원하며, `--inspect-tex` / `--template-tex`로 학교·학술지 자체 `.tex` 양식을 훼손 없이 연동할 수 있습니다(저작권 제한 `.cls` 파일은 동봉하지 않음. [출처 목록](.agents/skills/paper-audit-submission/references/verified-latex-templates.md)).
-- **실전 예제**: [공유자전거 실증 논문](docs/examples/capital-bikeshare/paper.md) · [자동 상태 진단 데모](docs/examples/state-diagnosis-demo.md) · [학위논문 장 간 수치 동기화](docs/examples/thesis-chapter-revision.md) · [질적·문헌고찰 페이지 앵커링](docs/examples/qualitative-review-anchoring.md).
 
 <details>
 <summary><strong>Codex에서 원격 설치 및 호출하기</strong></summary>
