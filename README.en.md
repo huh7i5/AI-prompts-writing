@@ -2,9 +2,9 @@
 
 <h1>🎓 AI-prompts-writing</h1>
 
-<p><strong>Diagnose Your Writing Stage First · Get Concrete Advice · Draft &amp; Revise Full Papers Cleanly</strong></p>
+<p><strong>Open-source academic writing prompts and agent skills</strong></p>
 
-<p><sub>Anti-AI-slop polishing without altering numbers · Real citation checks · Stats &amp; plots · Word &amp; LaTeX export · Web Workbench + BYOK Harness + Agent Skills</sub></p>
+<p>Choose a task for the material you have, from a research idea to a full draft. Get concrete editing suggestions with instructions to preserve your numbers and the scope of your claims.</p>
 
 <p><a href="README.md">简体中文</a> · <strong>English</strong> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <a href="README.pt.md">Português</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.ru.md">Русский</a></p>
 
@@ -17,26 +17,28 @@
 </p>
 
 <p>
-  <a href="https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en"><strong>Open Web Workbench</strong></a> ·
-  <a href="#start">Three Ways to Use</a> ·
-  <a href="#examples">Examples</a> ·
+  <a href="https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en&amp;task=6.2"><strong>Try editing a paragraph</strong></a> ·
+  <a href="docs/showcase/README.en.md">See before and after</a> ·
   <a href="#catalog">43 Prompts</a> ·
-  <a href="#templates">Templates &amp; Export</a> ·
-  <a href="docs/agent-guide.md">Harness &amp; Agent Guide</a>
+  <a href="#skill">Install Agent Skills</a>
 </p>
-
-<br>
-
-<a href="https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en">
-  <img src="assets/workbench-preview.png" alt="AI-prompts-writing Academic Writing Folio UI Preview (Kraft Paper & Night themes)" width="840">
-</a>
-<p><sub>Live Web Workbench preview (<strong>Kraft Folio</strong> · Zero-install browser gates, Word/LaTeX export &amp; <a href="https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en&theme=night">Night theme</a>)</sub></p>
 
 </div>
 
 <a id="start"></a>
 
-## Three Ways to Use It (Ready in 30 Seconds)
+## Start with one paragraph
+
+Open the editing task, specify what you want to change, and paste your draft at the end. Copy the full prompt into the AI chat you already use. The prompt builder requires no installation or API key in copy mode. [Open the editing task](https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en&task=6.2)
+
+For a quick preview, see how a short introduction went from a broad statement of significance to a specific research question while keeping the study at the planning stage. The page includes an English translation of the recorded Chinese run. [Before, after, and original input](docs/showcase/README.en.md)
+
+<details>
+<summary>See more ways to use the project and a workbench screenshot</summary>
+
+<a href="https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en">
+  <img src="assets/workbench-preview.png" alt="Academic writing workbench with task selection and a prompt editor" width="840">
+</a>
 
 | Path A: Zero-Setup Web Workbench | Path B: Bring Your Own API Key (BYOK Harness) | Path C: Full-Pipeline AI Agent Skills |
 | :--- | :--- | :--- |
@@ -44,6 +46,8 @@
 | **Popular one-click presets**:<br>• [Remove AI clichés](https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en&task=6.3)<br>• [Related Work synthesis](https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en&task=2.3&preset=review)<br>• [Thesis outline](https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en&task=3.2&preset=thesis)<br>• [Peer-review revision](https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en&task=9.2) | **Full Browser Engine (Zero Install, Zero Python)**: Switch to `Run AI`, paste your DeepSeek / SiliconFlow / OpenRouter key, and run **deterministic quality gates, automatic repair loops, conflict pauses, LCS diff, live CrossRef/OpenAlex DOI verification, local `.docx/.csv` import, and native Word (`.docx`) / LaTeX export** directly in your browser. | **Install all 1+4 stations in one command**:<br>`python scripts/install_skill.py install --host codex`<br>Adds live citation checks, PDF page anchoring, CSV stats/SVG charts, three-line-table Word export, and verified LaTeX/thesis adapters ([full guide](docs/agent-guide.md)). |
 
 > **Quick tip**: Pick a task (or click **Load Sample Draft** in the workbench to preview immediately), paste your materials at the end, and send in one message. Remove personal identifiers before uploading and verify every number and citation yourself.
+
+</details>
 
 <a id="why"></a>
 
@@ -57,13 +61,13 @@
 
 <a id="examples"></a>
 
-## Worked Examples Across Research Genres
+## Examples, from one paragraph to a full paper
 
 | Scenario / Manuscript Type | What It Demonstrates | Key Artifacts |
 | :--- | :--- | :--- |
-| **Full Empirical Study** (Quantitative) | End-to-end real-data CSV recomputation, SVG figures & 3 audited tables | [Final Paper](docs/examples/capital-bikeshare/paper.md) · [Recomputation Log](docs/examples/capital-bikeshare/README.md) |
-| **Rough Draft (No Task ID Given)** | Auto stage diagnosis → 3 concrete edits → anti-AI-slop rewrite preserving numbers | [Auto State-Diagnosis Demo (ZH)](docs/examples/state-diagnosis-demo.md) |
-| **Multi-Chapter Thesis** (`GB/T 7713.1`) | Catches Chapter 1 (`N=320`) vs Chapter 3 (`n=288`) mismatch & builds synced reply table | [Thesis Revision Demo (ZH)](docs/examples/thesis-chapter-revision.md) |
+| **Full empirical sample (Chinese)** | Analyzes 731 days of bike-share records, with two figures and three reproducible tables | [Sample paper](docs/examples/capital-bikeshare/paper.md) · [Data and scripts](docs/examples/capital-bikeshare/README.md) |
+| **Rough draft** | Flags an overclaim and revises the text using the original numbers and comparison | [Draft diagnosis (Chinese)](docs/examples/state-diagnosis-demo.md) |
+| **Multi-chapter thesis** | Flags 320 and 288 for a check of what each chapter counted | [Thesis revision (Chinese)](docs/examples/thesis-chapter-revision.md) |
 | **Qualitative / Focused Review** (No CSV) | Anchors every claim to exact source pages & paragraphs without forcing statistical templates | [Review Anchoring Demo (ZH)](docs/examples/qualitative-review-anchoring.md) |
 | **Short Zero-Setup Tryouts** | Quick web prompt test cases & line-by-line before/after editing comparison | [Library Sample Paper](docs/examples/reading-room-paper.en.md) · [Before/After Showcase](#showcase) |
 

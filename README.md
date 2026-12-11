@@ -2,9 +2,9 @@
 
 <h1>🎓 AI-prompts-writing</h1>
 
-<p><strong>先判断写作阶段、给具体修改建议，再辅助写稿改稿的论文写作工具箱</strong></p>
+<p><strong>开源学术写作提示词与 Agent Skills</strong></p>
 
-<p><sub>去 AI 味不改数字 · 核查真实文献 · 统计出图 · 导出三线表 Word &amp; LaTeX · 网页零安装 + 自带 API Key (BYOK) 直跑 + AI Agent 自动协同</sub></p>
+<p>从选题、找文献到改稿，按你手头的材料选一个任务。润色时保留原文数字和结论边界。</p>
 
 <p><strong>简体中文</strong> · <a href="README.en.md">English</a> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <a href="README.pt.md">Português</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.ru.md">Русский</a></p>
 
@@ -17,26 +17,28 @@
 </p>
 
 <p>
-  <a href="https://huh7i5.github.io/AI-prompts-writing/builder/"><strong>打开在线工作台</strong></a> ·
-  <a href="#start">三种用法</a> ·
-  <a href="#examples">实跑样稿</a> ·
+  <a href="https://huh7i5.github.io/AI-prompts-writing/builder/?task=6.2"><strong>试试润色一段初稿</strong></a> ·
+  <a href="docs/showcase/README.md">看改稿前后</a> ·
   <a href="#catalog">43 项提示词</a> ·
-  <a href="#templates">模板与导出</a> ·
-  <a href="docs/agent-guide.md">Harness &amp; Agent 手册</a>
+  <a href="#skill">安装 Agent Skills</a>
 </p>
-
-<br>
-
-<a href="https://huh7i5.github.io/AI-prompts-writing/builder/">
-  <img src="assets/workbench-preview.png" alt="AI-prompts-writing 在线学术写作纸笺界面预览（牛皮纸质感，支持日纸与灯下夜览切换）" width="840">
-</a>
-<p><sub>在线工作台实拍（<strong>牛皮纸笺</strong> · 零安装纯网页全量质检与 Word/LaTeX 导出 · 支持<a href="https://huh7i5.github.io/AI-prompts-writing/builder/?theme=night">灯下夜览</a>）</sub></p>
 
 </div>
 
 <a id="start"></a>
 
-## 三种使用方式，30 秒上手
+## 第一次用，先试一段
+
+打开润色任务，填入要求，把草稿贴在最后。点「复制提示词」，整段发给你平时用的 AI。复制提示词无需安装软件或填写 API Key。[打开润色任务](https://huh7i5.github.io/AI-prompts-writing/builder/?task=6.2)
+
+手头没有草稿也可以先看对照。我们试改了一段引言，把末尾泛泛谈意义的一句改成具体研究问题，同时保留了研究仍在准备阶段的表述。[改前、改后与原始输入](docs/showcase/README.md)
+
+<details>
+<summary>查看其他用法和工作台截图</summary>
+
+<a href="https://huh7i5.github.io/AI-prompts-writing/builder/">
+  <img src="assets/workbench-preview.png" alt="在线学术写作工作台，左侧选择任务并填材料，右侧复制提示词" width="840">
+</a>
 
 | 方式 A：网页零安装（复制即用） | 方式 B：自带 API Key 直跑（BYOK Harness） | 方式 C：装进 AI Agent（整篇协同） |
 | :--- | :--- | :--- |
@@ -44,6 +46,8 @@
 | **高频一键直达**：<br>• [初稿降 AI 味](https://huh7i5.github.io/AI-prompts-writing/builder/?task=6.3)<br>• [文献对比与综述](https://huh7i5.github.io/AI-prompts-writing/builder/?task=2.3&preset=review)<br>• [硕博大论文大纲](https://huh7i5.github.io/AI-prompts-writing/builder/?task=3.2&preset=thesis)<br>• [审稿意见返修](https://huh7i5.github.io/AI-prompts-writing/builder/?task=9.2) | **纯网页全功能（零安装、零 Python）**：工作台右侧切到 `直接运行`，填好 DeepSeek / SiliconFlow / OpenRouter Key 即可在浏览器内自动执行**确定性质检、失败自动回修、冲突暂停、逐行对照、真实文献 DOI 核验、本地 `.docx/.csv` 导入及真 Word/LaTeX 导出**（Key 仅存浏览器会话，不经过中转）。 | **一行命令挂载全部工位**：<br>`python scripts/install_skill.py install --host codex`<br>支持真文献查证、PDF 页码锚定、CSV 统计绘图，以及三线表 Word / 清华北大等 LaTeX 模板导出（[查看完整手册](docs/agent-guide.md)）。 |
 
 > **怎么发给 AI 效果最好？** ① 选任务（工作台支持点「加载示例草稿试一试」直接看效果）→ ② 把草稿、数据或要求贴在末尾“我的材料”下 → ③ 整段复制发给 AI；上传前请删去个人隐私，AI 输出的数字与文献请核对原文。
+
+</details>
 
 <a id="why"></a>
 
@@ -57,13 +61,13 @@
 
 <a id="examples"></a>
 
-## 先看真实跑通的样稿
+## 从一段改稿到一篇完整论文
 
 | 论文形态 / 痛点场景 | 你能看到什么 | 查看示例 |
 | :--- | :--- | :--- |
-| **完整英文实证论文** | 从真实公开数据统计复算、出图到成稿与三张结果表审计全流程 | [实证成稿](docs/examples/capital-bikeshare/paper.md) · [数据复算记录](docs/examples/capital-bikeshare/README.md) |
-| **只有一段粗糙初稿** | 不背任务编号：系统先指出 3 个硬伤，再给出去 AI 味改稿 | [自动诊断改稿实录](docs/examples/state-diagnosis-demo.md) |
-| **中文硕博毕业大论文** | 自动抓出第 1 章（320 份）与第 3 章（288 份）样本量打架并生成返修表 | [大论文跨章审校示例](docs/examples/thesis-chapter-revision.md) |
+| **完整中文实证研究样稿** | 分析 731 天的共享单车记录，含两张图、三张可复算的结果表 | [论文样稿](docs/examples/capital-bikeshare/paper.md) · [数据与脚本](docs/examples/capital-bikeshare/README.md) |
+| **只有一段初稿** | 找出结论超出证据的地方，保留原文的数字和比较对象 | [初稿诊断示例](docs/examples/state-diagnosis-demo.md) |
+| **硕博论文跨章修改** | 对照第 1 章的 320 与第 3 章的 288，提示作者核对各自的统计口径 | [大论文跨章审校示例](docs/examples/thesis-chapter-revision.md) |
 | **质性研究 / 纯文献综述** | 无统计数据场景：每条观点精准锚定原文页码与段落，避免综述流水账 | [综述页码锚定实录](docs/examples/qualitative-review-anchoring.md) |
 | **零门槛短篇试用** | 无需准备数据文件，直观感受同一段引言改稿前后的逐句差别 | [短篇示范](docs/examples/reading-room-paper.md) · [改稿前后对照](#showcase) |
 
