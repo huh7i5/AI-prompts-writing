@@ -815,7 +815,7 @@
       color: var(--ink-soft);
     }
     .trace-tag.pass { border-color: rgba(45, 93, 67, 0.45); color: var(--ok); }
-    .trace-tag.warn, .trace-tag.blocked { border-color: var(--warn); color: var(--warn); background: var(--warn-tint); }
+    .trace-tag.warn, .trace-tag.blocked, .trace-tag.error { border-color: var(--warn); color: var(--warn); background: var(--warn-tint); }
 
     .reasoning-fold {
       margin-bottom: 10px;
@@ -1670,8 +1670,8 @@
         runBtn: "运行并质检",
         runningBtn: "运行并核验中…",
         stopBtn: "停止",
-        gatesChk: "门禁核查与自动回修",
-        saveWsChk: "写入工作区",
+        gatesChk: "检查并尝试修正",
+        saveWsChk: "保存稿件和检查记录",
         modeWeb: "纯网页全量引擎",
         modeLocal: "本地增强引擎",
         timePost: "已有结果",
@@ -1721,7 +1721,7 @@
         runningBtn: "Running…",
         stopBtn: "Stop",
         gatesChk: "Gate Check & Auto-Fix",
-        saveWsChk: "Save to workspace",
+        saveWsChk: "Save draft and check report",
         modeWeb: "Full Browser Engine",
         modeLocal: "Local Enhanced Engine",
         timePost: "Have Results",
@@ -2278,10 +2278,14 @@
         const seed = (byokState.outputText || currentSourceText() || "").trim();
         if (seed && window.APW && window.APW.extractCitationCandidates) {
           const cands = window.APW.extractCitationCandidates(seed);
-          if (cands.length) el("litQueryInput").value = cands.map((c) => c.query).join("\n");
+          if (cands.length) el("litQueryInput").value = citationInput(cands);
         }
       }
       el("litModal").hidden = false;
+    }
+
+    function citationInput(candidates) {
+      return candidates.map((item, i) => item.type === "title" ? `[${i + 1}] ${item.query}` : item.query).join("\n");
     }
 
     el("litVerifyNavBtn").onclick = openLitModal;
@@ -2291,7 +2295,7 @@
       const seed = (byokState.outputText || currentSourceText() || "").trim();
       if (!seed) { el("litQueryInput").value = ""; return; }
       const cands = window.APW.extractCitationCandidates(seed);
-      el("litQueryInput").value = cands.length ? cands.map((c) => c.query).join("\n") : seed.slice(0, 240);
+      el("litQueryInput").value = cands.length ? citationInput(cands) : seed.slice(0, 240);
     };
     el("runLitVerifyBtn").onclick = async () => {
       const txt = el("litQueryInput").value.trim();
@@ -2313,7 +2317,7 @@
         title.textContent = r.title || r.query;
         const badge = document.createElement("span");
         badge.className = "lit-badge";
-        badge.textContent = r.status === "VERIFIED" ? `已核实 · ${r.source}` : (r.status === "ERROR" ? "网络受阻" : "未找到匹配");
+        badge.textContent = r.status === "VERIFIED" ? `书目信息已匹配 · ${r.source}` : (r.status === "ERROR" ? "查询未完成" : "待核对");
         head.append(title, badge);
         card.appendChild(head);
 
@@ -2573,7 +2577,7 @@
       ul.innerHTML = "";
       (findings || []).forEach((it) => {
         const li = document.createElement("li");
-        li.textContent = typeof it === "string" ? it : `${it.severity || "INFO"}: ${it.message || it.code}`;
+        li.textContent = typeof it === "string" ? it : `${it.severity || "INFO"}: ${it.message || it.detail || it.code}`;
         ul.appendChild(li);
       });
     }
@@ -2668,7 +2672,7 @@
         addTraceTag(`Stage ${data.stage} · ${data.time_state}`, data.pre_study_lock_triggered ? "warn" : "pass");
         if (data.pre_study_lock_triggered) addTraceTag("PRE_STUDY 硬锁", "warn");
       } else if (name === "tool_result") {
-        const st = (data.status || "PASS").toLowerCase();
+        const st = (data.status || "ERROR").toLowerCase();
         addTraceTag(`${data.tool} ${data.status} (${data.duration_ms}ms)`, st);
       } else if (name === "reasoning_token") {
         byokState.reasoningText += data.delta || "";
@@ -2684,22 +2688,33 @@
         el("byokOutputBox").textContent = byokState.outputText;
         el("byokOutputBox").scrollTop = el("byokOutputBox").scrollHeight;
       } else if (name === "gate_report") {
-        const st = data.status || "PASS";
+        const st = data.status || "ERROR";
         const head = st === "PASS"
-          ? `门禁通过 (${data.gate} · 第 ${data.round} 轮)`
-          : (data.will_auto_fix ? `门禁拦截 ${data.blocker_count} 项，正在自动定向回修…` : `门禁状态：${st} (${data.gate})`);
+          ? `第 ${data.round} 轮正文检查通过`
+          : (data.will_auto_fix ? `发现 ${data.blocker_count} 处问题，正在尝试修正…` : `第 ${data.round} 轮正文检查 · ${st}`);
+        const coverage = data.table_fidelity;
+        if (coverage?.source_numeric_cells) {
+          addTraceTag(`第 ${data.round} 轮 · 已对照原稿 ${coverage.compared_cells}/${coverage.source_numeric_cells} 个表格数值`,
+            coverage.compared_cells === coverage.source_numeric_cells ? "" : "warn");
+        }
         renderGate(st, head, data.findings || []);
+        byokState.gateReports[data.round] = data;
       } else if (name === "rollback") {
         addTraceTag(`已回滚至第 ${data.to_round} 轮`, "warn");
       } else if (name === "doi_grounding") {
-        if (data.unverified > 0) {
-          const bad = (data.results || []).filter((r) => r.status === "UNVERIFIED").map((r) => `疑似不可解析 DOI: ${r.query}`);
-          renderGate("WARN", `自动 DOI 核验提醒（${data.verified}/${data.total} 已核实）`, bad);
+        for (const row of data.results || []) {
+          if (row.status !== "VERIFIED") addTraceTag(`${row.query} · ${row.status === "ERROR" ? "查询未完成" : "书目待核对"}`, "warn");
         }
+        if (data.skipped) addTraceTag(`另有 ${data.skipped} 条 DOI 超过本次查询上限`, "warn");
+        if (data.message) addTraceTag(data.message, "warn");
       } else if (name === "needs_confirmation") {
         el("conflictCard").hidden = false;
         el("conflictCardText").textContent = `样本量口径冲突 ${JSON.stringify(data.distinct_values || [])}：${data.message || "请确认口径后再同步修订。"}`;
       } else if (name === "done") {
+        if (data.rolled_back && byokState.gateReports[data.best_round]) {
+          const report = byokState.gateReports[data.best_round];
+          renderGate(report.status, `保留第 ${data.best_round} 轮稿件 · ${report.status}`, report.findings);
+        }
         if (data.final_text) {
           byokState.outputText = data.final_text;
           el("byokOutputBox").textContent = byokState.outputText;
@@ -2714,8 +2729,13 @@
           el("byokUsageMeta").textContent = `${u.total_tokens} tok · $${usd} / ¥${cny}`;
         }
         if (data.saved_rel_path) addTraceTag(`已保存 ${data.saved_rel_path}`, "pass");
+        if (data.report_rel_path) addTraceTag(`运行记录 ${data.report_rel_path}`, "");
       } else if (name === "error") {
-        renderGate("BLOCKED", `运行中断：${data.message || data.error_type}`, []);
+        byokState.outputText = data.final_text || "";
+        el("byokOutputBox").textContent = byokState.outputText;
+        const retained = data.final_text ? [`保留第 ${data.best_round} 轮候选稿，检查结果为 ${data.gate_status}。`] : [];
+        if (data.draft_rel_path) retained.push(`已归档 ${data.draft_rel_path}`);
+        renderGate("ERROR", `本次运行未完成 · ${data.message || data.error_type}`, retained);
       }
     }
 
@@ -2752,21 +2772,26 @@
       const dec = new TextDecoder("utf-8");
       let buf = "";
       let evName = "message";
+      let terminal = false;
 
       while (true) {
         const { value, done } = await reader.read();
-        if (done) break;
-        buf += dec.decode(value, { stream: true });
+        buf += done ? dec.decode() : dec.decode(value, { stream: true });
         const lines = buf.split(/\r?\n/);
-        buf = lines.pop() || "";
+        buf = done ? "" : lines.pop();
         for (const raw of lines) {
           if (raw.startsWith("event:")) evName = raw.slice(6).trim();
           else if (raw.startsWith("data:")) {
             const p = raw.slice(5).trim();
-            if (p) { try { dispatchHarnessEvent(evName, JSON.parse(p)); } catch (e) {} }
+            if (p) {
+              dispatchHarnessEvent(evName, JSON.parse(p));
+              if (evName === "done" || evName === "error") terminal = true;
+            }
           } else if (!raw.trim()) evName = "message";
         }
+        if (done || terminal) break;
       }
+      if (!terminal) throw new Error("本地服务连接中断，未收到最终结果。");
     }
 
     async function runFullBrowserHarness() {
@@ -2815,6 +2840,7 @@
       byokState.outputText = "";
       byokState.reasoningText = "";
       byokState.diffHunks = [];
+      byokState.gateReports = {};
       el("traceStrip").innerHTML = "";
       el("reasoningBox").hidden = true;
       el("reasoningBody").textContent = "";
@@ -2830,8 +2856,7 @@
         if (isLocal) await runLocalSSE();
         else await runFullBrowserHarness();
       } catch (err) {
-        if (err && err.name === "AbortError") addTraceTag("已停止", "warn");
-        else renderGate("BLOCKED", `调用失败：${err.message || err}`, ["若所选厂商限制浏览器跨域 (CORS)，推荐改用 DeepSeek / SiliconFlow / OpenRouter 或填入自托管代理地址。"]);
+        dispatchHarnessEvent("error", { ...err.retainedCandidate, message: err.name === "AbortError" ? "已停止" : String(err.message || err) });
       } finally {
         byokState.running = false;
         byokState.abortCtrl = null;

@@ -6,6 +6,7 @@ __pycache__/
 
 # Local test & pipeline scratch workspaces
 paper_workspace/
+.harness/runs/
 .scratch/
 
 # Local BYOK API keys (never commit)

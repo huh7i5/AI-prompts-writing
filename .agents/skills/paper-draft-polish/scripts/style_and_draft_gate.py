@@ -155,11 +155,128 @@ def _is_negated_or_meta(line: str, match_start: int, match_end: int) -> bool:
 def _extract_core_numbers(text: str) -> set[str]:
     nums: set[str] = set()
     # Strip markdown headers/numbering like "1. " or "## 1" at line starts first
-    cleaned_lines = [re.sub(r"^\s*(?:#+\s*)?\d+[.)、]\s*", "", ln) for ln in text.splitlines()]
-    body = "\n".join(cleaned_lines)
-    for raw in re.findall(r"(?<![A-Za-z0-9_.\-])\d+(?:\.\d+)?%?", body):
+    cleaned_lines = [re.sub(r"^\s*(?:#+\s*)?\d+[.)、](?!\d)\s*", "", ln) for ln in text.splitlines()]
+    body = "\n".join(cleaned_lines).replace("−", "-")
+    for raw in re.findall(r"(?<![A-Za-z0-9_.])\d+(?:\.\d+)?%?", body):
         nums.add(raw)
     return nums
+
+
+TableRows = list[tuple[int, list[str]]]
+NUMBER = r"[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?"
+TABLE_NUMBER = re.compile(rf"{NUMBER}(?:/{NUMBER}|%)?")
+
+
+def _cell_text(cell: str) -> str:
+    cell = cell.strip().replace("\\|", "|")
+    if (cell.startswith("**") and cell.endswith("**")) or (cell.startswith("__") and cell.endswith("__")):
+        return cell[2:-2].strip()
+    return cell
+
+
+def _numeric_cell(cell: str) -> str | None:
+    value = re.sub(r"\s*([/%])\s*", r"\1", cell.replace("−", "-"))
+    return value.lstrip("+") if TABLE_NUMBER.fullmatch(value) else None
+
+
+def _tables(text: str) -> list[tuple[list[str], TableRows]]:
+    """Read simple pipe tables outside fenced code, retaining manuscript line numbers."""
+    lines: list[list[str]] = []
+    fence = ""
+    for raw in text.splitlines():
+        line = raw.strip()
+        marker = re.match(r"^(`{3,}|~{3,})", line)
+        if fence:
+            if line.startswith(fence) and not line.strip(fence[0]):
+                fence = ""
+            lines.append([])
+        elif marker:
+            fence = marker[1]
+            lines.append([])
+        elif "|" in line:
+            cells = re.split(r"(?<!\\)\|", line)
+            if cells[0] == "":
+                cells.pop(0)
+            if cells and cells[-1] == "":
+                cells.pop()
+            lines.append([_cell_text(cell) for cell in cells])
+        else:
+            lines.append([])
+
+    tables = []
+    i = 0
+    while i + 1 < len(lines):
+        header, divider = lines[i:i + 2]
+        if (len(header) < 2
+                or len(divider) != len(header) or not all(re.fullmatch(r":?-+:?", c) for c in divider)):
+            i += 1
+            continue
+        rows: TableRows = []
+        i += 2
+        while i < len(lines) and len(lines[i]) == len(header):
+            rows.append((i + 1, lines[i]))
+            i += 1
+        if rows:
+            tables.append((header, rows))
+    return tables
+
+
+def _check_table_values(source: str, draft: str, findings: list[dict[str, Any]]) -> dict[str, int]:
+    sources = _tables(source)
+    by_header: dict[tuple[str, ...], list[tuple[list[str], TableRows]]] = {}
+    for header, rows in _tables(draft):
+        by_header.setdefault(tuple(sorted(header)), []).append((header, rows))
+    signatures = [tuple(sorted(header)) for header, _ in sources]
+    # The first column identifies rows. Any further key columns are categorical.
+    numeric_cells = sum(_numeric_cell(cell) is not None for _, rows in sources for _, cells in rows for cell in cells[1:])
+    coverage = {"source_tables": len(sources), "matched_tables": 0,
+                "source_numeric_cells": numeric_cells, "compared_cells": 0}
+    for (header, rows), signature in zip(sources, signatures):
+        matches = by_header.get(signature, [])
+        if not all(header) or len(set(header)) != len(header) or len(matches) != 1 or signatures.count(signature) != 1:
+            continue
+        new_header, new_rows = matches[0]
+        order = [new_header.index(column) for column in header]
+        # A repeated year/group needs an additional categorical column to identify each row.
+        key_width = 1
+        while len({tuple(cells[:key_width]) for _, cells in rows}) < len(rows):
+            if key_width == len(header) - 1 or any(_numeric_cell(c[key_width]) is not None for _, c in rows):
+                break
+            key_width += 1
+        old = {tuple(c[:key_width]): c for _, c in rows}
+        if len(old) != len(rows) or any(not all(key) for key in old):
+            continue
+        new = {}
+        for line, cells in new_rows:
+            aligned = [cells[j] for j in order]
+            key = tuple(aligned[:key_width])
+            new[key] = None if key in new else (line, aligned)
+        before = coverage["compared_cells"]
+        for key, cells in old.items():
+            if not new.get(key):
+                continue
+            line, aligned = new[key]
+            for j in range(key_width, len(header)):
+                expected = _numeric_cell(cells[j])
+                if expected is None:
+                    continue
+                coverage["compared_cells"] += 1
+                if _numeric_cell(aligned[j]) != expected:
+                    row = " / ".join(key)
+                    findings.append({
+                        "severity": "BLOCKER", "code": "TABLE_VALUE_CHANGED", "line": line,
+                        "row": row, "column": header[j], "expected": cells[j], "actual": aligned[j],
+                        "detail": f"Table row '{row}', column '{header[j]}': expected '{cells[j]}', found '{aligned[j]}'.",
+                    })
+        if coverage["compared_cells"] > before:
+            coverage["matched_tables"] += 1
+    if coverage["compared_cells"] < numeric_cells:
+        findings.append({
+            "severity": "WARN", "code": "TABLE_COMPARISON_PARTIAL", "line": None,
+            "detail": f"Compared {coverage['compared_cells']} of {numeric_cells} source numeric cells. "
+                      "Review omitted rows or tables and changed or ambiguous labels separately.",
+        })
+    return coverage
 
 
 def run_style_and_draft_gate(
@@ -171,6 +288,7 @@ def run_style_and_draft_gate(
     lit_ledger: dict[str, Any] | None,
 ) -> dict[str, Any]:
     findings: list[dict[str, Any]] = []
+    table_coverage = None
     prose_lines = _extract_primary_prose_zone(draft_text)
     prose_only_text = "\n".join(ln for _, ln in prose_lines)
 
@@ -195,7 +313,14 @@ def run_style_and_draft_gate(
     # 1. Pipeline Claim Ledger lock check
     if claim_ledger is not None:
         t_state = (claim_ledger.get("study_time_state") or "").upper().replace("-", "_")
-        if t_state == "PRE_STUDY" and section.lower() in ("results", "discussion", "conclusion"):
+        # A pre-study outline is useful only if every substantive line is still an open slot.
+        body = [line for _, line in prose_lines if line.strip() and not line.lstrip().startswith("#")]
+        slots_only = bool(body) and all(
+            re.search(r"\[(?:待补|TBD)\]", line, re.I)
+            and not re.search(r"结果表明|显著|结果显示|results? (?:show|demonstrate)|\d\s*[%％]|p\s*[<=]", line, re.I)
+            for line in body
+        )
+        if t_state == "PRE_STUDY" and section.lower() in ("results", "discussion", "conclusion") and not slots_only:
             findings.append(
                 {
                     "severity": "BLOCKER",
@@ -210,12 +335,12 @@ def run_style_and_draft_gate(
 
     # 2. Pipeline Literature Ledger citation whitelist check
     if lit_ledger is not None:
-        valid_refs = {
-            e.get("ref_id") for e in (lit_ledger.get("entries") or []) if isinstance(e, dict) and e.get("ref_id")
+        references = {
+            e["ref_id"]: e for e in (lit_ledger.get("entries") or []) if isinstance(e, dict) and e.get("ref_id")
         }
         for line_no, line in prose_lines:
             for ckey in CITE_KEY_REGEX.findall(line):
-                if ckey not in valid_refs:
+                if ckey not in references:
                     findings.append(
                         {
                             "severity": "BLOCKER",
@@ -224,6 +349,15 @@ def run_style_and_draft_gate(
                             "detail": f"Citation '[@{ckey}]' in prose is not in 02_literature_ledger.json.",
                         }
                     )
+                    continue
+                status = references[ckey].get("verification_status")
+                if status in ("NOT_FOUND", "REJECTED_FAKE_PREFIX", "USER_UNVERIFIED"):
+                    findings.append({
+                        "severity": "WARN" if status == "USER_UNVERIFIED" else "BLOCKER",
+                        "code": "UNCONFIRMED_DRAFT_CITATION",
+                        "line": line_no,
+                        "detail": f"Check the identity of [@{ckey}] before citing it. Ledger status: {status}.",
+                    })
 
     # 3. Scan primary deliverable prose zone for AI-slop, defensive apologies, and absolute overclaims
     dense_colon_hits = 0
@@ -284,6 +418,7 @@ def run_style_and_draft_gate(
                 }
             )
         if mode in ("polish", "anti-slop", "anti-defensive"):
+            table_coverage = _check_table_values(source_text, prose_only_text, findings)
             src_hedges = EPISTEMIC_HEDGE_REGEX.findall(source_text)
             dst_hedges = EPISTEMIC_HEDGE_REGEX.findall(prose_only_text)
             if len(src_hedges) >= 2 and len(dst_hedges) == 0:
@@ -311,7 +446,10 @@ def run_style_and_draft_gate(
                     }
                 )
 
-    return _finalize(mode, findings)
+    report = _finalize(mode, findings)
+    if table_coverage is not None:
+        report["table_fidelity"] = table_coverage
+    return report
 
 
 def _finalize(mode: str, findings: list[dict[str, Any]]) -> dict[str, Any]:

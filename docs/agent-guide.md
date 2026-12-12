@@ -113,7 +113,7 @@ python .agents/skills/paper-topic-literature/scripts/fulltext_indexer.py search 
 
 ## 六、 自带 API Key 运行（BYOK Harness 与 T01–T12 自动评测）
 
-如果你没有安装 Claude Code / Codex，只想用自己的 **DeepSeek / SiliconFlow / OpenRouter / Kimi / Qwen / OpenAI / Ollama** API Key 直接在本框架内运行（自动带阶段诊断、11 项确定性门禁脚本、最多 2 轮自动回修、样本量冲突暂停确认、逐行 Diff 与 Word/LaTeX 导出）：
+直接复制提示词可以跳过本节。用自己的模型改稿时，工作台会按任务检查输出，遇到需要修正的问题，默认最多再试两轮。你可以对照原文查看改动。
 
 ```bash
 # 1. 可选：在仓库根目录创建 .env（已被 .gitignore 忽略，不会提交）
@@ -125,11 +125,12 @@ python scripts/run_harness.py --workspace ./paper_workspace --preset thesis_zh
 # 3. 使用任意 BYOK 模型对 12 个固定边界用例（T01-T12）做 Raw vs Harness A/B 对比评测并输出报告
 python -m harness.eval_runner --provider deepseek --model deepseek-chat --mode compare --out-md eval_compare.md
 
-# 4. 离线运行本地 Mock SSE 端到端测试套件（Python + 纯网页 JS，零联网、零费用）
-python tests/test_harness.py
-node tests/test_browser_harness.mjs
+# 4. 离线复测评分器和两个运行入口
+python -m harness.eval_runner --mode replay
+python -m unittest discover -s tests
+node --test tests/*.mjs
 ```
 
-- **纯网页全功能引擎（零安装、零 Python）**：打开在线工作台切至 `直接运行`，填好 DeepSeek / SiliconFlow / OpenRouter Key 即可在浏览器内自动运行**分阶段动态系统规则、Hedge-Stripping 防删限定词与去 AI 味门禁、隔离上下文自动回修与反振荡回滚、生成后自动 CrossRef DOI 核验、跨章「纸笺笔记」数字联动、本地 `.docx/.csv` 导入与真 Word/LaTeX 导出**（Key 仅存浏览器会话，不经过作者服务器）。若目标接口存在浏览器 CORS 限制，可部署仓库附带的 [`scripts/cf_worker_proxy.js`](../scripts/cf_worker_proxy.js) 或使用上方本地 `run_harness.py`。
+**在线工作台**　打开「直接运行」，选择模型并填写密钥。浏览器会把材料发给所选模型服务。开启检查后，网页会自动查正文中前 4 个不同的 DOI，另列超出上限的数量。书目匹配后，还需阅读原文，判断它是否支持你的论断。若模型接口限制浏览器直连，可使用上面的本地启动命令。
 
-> 真实联网检索依赖宿主网络权限；所有脚本在缺省环境下自动降级并标明边界。投稿或提交盲审前，请务必复核最终数值、引文原文及目标期刊/院校的 AI 披露要求。
+**本地工作台**　勾选「保存稿件和检查记录」后，每次运行会在工作区 `.harness/runs/<运行编号>/` 里留下 `draft.md` 和 `report.json`。同一任务的最新稿也写到 `04_drafts/`。报告中可查看各轮检查结果、最后保留的轮次、表格核对范围和文件摘要。若显示 `BLOCKED`，这份候选稿还有问题需要处理。[查看复测过程](validation/harness-review.md)

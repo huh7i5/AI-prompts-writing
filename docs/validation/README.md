@@ -4,6 +4,8 @@
 
 ## 当前版本状态
 
+2026-12-12，用共享单车全文检查了网页端与 Python 端的改稿流程。三张表有 47 个可对照的数值单元格。交换用户类别下的两个差值，或只改动一个正负号，两个入口都能指出位置。另用已存回答和无关文字复测了 12 个任务的评分器。[重构依据、测试方法和下一阶段计划](harness-review.md)
+
 2026-11-25，在公开提交 `3459e7f` 上用四个工位新写了一篇[共享单车研究样稿](runs/2026-11-25-bike-sharing/README.md)。记录包括原始任务、731 天的公开数据、稿件和检查结果。读者可以从日表重算文章里的 27 个数，也可以复现交换用户类别后的检查结果。
 
 2026-11-25，`.agents/skills/` 升级为“1 个智能总控入口（`ai-prompt-writing`）＋ 4 个专职工位（`paper-topic-literature`、`paper-design-evidence`、`paper-draft-polish`、`paper-audit-submission`）”模块化架构，并补齐端到端工厂核心引擎：本地全文页码/段落锚定索引（`fulltext_indexer.py`）、CSV 确定性统计验算与 SVG 矢量图生成（`stats_and_plot.py`）、主笔/盲审对抗闭环规程（`autopilot-pipeline.md`）、全站联检（`pipeline_doctor.py run-gates`）及原生 Word/LaTeX 编译导出（`export_manuscript.py`），同时在中英文 README 精简首页导语并上线单页在线提示词拼接台（`docs/builder/index.html`）。本轮已完成全部 5 个模块的本地自动化单元测试（`pipeline_doctor.py selftest`）、端到端迷你流水线实跑（真实 PDF + CSV + SVG + 联检 + `.docx`/`.tex` 回读）及 5 个独立上下文子代理共 11 组盲测；拼接台网页已通过 43 项中英文任务数据完整性校验，尚待在真实浏览器点击交互验证及各外部客户端逐一 GUI 导入测试。

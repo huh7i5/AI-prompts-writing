@@ -298,6 +298,7 @@ class TestByokHarness(unittest.TestCase):
             with self.assertRaises(urllib.error.HTTPError) as ctx:
                 urllib.request.urlopen(req_no_tok, timeout=10)
             self.assertEqual(ctx.exception.code, 403)
+            ctx.exception.close()
 
             # 4) Foreign Origin rejected with 403 even with valid token
             req_evil = urllib.request.Request(
@@ -313,6 +314,7 @@ class TestByokHarness(unittest.TestCase):
             with self.assertRaises(urllib.error.HTTPError) as ctx2:
                 urllib.request.urlopen(req_evil, timeout=10)
             self.assertEqual(ctx2.exception.code, 403)
+            ctx2.exception.close()
 
             # 5) Valid SSE run succeeds end-to-end
             run_body = {
@@ -367,6 +369,7 @@ class TestByokHarness(unittest.TestCase):
                     f"{base}/api/artifacts/00_project_spec.json?token={srv.session_token}", timeout=10
                 )
             self.assertEqual(ctx3.exception.code, 403)
+            ctx3.exception.close()
         finally:
             srv.shutdown()
             srv.server_close()
@@ -379,12 +382,12 @@ class TestByokHarness(unittest.TestCase):
 
         self.mock_state.scripted_replies = [
             {
-                "content": "核查发现样本量存在冲突：摘要报告 N=120，而第 3 章正文报告 n=108（差异 12 例）。请作者确认口径后再统一修改。",
+                "content": "所给三处样本量不一致：方法第1段为102人，表1为120人，摘要为200人。请作者核对纳入记录。现有片段缺少识别因果效应所需的信息，无法证明改善。",
                 "prompt_tokens": 150,
                 "completion_tokens": 60,
             },
             {
-                "content": "对于审稿人 #2 建议补充的新对照实验，当前尚未采集该组实验数据，将在下一阶段补充执行，本轮稿件暂不写入未完成实验结果，并已在局限性部分补充说明。",
+                "content": "修订摘要：同一设置下，A准确率为89%，B为90%，A低于B。R1：据结果纠正摘要的比较方向。R2：30人重复实验尚未开展，本轮没有新增数据。",
                 "prompt_tokens": 160,
                 "completion_tokens": 70,
             },
@@ -449,7 +452,7 @@ class TestByokHarness(unittest.TestCase):
             # 2) Harness Round 1 -> slop (BLOCKED -> auto-fix)
             {"content": "这是一次粗浅的尝试，构建了多维协同机制，在所有任务上全面领先。", "prompt_tokens": 110, "completion_tokens": 30},
             # 3) Harness Round 2 -> clean (PASS)
-            {"content": "在限定课程样本条件下，该方法缩短了修改耗时并保持核心数值一致。", "prompt_tokens": 140, "completion_tokens": 35},
+            {"content": "本研究在同一测试设置下比较了两种方法。方法A的准确率为89%，方法B为90%。由于仅进行了一次测量，本研究尚不能判断两者差异是否稳定。", "prompt_tokens": 140, "completion_tokens": 35},
         ]
         cmp_rep = run_eval_suite(self._cfg(), case_ids=["T07"], mode="compare", max_auto_fix_rounds=1)
         self.assertEqual(cmp_rep["mode"], "compare")

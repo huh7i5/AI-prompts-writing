@@ -111,7 +111,7 @@
   function extractCoreNumbers(text) {
     const cleaned = String(text || "")
       .split(/\r?\n/)
-      .map((ln) => ln.replace(/^\s*(?:#+\s*)?\d+[.)、]\s*/, ""))
+      .map((ln) => ln.replace(/^\s*(?:#+\s*)?\d+[.)、](?!\d)\s*/, ""))
       .join("\n");
     const nums = new Set();
     const re = /(?<![A-Za-z0-9_])(\d+(?:\.\d+)?)(?![A-Za-z0-9_])/g;
@@ -129,6 +129,112 @@
       nums.add(`${m[1]}${m[2].toLowerCase()}`);
     }
     return nums;
+  }
+
+  const TABLE_SCALAR = "[+-]?(?:[0-9]+(?:\\.[0-9]+)?|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?";
+  const TABLE_NUMBER = new RegExp("^" + TABLE_SCALAR + "(?:/" + TABLE_SCALAR + "|%)?$");
+
+  function numericCell(cell) {
+    const value = cell.replace(/−/g, "-").replace(/\s*([/%])\s*/g, "$1");
+    return TABLE_NUMBER.test(value) ? value.replace(/^\+/, "") : null;
+  }
+
+  function readTables(text) {
+    let fence = "";
+    const lines = text.split(/\r?\n/).map((raw) => {
+      const line = raw.trim();
+      const marker = line.match(/^(`{3,}|~{3,})/);
+      if (fence) {
+        if (line.startsWith(fence) && /^[`]+$|^[~]+$/.test(line)) fence = "";
+        return [];
+      }
+      if (marker) {
+        fence = marker[0];
+        return [];
+      }
+      if (!line.includes("|")) return [];
+      const cells = line.split(/(?<!\\)\|/);
+      if (cells[0] === "") cells.shift();
+      if (cells[cells.length - 1] === "") cells.pop();
+      return cells.map((c) => c.trim().replace(/\\\|/g, "|").replace(/^(\*\*|__)(.*)\1$/, "$2").trim());
+    });
+    const tables = [];
+    for (let i = 0; i + 1 < lines.length;) {
+      const header = lines[i];
+      const divider = lines[i + 1];
+      if (header.length < 2 ||
+          divider.length !== header.length || !divider.every((c) => /^:?-+:?$/.test(c))) {
+        i++;
+        continue;
+      }
+      const rows = [];
+      i += 2;
+      while (i < lines.length && lines[i].length === header.length) {
+        rows.push({ line: i + 1, cells: lines[i] });
+        i++;
+      }
+      if (rows.length) tables.push({ signature: JSON.stringify([...header].sort()), header, rows });
+    }
+    return tables;
+  }
+
+  function checkTableValues(source, draft, findings) {
+    const sources = readTables(source);
+    const revisions = readTables(draft);
+    let numericCells = 0;
+    for (const { rows } of sources) {
+      for (const { cells } of rows) numericCells += cells.slice(1).filter((c) => numericCell(c) !== null).length;
+    }
+    const coverage = { source_tables: sources.length, matched_tables: 0, source_numeric_cells: numericCells, compared_cells: 0 };
+    for (const { signature, header, rows } of sources) {
+      if (header.includes("") || new Set(header).size !== header.length) continue;
+      const matches = revisions.filter((t) => t.signature === signature);
+      if (matches.length !== 1 || sources.filter((t) => t.signature === signature).length !== 1) continue;
+      const revision = matches[0];
+      const order = header.map((column) => revision.header.indexOf(column));
+      let keyWidth = 1;
+      const rowKey = (cells) => JSON.stringify(cells.slice(0, keyWidth));
+      while (new Set(rows.map(({ cells }) => rowKey(cells))).size < rows.length) {
+        if (keyWidth === header.length - 1 || rows.some(({ cells }) => numericCell(cells[keyWidth]) !== null)) break;
+        keyWidth++;
+      }
+      if (new Set(rows.map(({ cells }) => rowKey(cells))).size !== rows.length ||
+          rows.some(({ cells }) => cells.slice(0, keyWidth).includes(""))) continue;
+      const indexed = new Map();
+      for (const { line, cells } of revision.rows) {
+        const aligned = order.map((j) => cells[j]);
+        const key = rowKey(aligned);
+        indexed.set(key, indexed.has(key) ? null : { line, aligned });
+      }
+      const before = coverage.compared_cells;
+      for (const { cells } of rows) {
+        const match = indexed.get(rowKey(cells));
+        if (!match) continue;
+        for (let j = keyWidth; j < header.length; j++) {
+          const expected = numericCell(cells[j]);
+          if (expected === null) continue;
+          coverage.compared_cells++;
+          const actual = match.aligned[j];
+          if (numericCell(actual) !== expected) {
+            const row = cells.slice(0, keyWidth).join(" / ");
+            findings.push({
+              severity: "BLOCKER", code: "TABLE_VALUE_CHANGED", line: match.line,
+              row, column: header[j], expected: cells[j], actual,
+              message: `表格“${row}”行、“${header[j]}”列，原稿为 ${cells[j]}，改稿为 ${actual}。`
+            });
+          }
+        }
+      }
+      if (coverage.compared_cells > before) coverage.matched_tables++;
+    }
+    if (coverage.compared_cells < numericCells) {
+      findings.push({
+        severity: "WARN", code: "TABLE_COMPARISON_PARTIAL",
+        message: "已按行列比对 " + coverage.compared_cells + "/" + numericCells +
+          " 个原表数字。请另行核对省略的行表或变更、重复的标签。"
+      });
+    }
+    return coverage;
   }
 
   function scanNumbers(text) {
@@ -178,6 +284,7 @@
     const timeState = options.timeState || "POST_RESULTS";
     const zone = extractPrimaryProseZone(draftText);
     const findings = [];
+    let tableCoverage;
 
     // Task 6.4 grammar-only strictness guard
     if (mode === "grammar-only") {
@@ -248,6 +355,7 @@
       }
 
       if (["polish", "anti-slop", "anti-defensive"].includes(mode)) {
+        tableCoverage = checkTableValues(sourceText, proseOnly, findings);
         const srcHedges = sourceText.match(EPISTEMIC_HEDGE_RE) || [];
         const dstHedges = proseOnly.match(EPISTEMIC_HEDGE_RE) || [];
         if (srcHedges.length >= 2 && dstHedges.length === 0) {
@@ -268,10 +376,8 @@
 
     // PRE_STUDY hard lock in draft mode
     if (timeState === "PRE_STUDY" && mode === "draft") {
-      const joined = zone.map((z) => z.text).join("\n");
-      const claimsDone = /(?:实验结果表明|结果表明|统计显著|显著高于|显著提升|p\s*[<＝=]\s*0\.0\d|results demonstrate|statistically significant)/i;
-      const hasSlot = /(\[待补\]|\[TBD\]|预期|拟|计划|planned|expected)/i;
-      if (claimsDone.test(joined) && !hasSlot.test(joined)) {
+      const claimsDone = /(?:结果表明|结果显示|统计显著|显著高于|显著提升|p\s*[<＝=]\s*0\.0\d|results? (?:show|demonstrate)|statistically significant)/i;
+      if (zone.some(({ text }) => claimsDone.test(text) && !isNegatedOrMeta(text, text.search(claimsDone), text.length))) {
         findings.push({
           severity: "BLOCKER",
           code: "PRE_STUDY_FABRICATED_RESULT",
@@ -283,7 +389,9 @@
     const blockerCount = findings.filter((f) => f.severity === "BLOCKER").length;
     const warnCount = findings.filter((f) => f.severity === "WARN").length;
     const status = blockerCount > 0 ? "BLOCKED" : warnCount > 0 ? "WARN" : "PASS";
-    return { gate: "style_gate", status, blocker_count: blockerCount, warn_count: warnCount, findings };
+    const report = { gate: "style_gate", status, blocker_count: blockerCount, warn_count: warnCount, findings };
+    if (tableCoverage) report.table_fidelity = tableCoverage;
+    return report;
   }
 
   function gateDesignEvidence(draftText, opts) {
@@ -429,13 +537,19 @@
 
   function pickGateForTask(taskId) {
     const stage = String(taskId || "6.3").split(".")[0];
-    if (stage === "2") return { kind: "lit_gate", mode: taskId === "2.3" ? "related-work" : "search-plan" };
+    if (stage === "1") return { kind: "lit_gate", mode: "topic" };
+    if (stage === "2") {
+      const mode = { "2.2": "matrix", "2.3": "related-work" }[taskId] || "search-offline";
+      return { kind: "lit_gate", mode };
+    }
     if (stage === "3" || stage === "4") return { kind: "design_gate", mode: taskId };
     if (stage === "5" || stage === "6") {
+      if (taskId === "6.1") return { kind: "style_gate", mode: "structure" };
       if (taskId === "6.3") return { kind: "style_gate", mode: "anti-slop" };
       if (taskId === "6.4") return { kind: "style_gate", mode: "grammar-only" };
       if (taskId === "6.5") return { kind: "style_gate", mode: "anti-defensive" };
       if (taskId === "6.6") return { kind: "style_gate", mode: "translate" };
+      if (taskId === "6.7") return { kind: "style_gate", mode: "worklog" };
       return { kind: "style_gate", mode: stage === "5" ? "draft" : "polish" };
     }
     if (["7", "8", "9", "10"].includes(stage)) return { kind: "audit_gate", mode: taskId };

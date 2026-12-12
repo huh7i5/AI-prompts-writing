@@ -15,6 +15,7 @@ from typing import Any, Iterator
 from harness.config import ProviderConfig, estimate_cost
 from harness.context_builder import build_workspace_context
 from harness.providers import OpenAICompatClient, ProviderError
+from harness.run_record import save_checked_run
 from harness.tools import WorkspaceToolRuntime
 
 CORE_GUARDRAIL_ZH = (
@@ -115,11 +116,15 @@ def compute_line_diff(source_text: str, revised_text: str) -> list[dict[str, str
 
 def _pick_gate_for_task(task_id: str) -> tuple[str, str]:
     stage = (task_id or "6.3").split(".", 1)[0]
+    if stage == "1":
+        return ("lit_gate", "topic")
     if stage == "2":
-        return ("lit_gate", "related-work" if task_id == "2.3" else "search-plan")
+        return ("lit_gate", {"2.2": "matrix", "2.3": "related-work"}.get(task_id, "search-offline"))
     if stage in ("3", "4"):
         return ("design_gate", task_id)
     if stage in ("5", "6"):
+        if task_id == "6.1":
+            return ("style_gate", "structure")
         if task_id == "6.3":
             return ("style_gate", "anti-slop")
         if task_id == "6.4":
@@ -128,6 +133,8 @@ def _pick_gate_for_task(task_id: str) -> tuple[str, str]:
             return ("style_gate", "anti-defensive")
         if task_id == "6.6":
             return ("style_gate", "translate")
+        if task_id == "6.7":
+            return ("style_gate", "worklog")
         if stage == "5":
             return ("style_gate", "draft")
         return ("style_gate", "polish")
@@ -173,10 +180,14 @@ class WritingHarnessOrchestrator:
         # 1) Stage diagnosis & workspace context assembly
         ctx = build_workspace_context(self.workspace)
         diag = self.runtime.diagnose() if self.workspace.exists() else {"workspace_exists": False}
+        if diag.get("status") == "ERROR" and enable_gates:
+            yield {"event": "tool_result", "data": {"tool": "pipeline_doctor", "status": "ERROR"}}
+            yield {"event": "error", "data": {"error_type": "tool_error", "tool": "pipeline_doctor", "message": diag["error"]}}
+            return
         time_state = ctx.get("study_time_state", "UNKNOWN")
         stage = (task_id or "6.3").split(".", 1)[0]
 
-        pre_study_blocked = time_state == "PRE_STUDY" and task_id in ("5.4", "5.6")
+        pre_study_blocked = time_state == "PRE_STUDY" and task_id in ("5.4", "5.5", "5.6")
         yield {
             "event": "stage_diagnosed",
             "data": {
@@ -197,6 +208,10 @@ class WritingHarnessOrchestrator:
             yield {"event": "tool_start", "data": {"tool": "check_numbers.py", "summary": "扫描输入材料中的样本量与数字口径冲突"}}
             scan = self.runtime.scan_numbers_inline([source_text])
             ms = int((time.perf_counter() - t0) * 1000)
+            if scan.get("status") == "ERROR":
+                yield {"event": "tool_result", "data": {"tool": "check_numbers.py", "status": "ERROR", "duration_ms": ms}}
+                yield {"event": "error", "data": {"error_type": "tool_error", "tool": "check_numbers.py", "message": scan["error"]}}
+                return
             alerts = scan.get("alerts") or []
             conflict_alerts = [a for a in alerts if a.get("code") == "POTENTIAL_SAMPLE_SIZE_DISCREPANCY"]
             yield {
@@ -224,6 +239,8 @@ class WritingHarnessOrchestrator:
         )
 
         user_content = assembled_prompt.strip()
+        if any(part not in user_content for part in source_text.strip().split("\n\n")):
+            user_content += f"\n\n=== Source material ===\n{source_text.strip()}"
         if ctx.get("summary_markdown"):
             user_content = f"=== Active Workspace Context ===\n{ctx['summary_markdown']}\n\n=== Task Prompt ===\n{user_content}"
 
@@ -239,14 +256,14 @@ class WritingHarnessOrchestrator:
         best_score: tuple[int, int] | None = None
         best_round = 1
         rolled_back = False
+        rounds: list[dict[str, Any]] = []
         max_rounds = 1 + (self.max_auto_fix_rounds if enable_gates else 0)
 
         for round_idx in range(1, max_rounds + 1):
-            if abort_event and abort_event.is_set():
-                break
-
             round_chunks: list[str] = []
             try:
+                if abort_event and abort_event.is_set():
+                    raise ProviderError("已停止生成。", error_type="aborted")
                 use_model = provider_cfg.model if round_idx == 1 else provider_cfg.resolved_tool_model()
                 for ev in client.stream_chat(messages, model=use_model, abort_event=abort_event):
                     etype = ev["type"]
@@ -259,20 +276,25 @@ class WritingHarnessOrchestrator:
                         total_prompt_tokens += int(ev.get("prompt_tokens") or 0)
                         total_completion_tokens += int(ev.get("completion_tokens") or 0)
                     elif etype == "aborted":
-                        yield {"event": "error", "data": {"error_type": "aborted", "message": "已停止生成。"}}
-                        return
+                        raise ProviderError("已停止生成。", error_type="aborted")
             except ProviderError as pe:
                 yield {
                     "event": "error",
-                    "data": {"error_type": pe.error_type, "status_code": pe.status_code, "message": str(pe)},
+                    "data": {"error_type": pe.error_type, "status_code": pe.status_code, "message": str(pe),
+                             "final_text": best_output, "best_round": best_round if best_output else None,
+                             "gate_status": best_gate["status"]},
                 }
                 return
 
             candidate_output = "".join(round_chunks).strip()
             if not candidate_output:
-                break
+                yield {"event": "error", "data": {"error_type": "empty_output", "message": "模型未返回正文。",
+                       "final_text": best_output, "best_round": best_round if best_output else None,
+                       "gate_status": best_gate["status"]}}
+                return
             if not enable_gates:
                 best_output = candidate_output
+                rounds.append({"round": round_idx, "model": use_model, "gate": best_gate})
                 break
 
             # 4) Run deterministic post-generation gate script
@@ -282,17 +304,28 @@ class WritingHarnessOrchestrator:
             if gate_kind == "lit_gate":
                 gate_res = self.runtime.gate_literature(candidate_output, mode=gate_arg)
             elif gate_kind == "design_gate":
+                paradigm = ctx.get("research_paradigm") or "UNKNOWN"
                 gate_res = self.runtime.gate_design_evidence(
-                    candidate_output, time_state=time_state if time_state != "UNKNOWN" else "POST_RESULTS"
+                    candidate_output, task=gate_arg, time_state=time_state if time_state != "UNKNOWN" else "IN_PROGRESS",
+                    paradigm=paradigm if paradigm != "UNKNOWN" else "QUANTITATIVE",
                 )
             elif gate_kind == "audit_gate":
                 gate_res = self.runtime.gate_submission_audit(candidate_output, task=gate_arg)
             else:
-                gate_res = self.runtime.gate_draft_style(candidate_output, mode=gate_arg, source_text=source_text)
+                section = {"5.2": "methods", "5.3": "intro", "5.4": "results", "5.5": "discussion",
+                           "5.6": "conclusion", "5.7": "abstract"}.get(task_id, "general")
+                gate_res = self.runtime.gate_draft_style(candidate_output, mode=gate_arg, source_text=source_text, section=section)
             gate_ms = int((time.perf_counter() - t_gate) * 1000)
 
+            gate_status = gate_res.get("status")
+            if gate_status not in {"PASS", "WARN", "BLOCKED"}:
+                yield {"event": "tool_result", "data": {"tool": gate_kind, "status": "ERROR", "duration_ms": gate_ms}}
+                yield {"event": "error", "data": {"error_type": "tool_error", "tool": gate_kind,
+                       "message": gate_res.get("error") or "质量检查未返回有效报告。", "final_text": best_output,
+                       "best_round": best_round if best_output else None, "gate_status": best_gate["status"]}}
+                return
             cand_score = _gate_score(gate_res)
-            gate_status = str(gate_res.get("status") or "PASS").upper()
+            rounds.append({"round": round_idx, "model": use_model, "gate": gate_res})
             findings = gate_res.get("findings") or []
 
             # Monotonic checkpointing: update best_candidate only on improvement (or first round)
@@ -326,6 +359,7 @@ class WritingHarnessOrchestrator:
                     "status": gate_status,
                     "blocker_count": int(gate_res.get("blocker_count") or 0),
                     "findings": findings[:10],
+                    **({"table_fidelity": gate_res["table_fidelity"]} if "table_fidelity" in gate_res else {}),
                     "round": round_idx,
                     "will_auto_fix": will_auto_fix,
                 },
@@ -335,17 +369,16 @@ class WritingHarnessOrchestrator:
                 break
 
             # Isolated delta repair context (prevents multi-round echo-chamber pollution)
-            src_block = f"\n\n=== 原始材料（数字与限定词不得丢失）===\n{source_text.strip()[:2400]}" if source_text.strip() else ""
             if lang == "zh":
                 repair_prompt = (
-                    f"以下是第 {best_round} 轮候选用稿：\n\n{best_output}{src_block}\n\n"
+                    f"{user_content}\n\n以下是第 {best_round} 轮候选用稿：\n\n{best_output}\n\n"
                     "本地质检脚本拦截了以下硬性阻断项，请仅针对这些阻断项进行最小修补并重新输出完整正文，"
                     "严禁改动任何未提及的正确数字、单位或科学限定词：\n"
                     + json.dumps((best_gate.get("findings") or [])[:8], ensure_ascii=False, indent=2)
                 )
             else:
                 repair_prompt = (
-                    f"Best candidate draft (Round {best_round}):\n\n{best_output}{src_block}\n\n"
+                    f"{user_content}\n\nBest candidate draft (Round {best_round}):\n\n{best_output}\n\n"
                     "The deterministic gate blocked this draft on the findings below. Apply the minimal targeted fix "
                     "and output the full revised text without altering valid numbers, units, or scientific hedges:\n"
                     + json.dumps((best_gate.get("findings") or [])[:8], ensure_ascii=False, indent=2)
@@ -368,9 +401,22 @@ class WritingHarnessOrchestrator:
             }
 
         saved_rel: str | None = None
+        record: dict[str, str] = {}
         if save_to_workspace and best_output:
-            saved_path = self.runtime.save_draft_file(f"task_{task_id.replace('.', '_')}_output.md", best_output)
-            saved_rel = str(saved_path.relative_to(self.workspace)).replace("\\", "/")
+            try:
+                record = save_checked_run(
+                    self.workspace, task_id=task_id, output=best_output, source=source_text,
+                    model=provider_cfg.model, gate=best_gate, best_round=best_round,
+                    rolled_back=rolled_back, rounds=rounds,
+                )
+                saved_path = self.runtime.save_draft_file(f"task_{task_id.replace('.', '_')}_output.md", best_output)
+                saved_rel = saved_path.relative_to(self.workspace).as_posix()
+            except (OSError, ValueError) as error:
+                yield {"event": "error", "data": {
+                    "error_type": "save_error", "message": str(error), "final_text": best_output,
+                    "best_round": best_round, "gate_status": best_gate["status"], **record,
+                }}
+                return
 
         usage_summary = estimate_cost(provider_cfg.model, total_prompt_tokens, total_completion_tokens)
         diff_hunks = compute_line_diff(source_text, best_output)
@@ -385,5 +431,6 @@ class WritingHarnessOrchestrator:
                 "diff_hunks": diff_hunks,
                 "usage": usage_summary,
                 "saved_rel_path": saved_rel,
+                **record,
             },
         }

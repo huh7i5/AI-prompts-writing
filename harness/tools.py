@@ -55,15 +55,20 @@ class WorkspaceToolRuntime:
         script = SCRIPT_PATHS[script_key]
         if not script.exists():
             return {"ok": False, "exit_code": 127, "error": f"Script missing: {script}"}
-        proc = subprocess.run(
-            [sys.executable, "-B", str(script), *args],
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            timeout=timeout,
-            check=False,
-        )
+        try:
+            proc = subprocess.run(
+                [sys.executable, "-B", str(script), *args],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=timeout,
+                check=False,
+            )
+        except subprocess.TimeoutExpired:
+            return {"ok": False, "error": f"{script.name} timed out after {timeout} seconds"}
+        except OSError as exc:
+            return {"ok": False, "error": f"Cannot start {script.name}: {exc}"}
         parsed: Any = None
         stdout = (proc.stdout or "").strip()
         if stdout:
@@ -79,9 +84,34 @@ class WorkspaceToolRuntime:
             "stderr": (proc.stderr or "").strip(),
         }
 
+    def _tool_failure(self, name: str, result: dict[str, Any]) -> dict[str, Any]:
+        detail = result.get("error") or result.get("stderr") or "Invalid or incomplete JSON report"
+        return {"status": "ERROR", "tool": name, "exit_code": result.get("exit_code"), "error": str(detail)[-600:]}
+
+    def _run_gate(self, name: str, args: list[str]) -> dict[str, Any]:
+        result = self._run_py(name, args)
+        data = result.get("data")
+        if not isinstance(data, dict) or not isinstance(data.get("findings"), list):
+            return self._tool_failure(name, result)
+        findings = data["findings"]
+        if not all(isinstance(f, dict) and "severity" in f for f in findings):
+            return self._tool_failure(name, result)
+        blockers = sum(f["severity"] == "BLOCKER" for f in findings)
+        warnings = sum(f["severity"] == "WARN" for f in findings)
+        status = "BLOCKED" if blockers else ("WARN" if warnings else "PASS")
+        # argparse also exits with 2; only accept a matching, complete assessment report.
+        if (data.get("status"), data.get("blocker_count"), data.get("warn_count"), result.get("exit_code")) == (
+            status, blockers, warnings, 2 if blockers else 0
+        ):
+            return data
+        return self._tool_failure(name, result)
+
     def diagnose(self) -> dict[str, Any]:
         res = self._run_py("pipeline_doctor", ["diagnose", "--workspace", str(self.workspace)])
-        return res["data"] if isinstance(res.get("data"), dict) else res
+        data = res.get("data")
+        if res.get("ok") and isinstance(data, dict) and "workspace_exists" in data:
+            return data
+        return self._tool_failure("pipeline_doctor", res)
 
     def init_workspace(
         self,
@@ -121,7 +151,14 @@ class WorkspaceToolRuntime:
             clean_name += ".md"
         dst = self.safe_path(Path("04_drafts") / clean_name)
         dst.parent.mkdir(parents=True, exist_ok=True)
-        dst.write_text(content, encoding="utf-8")
+        # Concurrent runs may all update this latest-draft alias. Expose only complete files.
+        with tempfile.NamedTemporaryFile(dir=dst.parent, delete=False) as tmp:
+            tmp_path = Path(tmp.name)
+        try:
+            tmp_path.write_bytes(content.encode("utf-8"))
+            tmp_path.replace(dst)
+        finally:
+            tmp_path.unlink(missing_ok=True)
         return dst
 
     def scan_numbers_inline(self, texts: list[str]) -> dict[str, Any]:
@@ -135,13 +172,16 @@ class WorkspaceToolRuntime:
                 p.write_text(txt, encoding="utf-8")
                 paths.append(str(p))
             res = self._run_py("check_numbers", ["--inputs", *paths])
-            return res["data"] if isinstance(res.get("data"), dict) else {"alerts": [], "raw": res}
+            data = res.get("data")
+            if res.get("ok") and isinstance(data, dict) and isinstance(data.get("alerts"), list):
+                return data
+            return self._tool_failure("check_numbers", res)
 
-    def gate_draft_style(self, draft_text: str, *, mode: str = "polish", source_text: str = "") -> dict[str, Any]:
+    def gate_draft_style(self, draft_text: str, *, mode: str = "polish", source_text: str = "", section: str = "general") -> dict[str, Any]:
         with tempfile.TemporaryDirectory() as tmp:
             draft_file = Path(tmp) / "draft.md"
             draft_file.write_text(draft_text, encoding="utf-8")
-            args = ["--draft", str(draft_file), "--mode", mode]
+            args = ["--draft", str(draft_file), "--mode", mode, "--section", section]
             if source_text.strip():
                 src_file = Path(tmp) / "source.md"
                 src_file.write_text(source_text, encoding="utf-8")
@@ -152,41 +192,46 @@ class WorkspaceToolRuntime:
                 args.extend(["--claim-ledger", str(claim_ledger)])
             if lit_ledger.exists():
                 args.extend(["--lit-ledger", str(lit_ledger)])
-            res = self._run_py("style_and_draft_gate", args)
-            return res["data"] if isinstance(res.get("data"), dict) else {"status": "WARN", "findings": [], "raw": res}
+            return self._run_gate("style_and_draft_gate", args)
 
     def gate_literature(self, draft_text: str, *, mode: str = "related-work") -> dict[str, Any]:
         with tempfile.TemporaryDirectory() as tmp:
             draft_file = Path(tmp) / "lit_draft.md"
             draft_file.write_text(draft_text, encoding="utf-8")
-            args = ["--draft", str(draft_file), "--mode", mode]
+            # Preserve older programmatic clients that used the harness spelling.
+            args = ["--draft", str(draft_file), "--mode", "search-offline" if mode == "search-plan" else mode]
             lit_ledger = self.workspace / "01_literature" / "02_literature_ledger.json"
             if lit_ledger.exists():
                 args.extend(["--ledger", str(lit_ledger)])
-            res = self._run_py("lit_gate_check", args)
-            return res["data"] if isinstance(res.get("data"), dict) else {"status": "WARN", "findings": [], "raw": res}
+            return self._run_gate("lit_gate_check", args)
 
-    def gate_design_evidence(self, draft_text: str, *, time_state: str = "POST_RESULTS") -> dict[str, Any]:
+    def gate_design_evidence(self, draft_text: str, *, task: str = "4.2", time_state: str = "POST_RESULTS",
+                             paradigm: str = "QUANTITATIVE") -> dict[str, Any]:
         with tempfile.TemporaryDirectory() as tmp:
             draft_file = Path(tmp) / "design_draft.md"
             draft_file.write_text(draft_text, encoding="utf-8")
-            args = ["--draft", str(draft_file), "--time-state", time_state]
+            args = ["--draft", str(draft_file), "--task", task, "--time-state", time_state, "--paradigm", paradigm]
             claim_ledger = self.workspace / "03_backbone" / "03_claim_ledger.json"
             if claim_ledger.exists():
                 args.extend(["--claim-ledger", str(claim_ledger)])
-            res = self._run_py("design_evidence_gate", args)
-            return res["data"] if isinstance(res.get("data"), dict) else {"status": "WARN", "findings": [], "raw": res}
+            return self._run_gate("design_evidence_gate", args)
 
-    def gate_submission_audit(self, draft_text: str, *, task: str = "7.1") -> dict[str, Any]:
+    def gate_submission_audit(self, draft_text: str, *, task: str = "7.1", partial_scope: bool = False,
+                              no_new_experiments: bool = False, unconfirmed_declarations: bool = False) -> dict[str, Any]:
         with tempfile.TemporaryDirectory() as tmp:
             draft_file = Path(tmp) / "audit_draft.md"
             draft_file.write_text(draft_text, encoding="utf-8")
             args = ["--draft", str(draft_file), "--task", task]
+            if partial_scope:
+                args.append("--partial-scope")
+            if no_new_experiments:
+                args.append("--no-new-experiments")
+            if unconfirmed_declarations:
+                args.append("--unconfirmed-declarations")
             claim_ledger = self.workspace / "03_backbone" / "03_claim_ledger.json"
             if claim_ledger.exists():
                 args.extend(["--claim-ledger", str(claim_ledger)])
-            res = self._run_py("audit_submission_gate", args)
-            return res["data"] if isinstance(res.get("data"), dict) else {"status": "WARN", "findings": [], "raw": res}
+            return self._run_gate("audit_submission_gate", args)
 
     def search_fulltext(self, query: str, top_k: int = 4) -> dict[str, Any]:
         idx_file = self.workspace / "01_literature" / "fulltext_chunks.jsonl"

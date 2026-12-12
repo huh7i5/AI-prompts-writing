@@ -1,5 +1,4 @@
-#!/usr/bin/env python3
-"""Compact chapter-aware context assembler to avoid context bloat on long theses."""
+"""Build a bounded prompt from the writing stations' on-disk ledgers."""
 
 from __future__ import annotations
 
@@ -8,70 +7,95 @@ from pathlib import Path
 from typing import Any
 
 
-def _truncate(text: str, max_chars: int) -> str:
-    clean = (text or "").strip()
-    if len(clean) <= max_chars:
-        return clean
-    return clean[: max_chars - 24].rstrip() + "\n...[truncated for budget]"
+def _read_record(path: Path, warnings: list[str]) -> dict[str, Any]:
+    if not path.exists():
+        return {}
+    try:
+        record = json.loads(path.read_text(encoding="utf-8-sig"))
+        if isinstance(record, dict):
+            return record
+    except (OSError, UnicodeError, ValueError):
+        pass
+    warnings.append(f"Could not read {path.name}; its evidence is unavailable.")
+    return {}
+
+
+def _records(value: Any) -> list[dict[str, Any]]:
+    return [item for item in value if isinstance(item, dict)] if isinstance(value, list) else []
 
 
 def build_workspace_context(workspace: Path, *, max_chars: int = 3600) -> dict[str, Any]:
-    """Assemble compact workspace metadata, verified ref IDs, locked claims, and outline summary."""
     ws = workspace.resolve()
-    if not ws.exists():
-        return {"workspace_exists": False, "summary_markdown": "", "study_time_state": "UNKNOWN", "paper_preset": "general"}
+    warnings: list[str] = []
+    spec = _read_record(ws / "00_project_spec.json", warnings)
+    ledger = _read_record(ws / "03_backbone" / "03_claim_ledger.json", warnings)
+    literature = _read_record(ws / "01_literature" / "02_literature_ledger.json", warnings)
+    time_state = str(spec.get("study_time_state") or "UNKNOWN").upper()
+    paradigm = str(spec.get("research_paradigm") or "UNKNOWN").upper()
+    preset = str(spec.get("paper_preset") or "general")
+    records = list(warnings)
+    if spec:
+        records.append(f"Project: {spec.get('title_working', '')} | {preset} | {paradigm} | {time_state}")
 
-    blocks: list[str] = []
-    time_state = "UNKNOWN"
-    paper_preset = "general"
+    evidence = {
+        item["evidence_id"]: item for item in _records(ledger.get("evidence_items"))
+        if isinstance(item.get("evidence_id"), str)
+    }
+    for claim in _records(ledger.get("claims")):
+        statement = claim.get("claim_text") or claim.get("statement")
+        if not statement:
+            continue
+        lines = [
+            f"Claim {claim.get('claim_id', '?')} [{claim.get('support_level') or 'UNKNOWN'}]: {statement}",
+            f"  Scope: {claim.get('scope_and_limitations') or 'unspecified'}",
+        ]
+        alternatives = claim.get("unexcluded_alternative_explanations")
+        if isinstance(alternatives, list) and alternatives:
+            lines.append("  Other explanations: " + "; ".join(map(str, alternatives)))
+        cited = claim.get("bound_literature_ref_ids")
+        if isinstance(cited, list) and cited:
+            lines.append("  Reference IDs: " + ", ".join(map(str, cited)))
+        ids = claim.get("bound_evidence_ids")
+        for key in ids if isinstance(ids, list) else []:
+            item = evidence.get(key, {}) if isinstance(key, str) else {}
+            lines.append(f"  {key} [{item.get('recomputation_status') or 'UNKNOWN'}]: "
+                         f"{item.get('source_location') or 'no source locator'}")
+        records.append("\n".join(lines))
 
-    spec_file = ws / "00_project_spec.json"
-    if spec_file.exists():
-        try:
-            spec = json.loads(spec_file.read_text(encoding="utf-8"))
-            time_state = str(spec.get("study_time_state") or "UNKNOWN").upper()
-            paper_preset = str(spec.get("paper_preset") or "general")
-            blocks.append(
-                f"Workspace Spec: preset={paper_preset}, paradigm={spec.get('research_paradigm', '')}, "
-                f"time_state={time_state}, title={spec.get('title_working', '')}"
-            )
-        except Exception:
-            pass
+    for entry in _records(literature.get("entries")):
+        status = entry.get("verification_status") or "UNKNOWN"
+        depth = entry.get("reading_depth") or "UNKNOWN"
+        ref = f"Reference {entry.get('ref_id', '?')} [{status}, {depth}]: {entry.get('title', '')}"
+        if status in {"API_VERIFIED", "PRIMARY_SOURCE_VERIFIED"}:
+            ref += f" | Identity checked. Location: {entry.get('read_locator') or 'unspecified'}"
+            ref += f" | Evidence notes: {entry.get('supported_claims_notes') or 'none supplied'}"
+        else:
+            ref += " | Identity unconfirmed; use as a search lead only."
+        records.append(ref)
 
-    lit_file = ws / "01_literature" / "02_literature_ledger.json"
-    if lit_file.exists():
-        try:
-            lit = json.loads(lit_file.read_text(encoding="utf-8"))
-            entries = lit.get("entries") or []
-            if entries:
-                ref_lines = [
-                    f"- [@{e.get('ref_id', '?')}] ({e.get('year', 'n.d.')}) {e.get('title', '')[:80]} [{e.get('reading_depth', 'UNKNOWN')}]"
-                    for e in entries[:15]
-                ]
-                blocks.append("Verified Literature Ledger (cite ONLY existing keys):\n" + "\n".join(ref_lines))
-        except Exception:
-            pass
+    outline = ws / "03_backbone" / "04_outline.md"
+    if outline.is_file():
+        excerpt = outline.read_text(encoding="utf-8", errors="replace").strip()
+        if excerpt:
+            records.append("Outline excerpt: " + (excerpt[:897] + "..." if len(excerpt) > 900 else excerpt))
 
-    claim_file = ws / "03_backbone" / "03_claim_ledger.json"
-    if claim_file.exists():
-        try:
-            cl = json.loads(claim_file.read_text(encoding="utf-8"))
-            claims = cl.get("claims") or []
-            if claims:
-                c_lines = [f"- {c.get('claim_id', '?')}: {str(c.get('statement', ''))[:120]}" for c in claims[:12]]
-                blocks.append("Locked Claim Ledger:\n" + "\n".join(c_lines))
-        except Exception:
-            pass
-
-    outline_file = ws / "03_backbone" / "04_outline.md"
-    if outline_file.exists():
-        outline_txt = outline_file.read_text(encoding="utf-8", errors="replace")
-        blocks.append("Outline Excerpt:\n" + _truncate(outline_txt, 900))
-
-    summary_md = _truncate("\n\n".join(blocks), max_chars)
+    # Keep a claim with its qualifications and locators even at the context limit.
+    budget = max(0, max_chars)
+    summary = "\n\n".join(records)
+    if len(summary) > budget:
+        marker = "[Some workspace records omitted for length.]"
+        kept: list[str] = []
+        remaining = budget - len(marker)
+        for record in records:
+            cost = len(record) + 2
+            if cost <= remaining:
+                kept.append(record)
+                remaining -= cost
+        summary = "\n\n".join([*kept, marker]) if budget >= len(marker) else ""
     return {
-        "workspace_exists": True,
-        "summary_markdown": summary_md,
+        "workspace_exists": ws.is_dir(),
+        "summary_markdown": summary,
         "study_time_state": time_state,
-        "paper_preset": paper_preset,
+        "research_paradigm": paradigm,
+        "paper_preset": preset,
     }

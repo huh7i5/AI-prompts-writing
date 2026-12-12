@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import http.client
 import json
 import threading
 import time
@@ -155,60 +156,65 @@ class OpenAICompatClient:
         content_chars = 0
         prompt_chars = sum(len(m.get("content", "")) for m in messages)
 
-        with resp:
-            ctype = (resp.headers.get("Content-Type") or "").lower()
-            # Handle providers that ignore stream=True and return plain JSON
-            if "application/json" in ctype and "text/event-stream" not in ctype:
-                raw_json = json.loads(resp.read().decode("utf-8", errors="replace"))
-                choice = (raw_json.get("choices") or [{}])[0]
-                msg = choice.get("message") or {}
-                if msg.get("reasoning_content"):
-                    yield {"type": "reasoning", "delta": str(msg["reasoning_content"])}
-                if msg.get("content"):
-                    txt = str(msg["content"])
-                    content_chars += len(txt)
-                    yield {"type": "content", "delta": txt}
-                if isinstance(raw_json.get("usage"), dict):
-                    u = raw_json["usage"]
-                    usage_seen = {
-                        "prompt_tokens": int(u.get("prompt_tokens") or 0),
-                        "completion_tokens": int(u.get("completion_tokens") or 0),
-                    }
-            else:
-                for raw_line in resp:
+        completed = False
+        try:
+            with resp:
+                # Some compatible endpoints return one complete JSON message despite stream=True.
+                is_json = "application/json" in (resp.headers.get("Content-Type") or "").lower()
+                frames = [resp.read()] if is_json else (line[5:].strip() for line in resp if line.startswith(b"data:"))
+                for frame in frames:
                     if abort_event and abort_event.is_set():
                         yield {"type": "aborted"}
+                        return
+                    if frame == b"[DONE]" and not is_json:
+                        completed = True
                         break
-                    line = raw_line.decode("utf-8", errors="replace").strip()
-                    if not line or line.startswith(":"):
+                    if not frame:
                         continue
-                    if not line.startswith("data:"):
-                        continue
-                    data_str = line[5:].strip()
-                    if data_str == "[DONE]":
-                        break
-                    try:
-                        chunk = json.loads(data_str)
-                    except json.JSONDecodeError:
-                        continue
+                    chunk = json.loads(frame)
+                    if not isinstance(chunk, dict):
+                        raise ProviderError("模型返回了无效的数据帧。", error_type="invalid_response")
+                    if chunk.get("error"):
+                        detail = chunk["error"]
+                        message = detail.get("message") if isinstance(detail, dict) else detail
+                        raise ProviderError(str(message or "模型服务报告错误。"), error_type="provider_error")
                     if isinstance(chunk.get("usage"), dict):
-                        u = chunk["usage"]
                         usage_seen = {
-                            "prompt_tokens": int(u.get("prompt_tokens") or 0),
-                            "completion_tokens": int(u.get("completion_tokens") or 0),
+                            "prompt_tokens": int(chunk["usage"].get("prompt_tokens") or 0),
+                            "completion_tokens": int(chunk["usage"].get("completion_tokens") or 0),
                         }
-                    choices = chunk.get("choices") or []
-                    if not choices:
+                    choices = chunk.get("choices")
+                    if choices == [] and "usage" in chunk:
                         continue
-                    delta = choices[0].get("delta") or {}
+                    if not isinstance(choices, list) or not choices or not isinstance(choices[0], dict):
+                        raise ProviderError("模型响应缺少有效的 choices。", error_type="invalid_response")
+                    choice = choices[0]
+                    reason = choice.get("finish_reason")
+                    if reason and reason != "stop":
+                        raise ProviderError(f"模型未输出完整稿件 (finish_reason={reason})。", error_type="incomplete_output")
+                    if reason == "stop" or is_json:
+                        completed = True
+                    delta = choice.get("message" if is_json else "delta") or {}
+                    if not isinstance(delta, dict):
+                        raise ProviderError("模型返回的消息格式无效。", error_type="invalid_response")
                     r_txt = delta.get("reasoning_content") or delta.get("reasoning")
                     if r_txt:
                         yield {"type": "reasoning", "delta": str(r_txt)}
-                    c_txt = delta.get("content")
-                    if c_txt:
-                        txt = str(c_txt)
+                    txt = delta.get("content")
+                    if txt is not None and not isinstance(txt, str):
+                        raise ProviderError("模型响应中的正文不是文本。", error_type="invalid_response")
+                    if txt:
                         content_chars += len(txt)
                         yield {"type": "content", "delta": txt}
+        except (OSError, http.client.HTTPException) as exc:
+            raise ProviderError(f"读取模型响应时连接中断：{exc}", error_type="network_error") from exc
+        except (ValueError, TypeError) as exc:
+            raise ProviderError("模型响应格式无效，未完成本次生成。", error_type="invalid_response") from exc
+
+        if not completed:
+            raise ProviderError("模型连接提前关闭，未收到结束标记。", error_type="incomplete_output")
+        if not content_chars:
+            raise ProviderError("模型未返回正文。", error_type="empty_output")
 
         if not usage_seen:
             usage_seen = {

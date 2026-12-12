@@ -11,28 +11,37 @@
 })(typeof globalThis !== "undefined" ? globalThis : this, function (root) {
   "use strict";
 
-  function extractCitationCandidates(text) {
-    const src = String(text || "");
+  function extractDois(text) {
     const seen = new Set();
-    const out = [];
-
-    // 1. Explicit DOIs
-    const doiRe = /\b(10\.\d{4,9}\/[-._;()/:A-Za-z0-9]+)\b/g;
+    const ids = [];
+    const src = String(text || "");
+    const doiRe = /\b(10\.\d{4,9}\/[-._;()/:A-Za-z0-9]+)/g;
     let m;
     while ((m = doiRe.exec(src)) !== null) {
-      const doi = m[1].replace(/[.,;)\]]+$/, "");
-      if (!seen.has(doi.toLowerCase())) {
+      let doi = m[1].replace(/[.,;]+$/, "");
+      let extraClosing = doi.split(")").length - doi.split("(").length;
+      while (extraClosing > 0 && doi.endsWith(")")) {
+        doi = doi.slice(0, -1).replace(/[.,;]+$/, "");
+        extraClosing--;
+      }
+      if (!doi.endsWith("/") && !seen.has(doi.toLowerCase())) {
         seen.add(doi.toLowerCase());
-        out.push({ type: "doi", query: doi });
+        ids.push(doi);
       }
     }
+    return ids;
+  }
 
-    // 2. Quoted or numbered reference lines (e.g. "[1] Author (2023). Title...")
+  function extractCitationCandidates(text) {
+    const src = String(text || "");
+    const out = extractDois(src).map((query) => ({ type: "doi", query }));
+    const seen = new Set(out.map((item) => item.query.toLowerCase()));
+    // Numbered reference lines without an explicit DOI.
     const lines = src.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
     for (const ln of lines) {
       if (out.length >= 6) break;
       const refM = ln.match(/^(?:\[\d+\]|\d+[.)])\s+(.{18,220})$/);
-      if (refM) {
+      if (refM && !/\b10\.\d{4,9}\//.test(refM[1])) {
         const cleaned = refM[1].replace(/https?:\/\/\S+/g, "").trim();
         if (cleaned.length >= 16 && !seen.has(cleaned.toLowerCase())) {
           seen.add(cleaned.toLowerCase());
@@ -65,13 +74,30 @@
     return hit / Math.min(qToks.size, cToks.size);
   }
 
-  async function queryCrossRefByDoi(doi, fetchImpl) {
-    const url = `https://api.crossref.org/works/${encodeURIComponent(doi)}`;
+  function bareDoi(value) {
+    return String(value || "").trim().replace(/^(?:https?:\/\/(?:dx\.)?doi\.org\/|doi:\s*)/i, "");
+  }
+
+  function doiPath(doi) {
+    return doi.split("/").map(encodeURIComponent).join("/");
+  }
+
+  async function fetchRecord(url, fetchImpl, singleton) {
     const r = await fetchImpl(url, { headers: { Accept: "application/json" } });
-    if (!r.ok) return null;
-    const data = await r.json();
-    const item = data && data.message;
-    if (!item) return null;
+    if (singleton && r.status === 404) return null;
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const body = await r.json();
+    if (!body || typeof body !== "object") throw new Error("索引返回了无效的数据");
+    return body;
+  }
+
+  async function queryCrossRefByDoi(doi, fetchImpl) {
+    const url = `https://api.crossref.org/works/${doiPath(doi)}`;
+    const data = await fetchRecord(url, fetchImpl, true);
+    if (data === null) return null;
+    const item = data.message;
+    if (!item || !item.DOI) throw new Error("索引记录缺少 DOI");
+    if (bareDoi(item.DOI).toLowerCase() !== doi.toLowerCase()) return null;
     const title = Array.isArray(item.title) ? item.title[0] : (item.title || "");
     const authors = (item.author || [])
       .slice(0, 3)
@@ -88,61 +114,92 @@
       authors,
       year: String(year || ""),
       venue,
-      doi: item.DOI || doi,
-      url: item.URL || `https://doi.org/${item.DOI || doi}`
+      doi: bareDoi(item.DOI),
+      match_kind: "exact_doi",
+      url: `https://doi.org/${doiPath(bareDoi(item.DOI))}`
     };
   }
 
-  async function queryOpenAlexByText(query, fetchImpl) {
-    const url = `https://api.openalex.org/works?search=${encodeURIComponent(query)}&per-page=3`;
-    const r = await fetchImpl(url, { headers: { Accept: "application/json" } });
-    if (!r.ok) return null;
-    const data = await r.json();
-    const items = (data && data.results) || [];
-    let best = null;
-    let bestScore = 0;
-    for (const it of items) {
-      const score = tokenOverlapScore(query, it.display_name || it.title || "");
-      if (score > bestScore) {
-        bestScore = score;
-        best = it;
-      }
-    }
-    if (!best || bestScore < 0.45) return null;
-    const authors = (best.authorships || [])
+  function openAlexRecord(item, matchKind) {
+    const authors = (item.authorships || [])
       .slice(0, 3)
       .map((a) => (a.author && a.author.display_name) || "")
       .filter(Boolean)
       .join(", ");
-    const rawDoi = String(best.doi || "").replace(/^https?:\/\/doi\.org\//i, "");
-    const venue = (best.primary_location && best.primary_location.source && best.primary_location.source.display_name) || "";
+    const doi = bareDoi(item.doi);
+    const venue = (item.primary_location && item.primary_location.source && item.primary_location.source.display_name) || "";
     return {
-      status: "VERIFIED",
+      status: matchKind === "possible_title" ? "UNVERIFIED" : "VERIFIED",
+      match_kind: matchKind,
       source: "OpenAlex",
-      title: best.display_name || best.title || "",
+      title: item.display_name || item.title || "",
       authors,
-      year: String(best.publication_year || ""),
+      year: String(item.publication_year || ""),
       venue,
-      doi: rawDoi,
-      url: best.doi || best.id || ""
+      doi,
+      url: doi ? `https://doi.org/${doiPath(doi)}` : item.id || ""
     };
+  }
+
+  async function queryOpenAlexByDoi(doi, fetchImpl) {
+    const url = `https://api.openalex.org/works/https://doi.org/${doiPath(doi)}`;
+    const item = await fetchRecord(url, fetchImpl, true);
+    if (item === null) return null;
+    if (!item.doi) throw new Error("索引记录缺少 DOI");
+    if (bareDoi(item.doi).toLowerCase() !== doi.toLowerCase()) return null;
+    return openAlexRecord(item, "exact_doi");
+  }
+
+  function normalizeTitle(title) {
+    return String(title || "").normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  }
+
+  async function queryOpenAlexByText(query, fetchImpl) {
+    const url = `https://api.openalex.org/works?search=${encodeURIComponent(query)}&per-page=3`;
+    const data = await fetchRecord(url, fetchImpl, false);
+    if (!Array.isArray(data.results)) throw new Error("索引响应缺少结果列表");
+    const normalizedQuery = normalizeTitle(query);
+    let best = null;
+    let bestScore = 0;
+    for (const item of data.results) {
+      const title = item.display_name || item.title || "";
+      if (normalizedQuery && normalizeTitle(title) === normalizedQuery) {
+        return openAlexRecord(item, "exact_title");
+      }
+      const score = tokenOverlapScore(query, title);
+      if (score > bestScore) {
+        bestScore = score;
+        best = item;
+      }
+    }
+    if (!best || bestScore < 0.45) return null;
+    const candidate = openAlexRecord(best, "possible_title");
+    candidate.message = "找到了相近的题名。请核对题名、作者和 DOI。";
+    return candidate;
   }
 
   async function verifyOneCitation(candidate, opts) {
     const fetchImpl = (opts && opts.fetchImpl) || root.fetch;
     const q = typeof candidate === "string" ? candidate.trim() : String(candidate.query || "").trim();
-    const isDoi = (typeof candidate === "object" && candidate.type === "doi") || /^10\.\d{4,9}\//.test(q);
-    try {
-      if (isDoi) {
-        const cr = await queryCrossRefByDoi(q, fetchImpl);
-        if (cr) return Object.assign({ query: q }, cr);
+    const doi = bareDoi(q);
+    const isDoi = (typeof candidate === "object" && candidate.type === "doi") || /^10\.\d{4,9}\//.test(doi);
+    const lookups = isDoi
+      ? [["CrossRef", queryCrossRefByDoi], ["OpenAlex", queryOpenAlexByDoi]]
+      : [["OpenAlex", queryOpenAlexByText]];
+    const failures = [];
+    for (const [name, lookup] of lookups) {
+      try {
+        const match = await lookup(isDoi ? doi : q, fetchImpl);
+        if (match) return Object.assign({ query: q }, match);
+      } catch (err) {
+        failures.push(`${name} (${err.message || err})`);
       }
-      const oa = await queryOpenAlexByText(q, fetchImpl);
-      if (oa) return Object.assign({ query: q }, oa);
-      return { query: q, status: "UNVERIFIED", source: "CrossRef / OpenAlex", message: "未在开放索引中找到高置信匹配，请人工核对原文。" };
-    } catch (err) {
-      return { query: q, status: "ERROR", source: "Network", message: `核验请求失败：${err.message || err}` };
     }
+    const source = lookups.map(([name]) => name).join(" / ");
+    if (failures.length) {
+      return { query: q, status: "ERROR", source, message: `查询未完成，请稍后重试。 ${failures.join("、")}` };
+    }
+    return { query: q, status: "UNVERIFIED", source, message: "未在所查索引中找到匹配记录，请人工核对原文。" };
   }
 
   async function verifyCitationsInText(text, opts) {
@@ -156,6 +213,7 @@
   }
 
   return {
+    extractDois,
     extractCitationCandidates,
     verifyOneCitation,
     verifyCitationsInText

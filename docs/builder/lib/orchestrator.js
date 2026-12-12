@@ -176,65 +176,76 @@
     let fullContent = "";
     let promptTokens = 0;
     let completionTokens = 0;
+    let stopped = false;
+    let sawDone = false;
 
-    while (true) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      buf += decoder.decode(value, { stream: true });
-      const lines = buf.split(/\r?\n/);
-      buf = lines.pop() || "";
-      for (const raw of lines) {
-        if (!raw.startsWith("data:")) continue;
-        const chunk = raw.slice(5).trim();
-        if (!chunk || chunk === "[DONE]") continue;
-        let obj;
-        try {
-          obj = JSON.parse(chunk);
-        } catch (e) {
-          continue;
+    try {
+      while (!sawDone) {
+        const { value, done } = await reader.read();
+        buf += done ? decoder.decode() : decoder.decode(value, { stream: true });
+        const lines = buf.split(/\r?\n/);
+        buf = done ? "" : lines.pop();
+        for (const raw of lines) {
+          if (!raw.startsWith("data:")) continue;
+          const chunk = raw.slice(5).trim();
+          if (!chunk) continue;
+          if (chunk === "[DONE]") {
+            sawDone = true;
+            break;
+          }
+          const obj = JSON.parse(chunk);
+          if (obj.error) throw new Error(obj.error.message || "Provider returned an error.");
+          if (obj.usage) {
+            promptTokens = Number(obj.usage.prompt_tokens ?? promptTokens);
+            completionTokens = Number(obj.usage.completion_tokens ?? completionTokens);
+          }
+          const choice = obj.choices?.[0];
+          if (!choice && obj.usage) continue;
+          if (!choice || typeof choice !== "object") throw new Error("模型响应缺少有效的 choices。");
+          if (choice.finish_reason && choice.finish_reason !== "stop") {
+            throw new Error("模型未完整生成正文 (" + choice.finish_reason + ")");
+          }
+          if (choice.finish_reason === "stop") stopped = true;
+          const delta = choice.delta || {};
+          if (delta.content != null && typeof delta.content !== "string") throw new Error("模型返回的正文格式无效。");
+          if (delta.reasoning_content && onReasoning) onReasoning(delta.reasoning_content);
+          if (delta.content) {
+            fullContent += delta.content;
+            if (onToken) onToken(delta.content);
+          }
         }
-        if (obj.usage) {
-          if (obj.usage.prompt_tokens) promptTokens = Number(obj.usage.prompt_tokens);
-          if (obj.usage.completion_tokens) completionTokens = Number(obj.usage.completion_tokens);
-        }
-        const delta = (obj.choices && obj.choices[0] && obj.choices[0].delta) || {};
-        if (delta.reasoning_content && onReasoning) onReasoning(delta.reasoning_content);
-        if (delta.content) {
-          fullContent += delta.content;
-          if (onToken) onToken(delta.content);
-        }
+        if (done) break;
       }
+    } finally {
+      await reader.cancel().catch(() => {});
+      reader.releaseLock();
     }
-
+    if (!stopped && !sawDone) throw new Error("模型连接在完成标记之前中断。");
+    if (!fullContent.trim()) throw new Error("模型未返回正文。");
     return { content: fullContent.trim(), promptTokens, completionTokens };
   }
 
   async function runAutoDoiGrounding(outputText, opts) {
     const litVerify = (opts && opts.litVerify) || root.APW;
-    if (!litVerify || typeof litVerify.verifyOneCitation !== "function") return null;
-    const doiRe = /\b(10\.\d{4,9}\/[-._;()/:A-Za-z0-9]+)\b/g;
-    const seen = new Set();
-    const dois = [];
-    let m;
-    while ((m = doiRe.exec(String(outputText || ""))) !== null) {
-      const d = m[1].replace(/[.,;)\]]+$/, "");
-      if (/^10\.(?:0000|1234|5555|9999)\//i.test(d)) continue;
-      if (!seen.has(d.toLowerCase())) {
-        seen.add(d.toLowerCase());
-        dois.push(d);
-      }
-      if (dois.length >= 4) break;
-    }
+    const extractDois = litVerify?.extractDois || root.APW?.extractDois;
+    if (!extractDois) throw new Error("DOI 核验组件未加载。");
+    const dois = extractDois(outputText);
     if (!dois.length) return null;
 
     const results = [];
-    for (const doi of dois) {
-      const res = await litVerify.verifyOneCitation({ type: "doi", query: doi }, { fetchImpl: opts && opts.doiFetchImpl });
-      results.push(res);
+    for (const doi of dois.slice(0, 4)) {
+      try {
+        results.push(await litVerify.verifyOneCitation({ type: "doi", query: doi }, { fetchImpl: opts?.doiFetchImpl }));
+      } catch {
+        results.push({ query: doi, status: "ERROR" });
+      }
     }
     const verified = results.filter((r) => r.status === "VERIFIED").length;
     const unverified = results.filter((r) => r.status === "UNVERIFIED").length;
-    return { total: results.length, verified, unverified, results };
+    const errors = results.length - verified - unverified;
+    const skipped = dois.length - results.length;
+    const status = errors === results.length ? "ERROR" : verified === dois.length ? "PASS" : "WARN";
+    return { status, detected: dois.length, total: results.length, verified, unverified, errors, skipped, results };
   }
 
   async function runBrowserHarness(params) {
@@ -259,7 +270,7 @@
     const signal = params.signal;
     const fetchImpl = params.fetchImpl || root.fetch;
 
-    const preStudyLocked = timeState === "PRE_STUDY" && (taskId === "5.4" || taskId === "5.6");
+    const preStudyLocked = timeState === "PRE_STUDY" && ["5.4", "5.5", "5.6"].includes(taskId);
     emit("stage_diagnosed", {
       task_id: taskId,
       stage,
@@ -290,6 +301,9 @@
     });
 
     let initialUserPrompt = String(params.assembledPrompt || "").trim();
+    if (sourceText.trim().split("\n\n").some((part) => !initialUserPrompt.includes(part))) {
+      initialUserPrompt += "\n\n=== Source material ===\n" + sourceText.trim();
+    }
     if (notebookContext.trim()) {
       initialUserPrompt = `=== 已保存纸笺笔记（跨章口径上下文）===\n${notebookContext.trim()}\n\n=== 当前任务 ===\n${initialUserPrompt}`;
     }
@@ -316,13 +330,14 @@
         fetchImpl,
         onReasoning: (delta) => emit("reasoning_token", { delta, round }),
         onToken: (delta) => emit("token", { delta, round })
+      }).catch((error) => {
+        if (bestOutput) error.retainedCandidate = { final_text: bestOutput, best_round: bestRound, gate_status: bestGate.status };
+        throw error;
       });
 
       totalPromptTokens += res.promptTokens;
       totalCompletionTokens += res.completionTokens;
       const candidateOutput = res.content;
-      if (!candidateOutput) break;
-
       if (!enableGates) {
         bestOutput = candidateOutput;
         break;
@@ -333,6 +348,9 @@
         sourceText,
         timeState
       });
+      if (!["PASS", "WARN", "BLOCKED"].includes(gateRes?.status) || !Array.isArray(gateRes.findings)) {
+        throw new Error("质量检查未返回有效报告。");
+      }
       const candScore = gateScore(gateRes);
 
       // Anti-oscillation monotonic checkpointing
@@ -363,6 +381,7 @@
       emit("gate_report", {
         gate: gateRes.gate,
         status: gateRes.status,
+        table_fidelity: gateRes.table_fidelity,
         blocker_count: gateRes.blocker_count || 0,
         findings: (gateRes.findings || []).slice(0, 10),
         round,
@@ -372,15 +391,12 @@
       if (!willAutoFix) break;
 
       // Isolated delta repair context (no bloated failed-turn history)
-      const srcSnippet = sourceText.trim()
-        ? `\n\n=== 原始材料（数字与限定词不得丢失）===\n${sourceText.trim().slice(0, 2400)}`
-        : "";
       const repairMsg =
         lang === "zh"
-          ? `以下是第 ${bestRound} 轮候选用稿：\n\n${bestOutput}${srcSnippet}\n\n` +
+          ? `${initialUserPrompt}\n\n=== 第 ${bestRound} 轮候选稿 ===\n${bestOutput}\n\n` +
             "确定性质检拦截了以下阻断项，请仅针对这些项做最小修补并输出完整正文，不得改动未提及的正确数字与科学限定词：\n" +
             JSON.stringify((bestGate.findings || []).slice(0, 8), null, 2)
-          : `Best candidate draft (Round ${bestRound}):\n\n${bestOutput}${srcSnippet}\n\n` +
+          : `${initialUserPrompt}\n\n=== Candidate (round ${bestRound}) ===\n${bestOutput}\n\n` +
             "The deterministic gate blocked this draft on the findings below. Apply the minimal targeted fix and output the revised text without altering valid numbers or hedges:\n" +
             JSON.stringify((bestGate.findings || []).slice(0, 8), null, 2);
 
@@ -401,15 +417,18 @@
           doiFetchImpl: params.doiFetchImpl || fetchImpl
         });
         if (doiReport) {
-          const st = doiReport.unverified > 0 ? "WARN" : "PASS";
           emit("tool_result", {
-            tool: `DOI 核验 (${doiReport.verified}/${doiReport.total})`,
-            status: st,
+            tool: `DOI 书目核对 (${doiReport.verified}/${doiReport.detected})`,
+            status: doiReport.status,
             duration_ms: Date.now() - td
           });
           emit("doi_grounding", doiReport);
         }
-      } catch (e) {}
+      } catch (error) {
+        doiReport = { status: "ERROR", message: error.message, results: [] };
+        emit("tool_result", { tool: "DOI 书目核对", status: "ERROR", duration_ms: Date.now() - td });
+        emit("doi_grounding", doiReport);
+      }
     }
 
     if (conflictAlerts.length && !confirmedConflicts) {
