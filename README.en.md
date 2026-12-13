@@ -63,6 +63,8 @@ Open the editing task, specify what you want to change, and paste your draft at 
 
 Capital Bikeshare rentals were higher on workdays overall. In each of the 24 months studied, registered users rented more on workdays on average, while casual users rented less. The paper uses 731 days of public records and breaks the workday differences down by time of day. All three results tables can be reproduced from the original data and scripts. [Read the paper (Chinese)](docs/examples/capital-bikeshare/paper.md) · [Data and reproduction steps](docs/examples/capital-bikeshare/README.md)
 
+[Trace a claim to its source](https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en&task=6.2&evidence=sample) · Preview, no API key required. Select **1232.3** to inspect the two group means. Then check whether the survey’s **56%** applies to all rentals. The controls are in English and the sample paper is in Chinese.
+
 <a id="control"></a>
 
 ## Extra Writing Instructions (optional)

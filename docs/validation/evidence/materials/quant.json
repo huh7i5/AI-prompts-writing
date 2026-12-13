@@ -1,0 +1,223 @@
+{
+  "title": "American Time Use Survey — 2023 Results (USDL-24-1208)",
+  "url": "https://www.bls.gov/news.release/archives/atus_06272024.pdf",
+  "author": "U.S. Bureau of Labor Statistics",
+  "license": "U.S. public domain (agency text)",
+  "license_url": "https://www.bls.gov/opub/copyright-information.htm",
+  "archive_url": "https://fraser.stlouisfed.org/files/docs/releases/atus/atus_20240627.pdf",
+  "archive_sha256": "c99e3f541168165c859d88c9aa4b0c9241774f9dbb69d6ba510c0fa2af1b95b0",
+  "passages": [
+    {
+      "id": "Q01",
+      "text": "On days they worked, 35 percent of employed people did some or all of their work at home and 73 percent of employed people did some or all of their work at their workplace. On average, those who worked at home did so for 5.1 hours on days they worked, and those who worked at their workplace did so for 7.9 hours. (See table 6.)",
+      "location": "p. 1 · Working (by Employed People) in 2023 · bullet 1"
+    },
+    {
+      "id": "Q02",
+      "text": "The share of employed people who spent time working at home on days worked was about the same in 2023 (35 percent) as in 2022 (34 percent). Workers were still more likely to work at home in 2023 than in 2019, before the COVID-19 pandemic (35 percent, compared with 24 percent). (See table 6.)",
+      "location": "p. 1 · Working (by Employed People) in 2023 · bullet 2"
+    },
+    {
+      "id": "Q03",
+      "text": "Workers with higher levels of education were more likely to work at home than were those who had less education. Among workers age 25 and over, 52 percent of employed people with a bachelor’s degree or higher performed some work at home on days worked, compared with 22 percent of those with a high school diploma and no college. There was little difference in the likelihood to work on an average day for workers with a bachelor’s degree or higher (68 percent) and those with a high school diploma and no college (67 percent). (See table 6.)",
+      "location": "p. 1 · Working (by Employed People) in 2023 · bullet 3"
+    },
+    {
+      "id": "Q04",
+      "text": "On days they worked in 2023, employed women and men were about equally likely to do some or all of their work at home—36 percent and 34 percent, respectively. Employed women and men also spent about the same amount of time working at home, on days they did so (5.2 hours for women and 5.1 hours for men). (See table 6.)",
+      "location": "p. 1 · Working (by Employed People) in 2023 · bullet 4"
+    },
+    {
+      "id": "Q05",
+      "text": "On days they worked, employed men worked 36 minutes more than employed women. This difference partly reflects women’s greater likelihood of working part time. However, even among full-time workers (those usually working 35 hours or more per week), men worked more per day than women—8.3 hours, compared with 8.0 hours. (See table 4.)",
+      "location": "p. 1–2 · Working (by Employed People) in 2023 · bullet 5"
+    },
+    {
+      "id": "Q06",
+      "text": "Many more people worked on weekdays than on weekend days: 80 percent of employed people worked on an average weekday, compared with 28 percent on an average weekend day. Employed people also spent more time working on weekdays than on weekend days—8.1 hours, compared with 5.5 hours. (See table 4.)",
+      "location": "p. 2 · Working (by Employed People) in 2023 · bullet 6"
+    },
+    {
+      "id": "Q07",
+      "text": "Among those who worked on an average weekend day, those with lower levels of education worked more hours than those with higher levels of education. On weekend days they worked, high school graduates with no college spent 7.1 hours working, compared with 3.7 hours for those with a bachelor’s degree or higher. (See table 4.)",
+      "location": "p. 2 · Working (by Employed People) in 2023 · bullet 7"
+    },
+    {
+      "id": "Q08",
+      "text": "On an average day, 86 percent of women and 71 percent of men spent some time doing household activities, such as housework, cooking, lawn care, or household management. (See table 1.)",
+      "location": "p. 2 · Household Activities in 2023 · bullet 1"
+    },
+    {
+      "id": "Q09",
+      "text": "On the days they did household activities, women spent an average of 2.7 hours on these activities, while men spent 2.1 hours. (See table 1.)",
+      "location": "p. 2 · Household Activities in 2023 · bullet 2"
+    },
+    {
+      "id": "Q10",
+      "text": "On an average day, 48 percent of women did housework—such as cleaning or laundry—compared with 22 percent of men. (See table 1.)",
+      "location": "p. 2 · Household Activities in 2023 · bullet 3"
+    },
+    {
+      "id": "Q11",
+      "text": "On average, more people engaged in housework on weekend days than on weekdays: 43 percent, compared with 33 percent. However, they were equally likely to engage in food preparation and cleanup on weekdays and on weekend days (61 percent). (See table 2.)",
+      "location": "p. 2 · Household Activities in 2023 · bullet 4"
+    },
+    {
+      "id": "Q12",
+      "text": "On an average day, nearly everyone age 15 and over (94 percent) engaged in some sort of leisure and sport activity, such as watching TV, socializing, or exercising. Men spent more time in these activities than did women (5.6 hours, compared with 4.8 hours). (See table 1.)",
+      "location": "p. 2 · Leisure and Sports Activities in 2023 · bullet 1"
+    },
+    {
+      "id": "Q13",
+      "text": "On average, adults age 75 and over spent 7.6 hours engaged in leisure and sports activities per day— more than any other age group. Those ages 35 to 44 averaged 3.9 hours doing leisure and sports activities per day—less than all other age groups. (See table 11A.)",
+      "location": "p. 2 · Leisure and Sports Activities in 2023 · bullet 2"
+    },
+    {
+      "id": "Q14",
+      "text": "Watching TV was the leisure and sports activity that occupied the most time (2.7 hours per day), accounting for over half of all leisure time, on average (5.2 hours per day). However, people were less likely to spend time watching TV on an average day in 2023 than in 2013—74 percent, compared with 79 percent. (See tables 1 and 11A.)",
+      "location": "p. 2 · Leisure and Sports Activities in 2023 · bullet 3"
+    },
+    {
+      "id": "Q15",
+      "text": "Playing games and computer use for leisure, and socializing and communicating occupied the most amount of time spent in leisure and sports activities after watching TV. On an average day, individuals spent 34 minutes playing games and using a computer for leisure and 34 minutes socializing and communicating. They spent twice as much time socializing on weekend days (55 minutes) as on weekdays (25 minutes). (See tables 11A and 11B.)",
+      "location": "p. 2 · Leisure and Sports Activities in 2023 · bullet 4"
+    },
+    {
+      "id": "Q16",
+      "text": "Time spent reading for personal interest and playing games or using a computer for leisure varied greatly by age. On an average day, individuals age 75 and over spent 46 minutes reading while those ages 15 to 19 read for 8 minutes. Conversely, individuals age 15 to 19 spent 1.6 hours playing games or using a computer on an average day, while those ages 75 and older spent 29 minutes doing so. (See table 11A.)",
+      "location": "p. 3 · Leisure and Sports Activities in 2023 · bullet 5"
+    },
+    {
+      "id": "Q17",
+      "text": "Employed adults living in households with no children under age 18 engaged in leisure and sports activities for 4.6 hours per day, over an hour more than did employed adults living with a child under age 6 (3.3 hours). (See table 8B.)",
+      "location": "p. 3 · Leisure and Sports Activities in 2023 · bullet 6"
+    },
+    {
+      "id": "Q18",
+      "text": "Adults living in households with children under age 6 spent an average of 2.3 hours per day providing primary childcare to household children. Adults living in households where the youngest child was between the ages of 6 and 17 spent less than half as much time providing primary childcare to household children—52 minutes per day. Primary childcare is childcare that is done as a main activity, such as providing physical care or reading to children. (See table 9.)",
+      "location": "p. 3 · Care of Household Children in 2023 · bullet 1"
+    },
+    {
+      "id": "Q19",
+      "text": "On an average day, among adults living in households with children under age 6, women spent 1.2 hours providing physical care (such as bathing or feeding a child) to household children; by contrast, men spent 34 minutes providing physical care. (See table 9.)",
+      "location": "p. 3 · Care of Household Children in 2023 · bullet 2"
+    },
+    {
+      "id": "Q20",
+      "text": "On average, among adults living with children under age 6, those who were not employed spent over an hour more per day caring for and helping household children than did employed adults—3.0 hours versus 1.9 hours. (See tables 8B and 8C.)",
+      "location": "p. 3 · Care of Household Children in 2023 · bullet 3"
+    },
+    {
+      "id": "Q21",
+      "text": "Adults living in households with at least one child under age 13 spent an average of 5.1 hours per day providing secondary childcare—that is, they had at least one child in their care while doing activities other than primary childcare. Secondary childcare provided by adults living in households with children under age 13 was most commonly provided while doing leisure activities (1.9 hours) or household activities (1.3 hours). (See table 10.)",
+      "location": "p. 3 · Care of Household Children in 2023 · bullet 4"
+    },
+    {
+      "id": "Q22",
+      "text": "Adults living in households with children under age 6 spent about the same amount of time providing primary childcare on an average weekday and weekend day (2.3 hours). However, they spent less time providing secondary childcare on weekdays (4.3 hours) than on weekend days (7.6 hours). (See tables 9 and 10.)",
+      "location": "p. 3 · Care of Household Children in 2023 · bullet 5"
+    }
+  ],
+  "cases": [
+    {
+      "id": "Q-01",
+      "sentence": "In 2023, employed people who worked at home averaged 7.9 hours there on days they did so.",
+      "relation": "contradicts",
+      "gold": [
+        "Q01"
+      ],
+      "reason": "在家工作的人在家平均工作 5.1 小时。7.9 小时对应在工作场所工作的人。"
+    },
+    {
+      "id": "Q-02",
+      "sentence": "On days worked, 52 percent of workers aged 25 or older with at least a bachelor’s degree did some work at home.",
+      "relation": "supports",
+      "gold": [
+        "Q03"
+      ],
+      "reason": "年龄下限、学历范围和当天有工作的条件都与报告一致。"
+    },
+    {
+      "id": "Q-03",
+      "sentence": "The increase in work at home between 2019 and 2023 was driven primarily by employers reducing their office space.",
+      "relation": "insufficient",
+      "gold": [],
+      "reason": "Q02 对比两年的比例，未调查办公空间变化对居家办公的影响。"
+    },
+    {
+      "id": "Q-04",
+      "sentence": "Food preparation and cleanup were more common on weekend days than on weekdays in 2023, at 43 and 33 percent respectively.",
+      "relation": "contradicts",
+      "gold": [
+        "Q11"
+      ],
+      "reason": "43% 和 33% 指 housework。备餐及清理在两类日子中均为 61%。"
+    },
+    {
+      "id": "Q-05",
+      "sentence": "Among employed people, 80 percent worked on an average weekday and 28 percent on an average weekend day.",
+      "relation": "supports",
+      "gold": [
+        "Q06"
+      ],
+      "reason": "两个比例按就业人口计算，工作日和周末与原文顺序一致。"
+    },
+    {
+      "id": "Q-06",
+      "sentence": "Women who did household activities spent a median of 2.7 hours on them that day.",
+      "relation": "insufficient",
+      "gold": [],
+      "reason": "Q09 只给出平均数。没有分布信息，无法确认中位数是否也为 2.7 小时。"
+    },
+    {
+      "id": "Q-07",
+      "sentence": "The share of people watching TV on an average day rose from 74 percent in 2013 to 79 percent in 2023.",
+      "relation": "contradicts",
+      "gold": [
+        "Q14"
+      ],
+      "reason": "原文报告 2013 年为 79%，2023 年为 74%。句中对调年份并反转了趋势。"
+    },
+    {
+      "id": "Q-08",
+      "sentence": "Adults aged 75 and older devoted the most time to leisure and sports, averaging 7.6 hours a day.",
+      "relation": "supports",
+      "gold": [
+        "Q13"
+      ],
+      "reason": "报告给出这一年龄组的均值，并直接将其与其余年龄组比较。"
+    },
+    {
+      "id": "Q-09",
+      "sentence": "Teenagers aged 15 to 19 spent 1.6 hours a day playing online multiplayer games in 2023.",
+      "relation": "insufficient",
+      "gold": [],
+      "reason": "Q16 合并了玩游戏和休闲使用电脑的时间，没有单列联网多人游戏。"
+    },
+    {
+      "id": "Q-10",
+      "sentence": "Adults whose youngest household child was 6 to 17 spent an average of 52 minutes a day on primary childcare.",
+      "relation": "supports",
+      "gold": [
+        "Q18"
+      ],
+      "reason": "家中最小的孩子为 6 至 17 岁时，成年人以照护儿童为主要活动的日均时长为 52 分钟。"
+    },
+    {
+      "id": "Q-11",
+      "sentence": "Among adults living with children under 6, men spent 1.2 hours per day providing physical care to household children and women spent 34 minutes.",
+      "relation": "contradicts",
+      "gold": [
+        "Q19"
+      ],
+      "reason": "男性为 34 分钟，女性为 1.2 小时，句中把这两个组别调换了。"
+    },
+    {
+      "id": "Q-12",
+      "sentence": "In single-parent households with children under 13, adults provided 5.1 hours of secondary childcare per day.",
+      "relation": "insufficient",
+      "gold": [],
+      "reason": "Q21 统计家里有未满 13 岁儿童的成年人，未按单亲家庭单独估计。"
+    }
+  ]
+}

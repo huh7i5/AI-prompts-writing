@@ -104,7 +104,7 @@ python .agents/skills/ai-prompt-writing/scripts/pipeline_doctor.py selftest
 # 跨章样本量与指标冲突扫描
 python .agents/skills/paper-audit-submission/scripts/check_numbers.py --inputs ch1.md ch3.md
 
-# 本地文献逐段页码建库与检索（生成 [file, p.X, para.Y] 锚点）
+# 本地文献逐段建库与检索。只有提取器能确定页码时才显示页码。
 python .agents/skills/paper-topic-literature/scripts/fulltext_indexer.py index --input ./sources --out-jsonl ./chunks.jsonl
 python .agents/skills/paper-topic-literature/scripts/fulltext_indexer.py search --index ./chunks.jsonl --query "检索词"
 ```
@@ -114,6 +114,8 @@ python .agents/skills/paper-topic-literature/scripts/fulltext_indexer.py search 
 ## 六、 自带 API Key 运行（BYOK Harness 与 T01–T12 自动评测）
 
 直接复制提示词可以跳过本节。用自己的模型改稿时，工作台会按任务检查输出，遇到需要修正的问题，默认最多再试两轮。你可以对照原文查看改动。
+
+本地运行 6.2 润色或 7.4 引用核查时，勾选「保存稿件和检查记录」后，可从关联的句子打开结果字段或原文片段。[试用样稿和自己的材料](evidence-guide.md) · [查看验证记录](validation/evidence/README.md)
 
 ```bash
 # 1. 可选：在仓库根目录创建 .env（已被 .gitignore 忽略，不会提交）

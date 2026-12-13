@@ -63,6 +63,8 @@
 
 华盛顿的共享单车在工作日平均租得更多，多出的租借集中在哪些时段？这篇样稿用 731 天的公开记录逐月比较。注册用户在工作日租得更多，临时用户租得更少，这两个方向在 24 个月里都一致。正文包含两张图，三张结果表都能从原始数据复算。[读论文](docs/examples/capital-bikeshare/paper.md) · [看数据与复算步骤](docs/examples/capital-bikeshare/README.md)
 
+[从论文原句查出处](https://huh7i5.github.io/AI-prompts-writing/builder/?task=6.2&evidence=sample) · 试用版，无需密钥。点摘要里的 **1232.3 次**，看两组均值怎么算出这个差。再去讨论部分看 **56%**，试着把“受访者”换成“全部租借”，看看哪一步出了问题。
+
 <a id="control"></a>
 
 ## 补充写作要求（可选）

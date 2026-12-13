@@ -1,0 +1,393 @@
+{
+  "retrieval_sha256": "793ad2c362d02bee50617ca11704b29d103e5b671b61cfcc04e45ce79a38c476",
+  "summary": {
+    "top3": 16,
+    "top1": 16,
+    "correct_model_source": 16,
+    "locatable": 16,
+    "literal": {
+      "n": 24,
+      "pending": 24,
+      "correct": 0,
+      "supported": 0,
+      "false_support": 0
+    },
+    "model": {
+      "n": 24,
+      "pending": 0,
+      "correct": 24,
+      "supported": 8,
+      "false_support": 0
+    }
+  },
+  "results": [
+    {
+      "id": "quant-01",
+      "expected": "contradicts",
+      "gold": [
+        "Q01"
+      ],
+      "retrieved": [
+        "Q01",
+        "Q04",
+        "Q02"
+      ],
+      "top3": true,
+      "literal": "pending",
+      "model": "contradicts",
+      "model_source": "Q01"
+    },
+    {
+      "id": "quant-02",
+      "expected": "supports",
+      "gold": [
+        "Q03"
+      ],
+      "retrieved": [
+        "Q03",
+        "Q01",
+        "Q02"
+      ],
+      "top3": true,
+      "literal": "pending",
+      "model": "supports",
+      "model_source": "Q03"
+    },
+    {
+      "id": "quant-03",
+      "expected": "insufficient",
+      "gold": [],
+      "retrieved": [
+        "Q02",
+        "Q04",
+        "Q03"
+      ],
+      "top3": null,
+      "literal": "pending",
+      "model": "insufficient",
+      "model_source": null
+    },
+    {
+      "id": "quant-04",
+      "expected": "contradicts",
+      "gold": [
+        "Q11"
+      ],
+      "retrieved": [
+        "Q11",
+        "Q06",
+        "Q04"
+      ],
+      "top3": true,
+      "literal": "pending",
+      "model": "contradicts",
+      "model_source": "Q11"
+    },
+    {
+      "id": "quant-05",
+      "expected": "supports",
+      "gold": [
+        "Q06"
+      ],
+      "retrieved": [
+        "Q06",
+        "Q07",
+        "Q01"
+      ],
+      "top3": true,
+      "literal": "pending",
+      "model": "supports",
+      "model_source": "Q06"
+    },
+    {
+      "id": "quant-06",
+      "expected": "insufficient",
+      "gold": [],
+      "retrieved": [
+        "Q09",
+        "Q08",
+        "Q21"
+      ],
+      "top3": null,
+      "literal": "pending",
+      "model": "insufficient",
+      "model_source": null
+    },
+    {
+      "id": "quant-07",
+      "expected": "contradicts",
+      "gold": [
+        "Q14"
+      ],
+      "retrieved": [
+        "Q14",
+        "Q02",
+        "Q12"
+      ],
+      "top3": true,
+      "literal": "pending",
+      "model": "contradicts",
+      "model_source": "Q14"
+    },
+    {
+      "id": "quant-08",
+      "expected": "supports",
+      "gold": [
+        "Q13"
+      ],
+      "retrieved": [
+        "Q13",
+        "Q16",
+        "Q14"
+      ],
+      "top3": true,
+      "literal": "pending",
+      "model": "supports",
+      "model_source": "Q13"
+    },
+    {
+      "id": "quant-09",
+      "expected": "insufficient",
+      "gold": [],
+      "retrieved": [
+        "Q16",
+        "Q15",
+        "Q12"
+      ],
+      "top3": null,
+      "literal": "pending",
+      "model": "insufficient",
+      "model_source": null
+    },
+    {
+      "id": "quant-10",
+      "expected": "supports",
+      "gold": [
+        "Q18"
+      ],
+      "retrieved": [
+        "Q18",
+        "Q21",
+        "Q22"
+      ],
+      "top3": true,
+      "literal": "pending",
+      "model": "supports",
+      "model_source": "Q18"
+    },
+    {
+      "id": "quant-11",
+      "expected": "contradicts",
+      "gold": [
+        "Q19"
+      ],
+      "retrieved": [
+        "Q19",
+        "Q18",
+        "Q21"
+      ],
+      "top3": true,
+      "literal": "pending",
+      "model": "contradicts",
+      "model_source": "Q19"
+    },
+    {
+      "id": "quant-12",
+      "expected": "insufficient",
+      "gold": [],
+      "retrieved": [
+        "Q21",
+        "Q18",
+        "Q22"
+      ],
+      "top3": null,
+      "literal": "pending",
+      "model": "insufficient",
+      "model_source": null
+    },
+    {
+      "id": "text-01",
+      "expected": "supports",
+      "gold": [
+        "T03"
+      ],
+      "retrieved": [
+        "T03",
+        "T01",
+        "T05"
+      ],
+      "top3": true,
+      "literal": "pending",
+      "model": "supports",
+      "model_source": "T03"
+    },
+    {
+      "id": "text-02",
+      "expected": "contradicts",
+      "gold": [
+        "T02"
+      ],
+      "retrieved": [
+        "T02",
+        "T12",
+        "T01"
+      ],
+      "top3": true,
+      "literal": "pending",
+      "model": "contradicts",
+      "model_source": "T02"
+    },
+    {
+      "id": "text-03",
+      "expected": "insufficient",
+      "gold": [],
+      "retrieved": [
+        "T04",
+        "T10",
+        "T06"
+      ],
+      "top3": null,
+      "literal": "pending",
+      "model": "insufficient",
+      "model_source": null
+    },
+    {
+      "id": "text-04",
+      "expected": "contradicts",
+      "gold": [
+        "T08"
+      ],
+      "retrieved": [
+        "T08",
+        "T07",
+        "T05"
+      ],
+      "top3": true,
+      "literal": "pending",
+      "model": "contradicts",
+      "model_source": "T08"
+    },
+    {
+      "id": "text-05",
+      "expected": "supports",
+      "gold": [
+        "T10"
+      ],
+      "retrieved": [
+        "T10",
+        "T12",
+        "T05"
+      ],
+      "top3": true,
+      "literal": "pending",
+      "model": "supports",
+      "model_source": "T10"
+    },
+    {
+      "id": "text-06",
+      "expected": "contradicts",
+      "gold": [
+        "T11"
+      ],
+      "retrieved": [
+        "T11",
+        "T15",
+        "T10"
+      ],
+      "top3": true,
+      "literal": "pending",
+      "model": "contradicts",
+      "model_source": "T11"
+    },
+    {
+      "id": "text-07",
+      "expected": "insufficient",
+      "gold": [],
+      "retrieved": [
+        "T13",
+        "T05",
+        "T04"
+      ],
+      "top3": null,
+      "literal": "pending",
+      "model": "insufficient",
+      "model_source": null
+    },
+    {
+      "id": "text-08",
+      "expected": "supports",
+      "gold": [
+        "T15"
+      ],
+      "retrieved": [
+        "T15",
+        "T17",
+        "T11"
+      ],
+      "top3": true,
+      "literal": "pending",
+      "model": "supports",
+      "model_source": "T15"
+    },
+    {
+      "id": "text-09",
+      "expected": "insufficient",
+      "gold": [],
+      "retrieved": [
+        "T16",
+        "T17",
+        "T13"
+      ],
+      "top3": null,
+      "literal": "pending",
+      "model": "insufficient",
+      "model_source": null
+    },
+    {
+      "id": "text-10",
+      "expected": "contradicts",
+      "gold": [
+        "T17"
+      ],
+      "retrieved": [
+        "T17",
+        "T16",
+        "T10"
+      ],
+      "top3": true,
+      "literal": "pending",
+      "model": "contradicts",
+      "model_source": "T17"
+    },
+    {
+      "id": "text-11",
+      "expected": "supports",
+      "gold": [
+        "T18"
+      ],
+      "retrieved": [
+        "T18",
+        "T09",
+        "T17"
+      ],
+      "top3": true,
+      "literal": "pending",
+      "model": "supports",
+      "model_source": "T18"
+    },
+    {
+      "id": "text-12",
+      "expected": "insufficient",
+      "gold": [],
+      "retrieved": [
+        "T20",
+        "T19",
+        "T09"
+      ],
+      "top3": null,
+      "literal": "pending",
+      "model": "insufficient",
+      "model_source": null
+    }
+  ]
+}

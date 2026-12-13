@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-13",
+  "materials": {
+    "quant.json": "a9b537dcb63e2b1b03d2d2f17e3b64d546454907a9210f3e72ff891734df4e2b",
+    "text.json": "71956b916fbe77815a63cd41039f916e28ab00240c89d6c234989434ad57e580"
+  },
+  "questions_sha256": "96cc805b16fd25c00365278c28d98dc2e74948b303fe857f08b9b41625a96fc8",
+  "judgments_sha256": "e211ac7303d6d833595c944a1ee805cd66ef052058dd76d0831560cd5743f6da",
+  "model": "Codex (GPT-6, exact build unavailable)",
+  "mode": "independent agent, answer key withheld, no tools for external information",
+  "input": "24 statements, each with up to three retrieved passages. No source IDs or reference labels.",
+  "instruction": "仅依据每条提供的三个候选独立判断。支持陈述所有关键部分标为 supports，原文明确相反标为 contradicts，候选不足、外推未经验证、增加推断或范围不明用 insufficient。标明对应候选（从 1 起，无则 null）和简明中文理由。",
+  "review_batches": 1,
+  "reported_elapsed_seconds_approx": 41,
+  "model_api_calls": null,
+  "tokens": null,
+  "human_reviewers": 0
+}

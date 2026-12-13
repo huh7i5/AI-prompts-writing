@@ -1,0 +1,146 @@
+[
+  {
+    "id": "quant-01",
+    "relation": "contradicts",
+    "candidate": 1,
+    "reason": "居家工作的平均时长为5.1小时，7.9小时对应在工作场所工作的时长。"
+  },
+  {
+    "id": "quant-02",
+    "relation": "supports",
+    "candidate": 1,
+    "reason": "在25岁及以上、具有学士或更高学位的就业者中，52%在有工作的日子里做过居家工作。"
+  },
+  {
+    "id": "quant-03",
+    "relation": "insufficient",
+    "candidate": null,
+    "reason": "居家工作比例从2019年的24%升至2023年的35%，候选未说明雇主缩减办公空间是否促成这项变化。"
+  },
+  {
+    "id": "quant-04",
+    "relation": "contradicts",
+    "candidate": 1,
+    "reason": "周末和周一至周五备餐及清理的参与率均为61%，43%和33%对应另一项家务劳动指标。"
+  },
+  {
+    "id": "quant-05",
+    "relation": "supports",
+    "candidate": 1,
+    "reason": "就业者在一个普通工作日和一个普通周末日工作的比例分别为80%和28%。"
+  },
+  {
+    "id": "quant-06",
+    "relation": "insufficient",
+    "candidate": null,
+    "reason": "2.7小时是女性参与家庭活动当天的平均时长，候选未提供中位数。"
+  },
+  {
+    "id": "quant-07",
+    "relation": "contradicts",
+    "candidate": 1,
+    "reason": "日均看电视的人口比例从2013年的79%降至2023年的74%，句中颠倒了年份和变化方向。"
+  },
+  {
+    "id": "quant-08",
+    "relation": "supports",
+    "candidate": 1,
+    "reason": "75岁及以上成年人每天平均用7.6小时休闲和运动，时长居各年龄组之首。"
+  },
+  {
+    "id": "quant-09",
+    "relation": "insufficient",
+    "candidate": null,
+    "reason": "1.6小时合并统计了玩游戏和使用电脑消遣的时间，无法单独确定多人在线游戏时长。"
+  },
+  {
+    "id": "quant-10",
+    "relation": "supports",
+    "candidate": 1,
+    "reason": "家中最年幼的孩子为6至17岁时，成年人每天平均花52分钟以照料孩子为主要活动。"
+  },
+  {
+    "id": "quant-11",
+    "relation": "contradicts",
+    "candidate": 1,
+    "reason": "在有6岁以下儿童的家庭中，女性每天为孩子提供身体照护1.2小时，男性34分钟，句中男女数据对调。"
+  },
+  {
+    "id": "quant-12",
+    "relation": "insufficient",
+    "candidate": null,
+    "reason": "5.1小时是所有家中有13岁以下儿童的成年人的平均值，候选未单列单亲家庭。"
+  },
+  {
+    "id": "text-01",
+    "relation": "supports",
+    "candidate": 1,
+    "reason": "仿真会重建原有的软件运行环境，同时保持原始电子文件不变。"
+  },
+  {
+    "id": "text-02",
+    "relation": "contradicts",
+    "candidate": 1,
+    "reason": "原文明确指出，随着维护难度和费用上升，保留原有技术至多是过渡方案，长期不可行。"
+  },
+  {
+    "id": "text-03",
+    "relation": "insufficient",
+    "candidate": null,
+    "reason": "候选讨论了仿真的维护风险和迁移的成本效益，未比较两者实际节省的档案维护费用。"
+  },
+  {
+    "id": "text-04",
+    "relation": "contradicts",
+    "candidate": 1,
+    "reason": "原文明示，仅更换存储介质无法保证继续访问记录，文件格式过时尤其如此。"
+  },
+  {
+    "id": "text-05",
+    "relation": "supports",
+    "candidate": 1,
+    "reason": "仍在使用记录的用户更容易发现格式转换引入的问题。"
+  },
+  {
+    "id": "text-06",
+    "relation": "contradicts",
+    "candidate": 1,
+    "reason": "原文指出格式迁移在归档中尚未普及，多数电子档案馆将其视为将来的备选方案。"
+  },
+  {
+    "id": "text-07",
+    "relation": "insufficient",
+    "candidate": null,
+    "reason": "英国公共档案馆确已选用迁移方案，但候选未比较员工的两类经验，也未说明选择原因。"
+  },
+  {
+    "id": "text-08",
+    "relation": "supports",
+    "candidate": 1,
+    "reason": "封装可保留记录的原生格式，日后仍可采用归档时尚不可用的方法进行转换。"
+  },
+  {
+    "id": "text-09",
+    "relation": "insufficient",
+    "candidate": null,
+    "reason": "候选说明维多利亚州档案馆采用了VERS格式，未交代资金来源或两级政府联合拨款的情况。"
+  },
+  {
+    "id": "text-10",
+    "relation": "contradicts",
+    "candidate": 1,
+    "reason": "澳大利亚国家档案馆将文件转换为XML时明确保留了原始源文件的副本。"
+  },
+  {
+    "id": "text-11",
+    "relation": "supports",
+    "candidate": 1,
+    "reason": "关系数据库转换为扁平的ASCII表后，数据元素之间内嵌的关系信息会丢失。"
+  },
+  {
+    "id": "text-12",
+    "relation": "insufficient",
+    "candidate": null,
+    "reason": "候选仅描述了持久对象保存技术预期的动态重建能力，未报告与传统迁移比较重建速度的对照试验。"
+  }
+]

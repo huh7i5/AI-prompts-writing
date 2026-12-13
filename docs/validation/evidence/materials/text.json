@@ -1,0 +1,213 @@
+{
+  "title": "Information Management: Challenges in Managing and Preserving Electronic Records (GAO-02-586)",
+  "url": "https://www.gao.gov/products/gao-02-586",
+  "author": "U.S. General Accounting Office (now U.S. Government Accountability Office)",
+  "license": "U.S. public domain (agency text)",
+  "license_url": "https://www.gao.gov/copyright",
+  "archive_url": "https://www.govinfo.gov/content/pkg/GAOREPORTS-GAO-02-586/html/GAOREPORTS-GAO-02-586.htm",
+  "archive_sha256": "5d3bc7167b582474ac67518aa08b21b3da6b569abe66ced2457cf9c6d8b294cf",
+  "passages": [
+    {
+      "id": "T01",
+      "text": "Technology preservation refers to the practice of maintaining outdated equipment well after it is useful in everyday business processes. Under this approach, electronic files or records, which are saved in their native formats, continue to be accessible through the use of original hardware and software. In the short term, this is a simple and cost-effective approach, and some organizations do maintain older information systems only to be able to access their records.",
+      "location": "Appendix II · GovInfo HTML L1947–1955"
+    },
+    {
+      "id": "T02",
+      "text": "However, this approach is at best an interim solution to the problem of the dependence of electronic records on the software and hardware on which they were created. The solution eventually fails, because maintaining the original technology grows increasingly difficult and costly with the passage of time. Further, it does not solve the problem of aging and obsolescent storage media, which would also grow more difficult if not impossible to replace. Issues of cataloging and metadata are also not addressed by this approach. With the seemingly endless introduction of new hardware and software, the sheer number of differing formats and applications, and the cost to maintain any and all systems, technology preservation is not a feasible strategy for the long term.",
+      "location": "Appendix II · GovInfo HTML L1957–1959, L1972–1980"
+    },
+    {
+      "id": "T03",
+      "text": "A proposed approach to the problem of software and hardware dependence is emulation, which aims to preserve the original software environment in which records were created. Emulation software mimics the functionality of older software (generally operating systems) and hardware. Under the emulation approach, data files are stored along with copies of the creating software as well as software that emulates the hardware/operating system required to run the software. This technique seeks to recreate a digital document’s original functionality, look, and feel by reproducing, on current computer systems, the behavior of the older system on which the document was created. In other words, an emulation strategy means that nothing is done to the original electronic file; rather, the original environment is recreated. Since the original file remains unaltered, emulation also offers a solution to the problem of preserving the original functionality and the “look and feel” of complex digital files.",
+      "location": "Appendix II · GovInfo HTML L1982–1998"
+    },
+    {
+      "id": "T04",
+      "text": "Emulation has been in practical use on computer systems for many years: IBM mainframes emulate previous mainframes in order to support legacy systems and allow several generations of operating system versions to be run. Operating system emulators allow a single computer to provide more than one operating environment (such as Macintosh and Windows). Emulation software allows desktop computers to run video games and legacy video gaming systems.",
+      "location": "Appendix II · GovInfo HTML L1999–2009"
+    },
+    {
+      "id": "T05",
+      "text": "However, according to one archival expert, emulation has not yet been applied to preserving archival documents in any systematic way. Although emulation could in theory be part of a solution to the problem of hardware and software independence, it is just beginning to be explored as an archival approach. Emulation is under consideration as one of various archiving approaches by the United Kingdom’s Public Record Office. One problem unique to emulation is that intellectual property rights issues may be involved when either operating systems or applications are emulated. Even if the software and hardware are obsolete, their copyrighted specifications are not likely to be released for the benefit of archival integrity. Further, the use of an emulated operating system or application introduces outmoded programs into a modern environment, requiring users to understand how to use them; in other words, using the old software may require expert knowledge of the outdated systems—knowledge that is likely to disappear.",
+      "location": "Appendix II · GovInfo HTML L2016–2032"
+    },
+    {
+      "id": "T06",
+      "text": "Other problems with emulation include the increasing possibility that software failures will occur as the old systems continue to age and the pool of expertise concerning them shrinks. Emulation assumes that the emulated software will continue to run without maintenance. As the year 2000 date conversion problem showed, this is not a safe assumption, as it is possible that software may contain bugs that may eventually cause catastrophic loss of information. Further, an emulation approach depends on several components working together (the emulation software, the original application, and the data); as the number of components increases, so does the risk of failure.",
+      "location": "Appendix II · GovInfo HTML L2034–2044"
+    },
+    {
+      "id": "T07",
+      "text": "Migration refers to the periodic transfer of digital materials from one format configuration to another, or from one generation of computer technology to a subsequent generation. In the context of archiving, migration can refer both to the media on which information resides (conversion from older to newer media or forms of media) and to the formats in which it is encoded (conversion from one file format or system to another).",
+      "location": "Appendix II · GovInfo HTML L2046–2052, L2059–2060"
+    },
+    {
+      "id": "T08",
+      "text": "The first type of migration, media migration, has been so far unavoidable: it is the standard approach to the problem of media obsolescence and aging. In media migration, records are moved from older storage media to newer media, either to avoid the obsolescence or decay of an older medium or to upgrade to a more advanced medium (often to increase storage capacities while reducing cost). However, media migration alone does not ensure that the electronic records transferred to the new media continue to be accessible, especially if their format is obsolete. As new storage technologies evolve—including extreme-longevity analog media such as the High Density Rosetta disk discussed later in this appendix—the migration process may become less frequent and more efficient.",
+      "location": "Appendix II · GovInfo HTML L2062–2073"
+    },
+    {
+      "id": "T09",
+      "text": "The second type of migration, format migration, is a process of preservation by conversion: specifically, format migration is defined as rearranging the original sequence of structural and data elements of a file to conform to another configuration. Such migration occurs whenever older systems and formats are displaced by newer, often more advanced systems and formats. Many organizations have, for example, converted old database systems to newer systems, and in the process they have converted the formats of the records they contain.",
+      "location": "Appendix II · GovInfo HTML L2075–2082"
+    },
+    {
+      "id": "T10",
+      "text": "The major difficulty with format migration is the risk of altering records during conversion from the source to the target format. For conversions to be successful, those performing the transition must have knowledge of the original application and data formats, and the more complex the file structure, the more important this knowledge is. Whether the application is commercial or generated in house, over time this knowledge may be lost and with it the ability to perform a successful migration. For such reasons, migration has been described as cost effective only for certain types of records that remain in operational use. For records in use, problems with imperfect conversion are more likely to be discovered by users, and organizational resources are more likely to be devoted to ensuring that these are resolved or mitigated.",
+      "location": "Appendix II · GovInfo HTML L2084–2096"
+    },
+    {
+      "id": "T11",
+      "text": "Further, although format migration has occurred in many contexts in the past, it has not been extensively used in archiving. Most electronic archives are relatively new, so they are dealing with records in current formats created by systems that are still operational. Thus, they have not yet experienced the need to incorporate format migration into their processes. Rather, they treat migration as a future option for dealing with preserving the types of records that they are currently storing.",
+      "location": "Appendix II · GovInfo HTML L2100–2108"
+    },
+    {
+      "id": "T12",
+      "text": "As a strategy for the long-term preservation of electronic records, relying on format migration is risky. Migration as a preservation strategy would have to be a continuous process, with conversions occurring whenever a new format needed to be introduced. With each format conversion, the possibility of loss would be increased, and the more complex the record, the more the possibility of loss. Thus, migration is at best an imperfect solution as it can potentially lead to the loss of record integrity.",
+      "location": "Appendix II · GovInfo HTML L2108–2116"
+    },
+    {
+      "id": "T13",
+      "text": "Migration was selected by the United Kingdom’s Public Record Office as its current archival approach. In addition to migration, the Public Records Office is also considering using emulators and viewers to access archived files in their native formats.",
+      "location": "Appendix II · GovInfo HTML L2117–2121"
+    },
+    {
+      "id": "T14",
+      "text": "Encapsulation is the combining of several elements to create a new single entity; in the context of archiving, the elements would be the records themselves, metadata identifying and describing the records, and possibly other elements (such as viewers enabling the records to be read).",
+      "location": "Appendix II · GovInfo HTML L2123–2127"
+    },
+    {
+      "id": "T15",
+      "text": "Unlike migration, encapsulation does not necessarily involve a change in the original file format. If the format is unchanged, encapsulation would avoid the problem of loss of integrity that migration entails. Leaving records in their native formats would leave open the possibility of processing the objects with the original software, and it would also permit subsequent transformation of the encapsulated records using methods that were not available when the records were originally placed into the archives.",
+      "location": "Appendix II · GovInfo HTML L2129–2135"
+    },
+    {
+      "id": "T16",
+      "text": "Encapsulation is currently being used by the Victoria Public Records Office in Australia. The Victoria archive uses XML to encapsulate records along with standardized metadata describing each record in a Victorian Electronic Record Strategy (VERS) format. The VERS format mandates the use of XML to describe and encapsulate records. However, the Victoria archive has only recently begun applying its process, and its electronics records collection is as yet small (described as “a few records”), so it is premature to judge its effectiveness for large-scale, long-term preservation.",
+      "location": "Appendix II · GovInfo HTML L2145–2154"
+    },
+    {
+      "id": "T17",
+      "text": "Conversion transforms records into standard text formats such as ASCII or XML to increase their independence from hardware and software. This approach is currently used by the National Archives of Canada and by NARA (both of which accept databases in ASCII format), as well as the National Archives of Australia, which converts files from their native formats to XML, while retaining a copy of the original source file. The Victoria archives is using a combination of conversion and encapsulation in its preservation approach, because before encapsulating selected types of documents, it is requiring their conversion (where appropriate) to Adobe Systems’ Portable Document Format (PDF). PDF is a compact format that preserves all the fonts, formatting, graphics, and color of any source document, regardless of the software and hardware used to create it. Although PDF is a proprietary file format, PDF files can be shared, viewed, navigated, and printed exactly as intended by anyone with the freely distributed Adobe Acrobat Reader.",
+      "location": "Appendix II · GovInfo HTML L2156–2173"
+    },
+    {
+      "id": "T18",
+      "text": "The primary shortcomings of the conversion approach are the limitations and the longevity of the selected standard. For example, converting databases to ASCII format limits their usefulness: the conversion of a relational database to flat ASCII database tables will eliminate the embedded information about the relationships among data elements. Conversion to XML, on the other hand, may involve fewer such limitations, but it depends on the XML standard remaining in use and accessible.",
+      "location": "Appendix II · GovInfo HTML L2175–2177, L2191–2194"
+    },
+    {
+      "id": "T19",
+      "text": "NARA is investigating an advanced form of conversion combined with encapsulation known as persistent object preservation (POP). Under this approach, records are converted by XML tagging and then encapsulated with metadata. According to NARA, the persistent object transformation approach would make electronic records self-describing in a way that is independent of specific hardware and software. The architecture for POP is being developed through the National Partnership for Advanced Computational Infrastructure. The partnership is a collaboration of 46 institutions nationwide (including NARA) and 6 foreign affiliates, with the San Diego Supercomputer Center serving as the technical resource.",
+      "location": "Appendix II · GovInfo HTML L2194–2206"
+    },
+    {
+      "id": "T20",
+      "text": "According to NARA, persistent object preservation would accommodate preservation of persistent but evolving collections by providing the ability to dynamically reconstruct data collections on new technology. The result would be a system that could upgrade individual technical components and migrate media while safeguarding the archived records. POP would thus not only enable the use of future, advanced technologies, it would also reduce threats to integrity and authenticity, because POP would not require changes in the preserved data. However, POP may not be sufficiently mature to be translated into system design.",
+      "location": "Appendix II · GovInfo HTML L2206–2216"
+    }
+  ],
+  "cases": [
+    {
+      "id": "T-01",
+      "sentence": "Under emulation, the original electronic file remains intact while the software environment is recreated.",
+      "relation": "supports",
+      "gold": [
+        "T03"
+      ],
+      "reason": "仿真重建原来的运行环境，原始电子文件保持不变。"
+    },
+    {
+      "id": "T-02",
+      "sentence": "The GAO review found that technology preservation offered a feasible long-term strategy for keeping obsolete systems accessible.",
+      "relation": "contradicts",
+      "gold": [
+        "T02"
+      ],
+      "reason": "原文认为旧系统的维护越来越困难、成本越来越高，明确否定了这种长期方案的可行性。"
+    },
+    {
+      "id": "T-03",
+      "sentence": "By the time of the review, emulation had reduced archives’ maintenance expenses more than migration.",
+      "relation": "insufficient",
+      "gold": [],
+      "reason": "T05 和 T06 分析仿真的限制，没有提供两种方案的维护费用对照。"
+    },
+    {
+      "id": "T-04",
+      "sentence": "Moving records to newer storage media guarantees continued access even when their file formats are obsolete.",
+      "relation": "contradicts",
+      "gold": [
+        "T08"
+      ],
+      "reason": "报告指出，单纯迁移存储介质无法保证日后仍可读取文件，过时格式尤其如此。"
+    },
+    {
+      "id": "T-05",
+      "sentence": "When records remained in active use, users were more likely to spot errors introduced during format conversion.",
+      "relation": "supports",
+      "gold": [
+        "T10"
+      ],
+      "reason": "该段直接说明持续使用的记录更容易由使用者发现转换问题。"
+    },
+    {
+      "id": "T-06",
+      "sentence": "At the time of the review, most electronic archives had already incorporated format migration into their workflows.",
+      "relation": "contradicts",
+      "gold": [
+        "T11"
+      ],
+      "reason": "当时多数电子档案馆尚未遇到这种需要，把格式迁移当作将来的选择。"
+    },
+    {
+      "id": "T-07",
+      "sentence": "The United Kingdom’s Public Record Office selected migration because its staff had more experience with conversion than with emulators.",
+      "relation": "insufficient",
+      "gold": [],
+      "reason": "T13 记载了当时的选择和其他备选方案，没有将选择归因于员工经验。"
+    },
+    {
+      "id": "T-08",
+      "sentence": "Encapsulation can preserve records in their native formats and leave open the option of applying new transformation methods later.",
+      "relation": "supports",
+      "gold": [
+        "T15"
+      ],
+      "reason": "保留原格式的封装能让档案在日后采用入库时尚不存在的转换方法。"
+    },
+    {
+      "id": "T-09",
+      "sentence": "A joint grant from the state and federal governments funded the Victoria archive’s adoption of the VERS format.",
+      "relation": "insufficient",
+      "gold": [],
+      "reason": "T16 介绍该馆采用的封装技术和当时的实施阶段，没有交代资助来自哪里。"
+    },
+    {
+      "id": "T-10",
+      "sentence": "The National Archives of Australia retained no copy of the original source file after conversion to XML.",
+      "relation": "contradicts",
+      "gold": [
+        "T17"
+      ],
+      "reason": "报告称转换成 XML 时保留了原文件的副本，与未保留副本的说法相冲突。"
+    },
+    {
+      "id": "T-11",
+      "sentence": "Conversion of a relational database to flat ASCII tables removes embedded information about relationships among data elements.",
+      "relation": "supports",
+      "gold": [
+        "T18"
+      ],
+      "reason": "关系数据库转为扁平的 ASCII 表后，原本嵌入的关系信息会丢失。"
+    },
+    {
+      "id": "T-12",
+      "sentence": "The persistent object preservation project demonstrated faster reconstruction of data collections than conventional migration in a controlled trial.",
+      "relation": "insufficient",
+      "gold": [],
+      "reason": "T20 描述预期的重建能力和技术成熟度，未报告对照试验或重建速度。"
+    }
+  ]
+}
