@@ -172,6 +172,7 @@ class WritingHarnessOrchestrator:
         enable_gates: bool = True,
         confirmed_conflicts: bool = False,
         save_to_workspace: bool = False,
+        previous_run_id: str = "",
         abort_event: threading.Event | None = None,
     ) -> Iterator[dict[str, Any]]:
         """Yield shared-protocol SSE events: {'event': ..., 'data': {...}}."""
@@ -407,7 +408,7 @@ class WritingHarnessOrchestrator:
                 record = save_checked_run(
                     self.workspace, task_id=task_id, output=best_output, source=source_text,
                     model=provider_cfg.model, gate=best_gate, best_round=best_round,
-                    rolled_back=rolled_back, rounds=rounds,
+                    rolled_back=rolled_back, rounds=rounds, previous_run_id=previous_run_id,
                 )
                 saved_path = self.runtime.save_draft_file(f"task_{task_id.replace('.', '_')}_output.md", best_output)
                 saved_rel = saved_path.relative_to(self.workspace).as_posix()

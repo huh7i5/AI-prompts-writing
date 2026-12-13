@@ -14,6 +14,7 @@ import hmac
 import json
 import mimetypes
 import os
+import re
 import secrets
 import threading
 import urllib.parse
@@ -22,7 +23,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
-from harness import __version__
+from harness import __version__, evidence_store
 from harness.config import PROVIDER_PRESETS, REPO_ROOT, ProviderConfig
 from harness.orchestrator import WritingHarnessOrchestrator
 from harness.providers import OpenAICompatClient, ProviderError
@@ -140,6 +141,33 @@ class HarnessRequestHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
+    def _evidence(self, path, body=None):
+        if not self._valid_token():
+            self._send_json(HTTPStatus.FORBIDDEN, {"error": "Missing or invalid X-Harness-Token"})
+            return
+        match = re.fullmatch(r"/api/evidence/([a-f0-9]{32})(?:/([am][0-9]+))?", path)
+        try:
+            if path == "/api/evidence" and body is None:
+                data = {"runs": evidence_store.list_runs(self.srv.runtime)}
+            elif match and body is None:
+                data = evidence_store.load(self.srv.runtime, match[1])
+                if match[2]:
+                    data = next(r for r in data["links"] if r["id"] == match[2])
+            elif match and match[2]:
+                data = evidence_store.review(self.srv.runtime, match[1], match[2], body)
+            else:
+                raise ValueError("Unknown evidence path")
+        except evidence_store.RevisionConflict as exc:
+            self._send_json(409, {"error": str(exc)})
+        except (StopIteration, FileNotFoundError):
+            self._send_json(404, {"error": "Record not found"})
+        except WorkspaceSandboxError:
+            self._send_json(403, {"error": "Path outside workspace"})
+        except (ValueError, KeyError, TypeError, OSError):
+            self._send_json(400, {"error": "Invalid evidence record or request"})
+        else:
+            self._send_json(200, data)
+
     def do_GET(self) -> None:
         if not self._allowed_origin():
             self._send_json(HTTPStatus.FORBIDDEN, {"error": "Disallowed Host or Origin"})
@@ -168,6 +196,9 @@ class HarnessRequestHandler(BaseHTTPRequestHandler):
                 },
             )
             return
+
+        if path.startswith("/api/evidence"):
+            return self._evidence(path)
 
         if path == "/api/workspace/status":
             if not self._valid_token():
@@ -219,6 +250,7 @@ class HarnessRequestHandler(BaseHTTPRequestHandler):
             self._send_json(HTTPStatus.FORBIDDEN, {"error": "Disallowed Host or Origin"})
             return
         if not self._valid_token():
+            self.close_connection = True
             self._send_json(HTTPStatus.FORBIDDEN, {"error": "Missing or invalid X-Harness-Token"})
             return
 
@@ -230,6 +262,9 @@ class HarnessRequestHandler(BaseHTTPRequestHandler):
         except Exception as exc:
             self._send_json(HTTPStatus.BAD_REQUEST, {"error": f"Invalid JSON body: {exc}"})
             return
+
+        if path.startswith("/api/evidence"):
+            return self._evidence(path, body)
 
         if path == "/api/provider/test":
             cfg = ProviderConfig.from_payload(body.get("provider_config") or body)
@@ -291,6 +326,7 @@ class HarnessRequestHandler(BaseHTTPRequestHandler):
                     enable_gates=bool(body.get("enable_gates", True)),
                     confirmed_conflicts=bool(body.get("confirmed_conflicts", False)),
                     save_to_workspace=bool(body.get("save_to_workspace", False)),
+                    previous_run_id=str(body.get("previous_run_id") or ""),
                     abort_event=abort_event,
                 ):
                     frame = f"event: {ev['event']}\ndata: {json.dumps(ev['data'], ensure_ascii=False)}\n\n"
