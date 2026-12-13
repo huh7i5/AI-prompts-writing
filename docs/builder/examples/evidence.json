@@ -1,0 +1,232 @@
+{
+  "schema_version": 1,
+  "run_id": "capital-bikeshare",
+  "revision": 0,
+  "subject": "draft",
+  "draft_sha256": "406fcfb77d70541bd9933f07999f04a5baef8b9e0274287ba82de4f23d40510c",
+  "subject_sha256": "406fcfb77d70541bd9933f07999f04a5baef8b9e0274287ba82de4f23d40510c",
+  "index_status": "MISSING_INDEX",
+  "links": [
+    {
+      "id": "m0",
+      "claim_id": "C04",
+      "sentence": "在早晚六个小时均有记录的 725 天里，注册用户在这六小时的工作日日均租借量多 1232.3 次，在其余时段少 187.1 次。",
+      "start": 291,
+      "end": 355,
+      "section": "摘要",
+      "prefix": "用户的差值在全部 24 个月里方向相反，全系统却有 10 个月在工作日租得更少。",
+      "suffix": "按相同的月份构成比较、剔除节假日，或限定在有同类天气记录的日期比较，两类用户的日",
+      "status": "supports",
+      "reason": "结果字段与原句中的数值一致。请核对分组和单位。",
+      "source_id": "H01",
+      "sources": [
+        {
+          "id": "H01",
+          "title": "表 3 · 两个时段合计，注册用户列",
+          "scope": "先用两组未舍入均值相减，再保留一位小数。窗口外同期少 187.1 次。",
+          "location": "工作日均值减非工作日均值",
+          "url": "https://github.com/huh7i5/AI-prompts-writing/blob/main/docs/examples/capital-bikeshare/paper.md#L95",
+          "status": "supports",
+          "reason": "结果字段与原句中的数值一致。请核对分组和单位。",
+          "quote": "工作日均值减非工作日均值 · 1232.3",
+          "path": "02_evidence/hour-results.json",
+          "sha256": "3821f93552051f71755192ee89f92a34c1c5da7497ce34c921579ee6d723322b",
+          "calculation": {
+            "group": "注册用户，7–9 时和 16–18 时的六个整点",
+            "unit": "次/日",
+            "denominator": "495 个工作日 + 230 个非工作日，共 725 天",
+            "formula": "2113.523232323232 − 881.2260869565217 = 1232.2971453667105 ≈ 1232.3",
+            "pointer": "/six_hour_days/periods/both_windows/registered/working_minus_nonworking",
+            "script": "python docs/examples/capital-bikeshare/hour_analysis.py --check",
+            "inputs": [
+              {
+                "path": "02_evidence/day.csv",
+                "sha256": "a6bcf826782d3c0fbfdcbeead17cd0884185a0dafe8ff10cd48a874ee7ba18be"
+              },
+              {
+                "path": "02_evidence/hour.csv.gz",
+                "sha256": "bae80bd35d005ec4acddd3ff6291fc79049e2cd9fa0c732da2b5d4f12e191a4c"
+              }
+            ],
+            "recomputed_at": "2026-12-12T17:08:14+00:00"
+          }
+        }
+      ],
+      "decision": null,
+      "history": [],
+      "checks": [
+        {
+          "required": [
+            "725 天"
+          ],
+          "reason": "分母变化。表 3 用 725 天，655 天是全天小时齐全的另一组日期。"
+        },
+        {
+          "required": [
+            "多 1232.3 次"
+          ],
+          "reason": "方向或数值变化。注册用户在这六小时日均多 1232.3 次。"
+        },
+        {
+          "required": [
+            "少 187.1 次"
+          ],
+          "reason": "其余时段的差值为负。"
+        }
+      ],
+      "example_sentence": "在早晚六个小时均有记录的 655 天里，注册用户在这六小时的工作日日均租借量多 1232.3 次，在其余时段少 187.1 次。"
+    },
+    {
+      "id": "m1",
+      "claim_id": "lda2012survey",
+      "sentence": "2011 年的当地会员调查询问受访者最近一次共享单车出行，56% 的回答属于非工作目的。",
+      "start": 6680,
+      "end": 6724,
+      "section": "4　讨论",
+      "prefix": "[@younes2020temporal]\n\n早晚双峰也不能直接换算成通勤次数。",
+      "suffix": "调查中的每位受访者回答一次，运营日志则会多次计入经常租车的人。直接用这一调查比例",
+      "status": "pending",
+      "reason": "受访会员报告最近一次出行。核对原文后再确认这句中文转述。",
+      "source_id": "lda2012survey",
+      "sources": [
+        {
+          "id": "lda2012survey",
+          "title": "Capital Bikeshare 2011 Member Survey: Executive Summary",
+          "scope": "这是回应者就最近一次行程给出的比例。样本未覆盖全部骑行人群，不能还原注册用户总租次中非工作行程的占比。",
+          "location": "PDF 第 4 页（印刷页 iii），Bikeshare Use Characteristics",
+          "url": "https://d21xlh2maitm24.cloudfront.net/wdc/Capital_Bikeshare_2011_Survey_Executive_Summary.pdf?mtime=20161206135934#page=4",
+          "ref_id": "lda2012survey",
+          "verification_status": "PRIMARY_SOURCE_VERIFIED",
+          "reading_depth": "仅附第 4 页摘录",
+          "read_locator": "PDF 第 2、4 页。原件 SHA-256 6aa8a54696bee100a4fd2cd2a2d164674fed1a5efab6f488706640dc8b1b6787",
+          "status": "pending",
+          "reason": "受访会员报告最近一次出行。核对原文后再确认这句中文转述。",
+          "quote": "More than half (56%) of respondents’ recent bikeshare trips were made for non-work purposes",
+          "path": "01_literature/lda2012survey.txt",
+          "sha256": "1b80e1c2f6cac8e913f6d5c2b04699e1c56e78d7aa45fa5143d9589dac6b1c88"
+        }
+      ],
+      "decision": null,
+      "history": [],
+      "checks": [
+        {
+          "required": [
+            "受访者最近一次"
+          ],
+          "reason": "分母变化。每名受访者回答一次，运营记录会重复计入同一人的多次租借。"
+        }
+      ],
+      "example_sentence": "全系统 56% 的租借属于非工作出行。"
+    },
+    {
+      "id": "m2",
+      "claim_id": "C04",
+      "sentence": "注册用户上午三小时在工作日日均多租 705.2 次，下午三小时多租 527.1 次，两段合计多租 1232.3 次。",
+      "start": 4960,
+      "end": 5018,
+      "section": "3.3　注册租借的工作日增量集中在早晚六小时",
+      "prefix": "钟点均有记录的日期共 725 天，包括 495 个工作日和 230 个非工作日。",
+      "suffix": "然而，同一批日期里注册用户的全天差值只有 +1045.2 次。原因可以直接从其余",
+      "status": "supports",
+      "reason": "结果字段与原句中的数值一致。请核对分组和单位。",
+      "source_id": "H01",
+      "sources": [
+        {
+          "id": "H01",
+          "title": "表 3 · 两个时段合计，注册用户列",
+          "scope": "先用两组未舍入均值相减，再保留一位小数。窗口外同期少 187.1 次。",
+          "location": "工作日均值减非工作日均值",
+          "url": "https://github.com/huh7i5/AI-prompts-writing/blob/main/docs/examples/capital-bikeshare/paper.md#L95",
+          "status": "supports",
+          "reason": "结果字段与原句中的数值一致。请核对分组和单位。",
+          "quote": "工作日均值减非工作日均值 · 1232.3",
+          "path": "02_evidence/hour-results.json",
+          "sha256": "3821f93552051f71755192ee89f92a34c1c5da7497ce34c921579ee6d723322b",
+          "calculation": {
+            "group": "注册用户，7–9 时和 16–18 时的六个整点",
+            "unit": "次/日",
+            "denominator": "495 个工作日 + 230 个非工作日，共 725 天",
+            "formula": "2113.523232323232 − 881.2260869565217 = 1232.2971453667105 ≈ 1232.3",
+            "pointer": "/six_hour_days/periods/both_windows/registered/working_minus_nonworking",
+            "script": "python docs/examples/capital-bikeshare/hour_analysis.py --check",
+            "inputs": [
+              {
+                "path": "02_evidence/day.csv",
+                "sha256": "a6bcf826782d3c0fbfdcbeead17cd0884185a0dafe8ff10cd48a874ee7ba18be"
+              },
+              {
+                "path": "02_evidence/hour.csv.gz",
+                "sha256": "bae80bd35d005ec4acddd3ff6291fc79049e2cd9fa0c732da2b5d4f12e191a4c"
+              }
+            ],
+            "recomputed_at": "2026-12-12T17:08:14+00:00"
+          }
+        }
+      ],
+      "decision": null,
+      "history": [],
+      "checks": []
+    },
+    {
+      "id": "m3",
+      "claim_id": "C04",
+      "sentence": "在这 655 个全天小时齐全的日期里，注册用户的工作日曲线在 8 时和 17 时分别达到早晚局部峰值，平均每小时 480.3 次和 498.1 次；非工作日的注册曲线在 12 时达到最高点。",
+      "start": 5916,
+      "end": 6011,
+      "section": "3.3　注册租借的工作日增量集中在早晚六小时",
+      "prefix": " 天。阴影为表 3 的早晚窗口。两面板纵轴刻度不同，跨面板比较用量需读刻度。\n\n",
+      "suffix": "非工作日临时租借则在 14 时达到最高点。只用这组日期重算，注册用户早晚窗口内的",
+      "status": "supports",
+      "reason": "结果字段与原句中的数值一致。请核对分组和单位。",
+      "source_id": "H02",
+      "sources": [
+        {
+          "id": "H02",
+          "title": "图 2 · 工作日 8 时",
+          "scope": "只核对 8 时这一项。其他时点须另查。",
+          "location": "工作日注册用户的小时均值",
+          "url": "https://github.com/huh7i5/AI-prompts-writing/blob/main/docs/examples/capital-bikeshare/hour-results.json",
+          "status": "supports",
+          "reason": "结果字段与原句中的数值一致。请核对分组和单位。",
+          "quote": "工作日注册用户的小时均值 · 480.3",
+          "path": "02_evidence/hour-results.json",
+          "sha256": "3821f93552051f71755192ee89f92a34c1c5da7497ce34c921579ee6d723322b",
+          "calculation": {
+            "group": "注册用户，8 时",
+            "unit": "次/日",
+            "denominator": "全天完整的 655 天中有 443 个工作日",
+            "formula": "480.26185101580137 ≈ 480.3",
+            "pointer": "/full_day_hourly_means/8/registered",
+            "script": "python docs/examples/capital-bikeshare/hour_analysis.py --check",
+            "inputs": [
+              {
+                "path": "02_evidence/day.csv",
+                "sha256": "a6bcf826782d3c0fbfdcbeead17cd0884185a0dafe8ff10cd48a874ee7ba18be"
+              },
+              {
+                "path": "02_evidence/hour.csv.gz",
+                "sha256": "bae80bd35d005ec4acddd3ff6291fc79049e2cd9fa0c732da2b5d4f12e191a4c"
+              }
+            ],
+            "recomputed_at": "2026-12-12T17:08:14+00:00"
+          }
+        }
+      ],
+      "decision": null,
+      "history": [],
+      "checks": []
+    }
+  ],
+  "reading": [
+    {
+      "title": "摘要",
+      "link": 0,
+      "paragraph": "华盛顿 Capital Bikeshare 在工作日的日均租借总量较高。这个差额能否代表两类用户各自的使用情况，又来自一天中的哪些时间？本文使用 2011—2012 年的 731 条日记录和 17,379 条小时记录，分别计算注册用户、临时用户和全系统在工作日与非工作日的租借量差值。两年合并，工作日平均每天多 254.7 次租借，其中注册用户多 1019.2 次，临时用户少 764.6 次。逐月比较，两类用户的差值在全部 24 个月里方向相反，全系统却有 10 个月在工作日租得更少。在早晚六个小时均有记录的 725 天里，注册用户在这六小时的工作日日均租借量多 1232.3 次，在其余时段少 187.1 次。按相同的月份构成比较、剔除节假日，或限定在有同类天气记录的日期比较，两类用户的日均差值仍方向相反。结果表明，全系统的日均差额同时掩盖了用户之间和时段之间的抵消。用它描述历史用量时，需要同时说明比较的是哪类用户、一天中的哪段时间。"
+    },
+    {
+      "title": "讨论",
+      "link": 1,
+      "paragraph": "早晚双峰也不能直接换算成通勤次数。2011 年的当地会员调查询问受访者最近一次共享单车出行，56% 的回答属于非工作目的。调查中的每位受访者回答一次，运营日志则会多次计入经常租车的人。直接用这一调查比例乘以工作日租借次数，会把按人数和按租次计算的比例混在一起。要把系统差额进一步分解到通勤、办事或休闲，需要能记录出行目的的调查，并处理自愿回答调查的人与全部用车人之间的区别。[会员调查摘要，2012][@lda2012survey]"
+    }
+  ]
+}
