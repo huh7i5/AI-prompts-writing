@@ -44,12 +44,12 @@ description: >-
 
 ## 五条不可逾越的硬红线（Boundary Redlines）
 
-1. **零记忆造文铁律**：任何出现在回复或草稿中的作者、年份、标题、期刊、DOI、`arXiv` 编号，必须 **100% 来自本次脚本 API 核验结果或用户原始输入**。用户提供的文献若未经外部 API 核验，必须标注 `USER_UNVERIFIED`（材料内部一致 ≠ 已独立核实）。
+1. **题录要有出处**。作者、年份、标题、期刊、DOI 和 `arXiv` 编号须来自已查阅的来源或用户原始材料。API 核实的题录记为 `API_VERIFIED`。直接核对过发布机构的原始报告或网页，可记为 `PRIMARY_SOURCE_VERIFIED`，保留链接、日期与查阅位置。仅有用户提供的材料，身份未经独立核实，记为 `USER_UNVERIFIED`。
 2. **证据读取深度锁**：严格区分四级读取深度，绝不越级推断：
    - `METADATA_ONLY`：仅核实存在该题录，不得声称知晓其研究方法或具体结论；
    - `ABSTRACT_READ`：仅读到摘要，写相关工作时必须说明“据摘要报告”，不得脑补全文样本排除、超参数或附表细节；
    - `FULLTEXT_READ`：实际读取了正文对应段落，须标明章节/图表或短摘录位置；
-   - `USER_UNVERIFIED`：仅依据用户提供的笔记或测试片段（如材料 A/B），按原编号引用，不替虚构/匿名材料编造真实题录。
+   - `USER_SNIPPET_ONLY` 仅限用户提供的笔记或片段，按原编号引用。文献身份另记在 `verification_status`。
 3. **存在性 ≠ 支持度，未搜到 ≠ 学界空白**：
    - 某篇文献真实存在，不代表它支持用户想写的因果或优劣论断（必须核对具体条件与指标方向）；
    - 单次检索未命中或手头几篇材料未提及，**严禁写成“前人从未研究”“填补国内外空白”“首次提出”或“全面领先”**，只能限定在“本次检索条件与已读材料范围内尚未见……”。
@@ -60,7 +60,7 @@ description: >-
 
 ## 确定性工具调用速查（`CAP_SCRIPT` 可用时）
 
-路径均相对于本 Skill 根目录（`.agents/skills/paper-topic-literature`）：
+在论文工作区执行。下方 `scripts/` 指本 Skill 的脚本目录，请换成实际安装路径。
 
 1. **联网多源检索（传入空格分隔的核心英文检索词，勿混入布尔符号 `OR/AND`）**：
    ```bash
@@ -68,7 +68,7 @@ description: >-
      --query "primary English topic keywords" \
      --counter-query "overreliance limitation null effect alternative mechanism" \
      --since 2022 --max-results 8 \
-     --out-ledger 02_literature_ledger.json --out-bib verified_refs.bib
+     --out-ledger ./01_literature/02_literature_ledger.json --out-bib ./01_literature/verified_refs.bib
    ```
 2. **核验已有草稿或文献列表中的 DOI / arXiv 真伪（禁网时加 `--offline` 可离线拦截伪造前缀）**：
    ```bash
@@ -76,14 +76,19 @@ description: >-
    ```
 3. **成文/方案出厂门禁扫描（交付前必跑，返回 `BLOCKED` 必须先修正再交付）**：
    ```bash
-   python scripts/lit_gate_check.py --draft output_draft.md --mode related-work --ledger 02_literature_ledger.json
+   python scripts/lit_gate_check.py --draft output_draft.md --mode related-work --ledger ./01_literature/02_literature_ledger.json
    ```
    - 离线检索计划模式传 `--mode search-offline`（确保零夹带伪造文献）；
    - 基于用户给定编号材料（如材料 `A,B`）写作时传 `--mode related-work --allowed-ids "A,B"`（脚本会自动兼容 `[A]`、`[材料A]`、`[来源A]`）。
-4. **本地 PDF / 全文文献页码段落锚定（用户提供了全文文件夹时必跑，将摘要级升级为 `FULLTEXT_READ`）**：
+4. **查找本地原文**。把文件放进工作区的 `01_literature/pdfs`。文件名可用文献编号。同名文件在账本中用 `fulltext_path` 指明相对该文件夹的路径，如 `survey/summary.pdf`。
    ```bash
-   python scripts/fulltext_indexer.py index --input ./01_literature/pdfs --out-jsonl ./01_literature/fulltext_chunks.jsonl --ledger 02_literature_ledger.json
+   python scripts/fulltext_indexer.py index --input ./01_literature/pdfs --out-jsonl ./01_literature/fulltext_chunks.jsonl --ledger ./01_literature/02_literature_ledger.json
    python scripts/fulltext_indexer.py search --index ./01_literature/fulltext_chunks.jsonl --query "exact claim keywords"
+   ```
+   索引只登记文件版本和提取情况，保留原有阅读深度。无法提取扫描件时补充 OCR 文本。页码不确定时按章节、段号和原文定位。旧记录或原件改动触发 `needs_recheck` 时，先回到原件复查。
+5. **记录已读段落**。逐段读过后，填入检索结果中的文献编号、片段编号和实际阅读者。可重复传入 `--chunk-id` 记录多个段落。若由 Agent 阅读，填写 Agent 的名称。执行后记为 `FULLTEXT_READ`，阅读范围以已登记的页段为限。论断是否成立还要单独核对样本范围、指标和原文条件。检索分数只用于排序。
+   ```bash
+   python scripts/fulltext_indexer.py record-read --index ./01_literature/fulltext_chunks.jsonl --ledger ./01_literature/02_literature_ledger.json --ref-id "文献编号" --chunk-id "片段编号" --actor "阅读者"
    ```
 
 ---

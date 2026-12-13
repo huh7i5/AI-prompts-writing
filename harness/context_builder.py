@@ -66,6 +66,9 @@ def build_workspace_context(workspace: Path, *, max_chars: int = 3600) -> dict[s
         status = entry.get("verification_status") or "UNKNOWN"
         depth = entry.get("reading_depth") or "UNKNOWN"
         ref = f"Reference {entry.get('ref_id', '?')} [{status}, {depth}]: {entry.get('title', '')}"
+        reviewed_online = entry.get("read_locator") and entry.get("url") and not entry.get("fulltext_index")
+        if entry.get("needs_recheck") or (depth == "FULLTEXT_READ" and not (entry.get("reading_records") or reviewed_online)):
+            ref += " | Legacy reading depth needs checking. Verify the passage before citing."
         if status in {"API_VERIFIED", "PRIMARY_SOURCE_VERIFIED"}:
             ref += f" | Identity checked. Location: {entry.get('read_locator') or 'unspecified'}"
             ref += f" | Evidence notes: {entry.get('supported_claims_notes') or 'none supplied'}"

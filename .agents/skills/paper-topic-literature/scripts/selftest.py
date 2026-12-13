@@ -290,7 +290,7 @@ class Station01SkillTests(unittest.TestCase):
         self.assertEqual(key, "jost2024impact")
         self.assertEqual(lsv._clean_doi("https://doi.org/10.1007/s10664-024-10594-x.pdf"), "10.1007/s10664-024-10594-x")
 
-    def test_06_fulltext_indexer_and_ledger_upgrade(self) -> None:
+    def test_06_fulltext_indexer_and_explicit_reading(self) -> None:
         indexer = SCRIPTS_DIR / "fulltext_indexer.py"
         self.assertTrue(indexer.exists())
         with tempfile.TemporaryDirectory() as tmp:
@@ -346,9 +346,10 @@ class Station01SkillTests(unittest.TestCase):
             )
             self.assertEqual(res_idx.returncode, 0, msg=res_idx.stderr)
             idx_json = json.loads(res_idx.stdout)
-            self.assertEqual(idx_json["upgraded_to_fulltext_read"], ["smith2024caching"])
+            self.assertEqual(idx_json["upgraded_to_fulltext_read"], [])
             updated_ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
-            self.assertEqual(updated_ledger["entries"][0]["reading_depth"], "FULLTEXT_READ")
+            self.assertEqual(updated_ledger["entries"][0]["reading_depth"], "ABSTRACT_READ")
+            self.assertEqual(updated_ledger["entries"][0]["fulltext_index"]["status"], "INDEXED")
 
             res_search = subprocess.run(
                 [sys.executable, str(indexer), "search", "--index", str(chunks_jsonl), "--query", "48-core P99 batched eviction"],
@@ -361,6 +362,17 @@ class Station01SkillTests(unittest.TestCase):
             hits = json.loads(res_search.stdout)["top_hits"]
             self.assertGreaterEqual(len(hits), 1)
             self.assertEqual(hits[0]["anchor"], "[smith2024caching.md, p.2, para.1]")
+            self.assertFalse(hits[0]["needs_recheck"])
+            res_read = subprocess.run(
+                [sys.executable, str(indexer), "record-read", "--index", str(chunks_jsonl),
+                 "--ledger", str(ledger_path), "--ref-id", "smith2024caching", "--actor", "selftest",
+                 "--chunk-id", hits[0]["chunk_id"]],
+                capture_output=True, text=True, encoding="utf-8", check=False,
+            )
+            self.assertEqual(res_read.returncode, 0, msg=res_read.stdout)
+            entry = json.loads(ledger_path.read_text(encoding="utf-8"))["entries"][0]
+            self.assertEqual(entry["reading_depth"], "FULLTEXT_READ")
+            self.assertEqual(entry["reading_records"][0]["page"], 2)
 
 
 if __name__ == "__main__":

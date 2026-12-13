@@ -386,7 +386,7 @@ def deduplicate_and_assign_keys(raw_entries: list[dict[str, Any]]) -> list[dict[
 def format_bibtex(entries: list[dict[str, Any]]) -> str:
     blocks: list[str] = []
     for e in entries:
-        if e.get("verification_status") != "API_VERIFIED":
+        if e.get("verification_status") not in {"API_VERIFIED", "PRIMARY_SOURCE_VERIFIED"}:
             continue
         ref_id = e["ref_id"]
         authors = " and ".join(e.get("authors") or ["Unknown"])
@@ -396,15 +396,17 @@ def format_bibtex(entries: list[dict[str, Any]]) -> str:
         doi = e.get("doi") or ""
         url = e.get("url") or ""
         depth = e.get("reading_depth") or "METADATA_ONLY"
+        kind = "misc" if e["verification_status"] == "PRIMARY_SOURCE_VERIFIED" else "article"
         lines = [
-            f"@article{{{ref_id},",
+            f"@{kind}{{{ref_id},",
             f"  title = {{{title}}},",
             f"  author = {{{authors}}},",
         ]
         if year:
             lines.append(f"  year = {{{year}}},")
         if venue:
-            lines.append(f"  journal = {{{venue}}},")
+            field = "howpublished" if kind == "misc" else "journal"
+            lines.append(f"  {field} = {{{venue}}},")
         if doi:
             lines.append(f"  doi = {{{doi}}},")
         if url:

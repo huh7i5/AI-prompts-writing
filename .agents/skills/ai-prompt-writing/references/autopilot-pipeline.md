@@ -10,13 +10,14 @@
 原料入厂 (PDFs + raw_data.csv + brief)
   ├──► Station 01 (paper-topic-literature)
   │      1. lit_search_verify.py 查核真实 API 题录与摘要 -> 02_literature_ledger.json + verified_refs.bib
-  │      2. fulltext_indexer.py 解析本地全文 PDF/TXT -> fulltext_chunks.jsonl（精准升级 FULLTEXT_READ 与页码锚点）
+  │      2. fulltext_indexer.py 为本地全文建立索引 -> fulltext_chunks.jsonl，保留文件版本和页段位置
+  │      3. 阅读原文后用 record-read 登记实际读过的段落，再逐项核对论断与适用范围
   ├──► Station 02 (paper-design-evidence)
   │      1. init_workspace.py 初始化工作区 01_literature .. 06_submission
   │      2. stats_and_plot.py 对 raw_data.csv 跑确定性统计检验 + 生成 SVG 矢量图与图注 -> 写回 RECOMPUTED_LOCAL 证据
   │      3. 锁定 03_backbone/03_claim_ledger.json 与 04_outline.md -> 过 design_evidence_gate.py
   ├──► Station 03 (paper-draft-polish)
-  │      1. 严格依照 03_claim_ledger.json、04_outline.md 与 [p.X, para.Y] 原文锚点撰写 04_drafts/*.md
+  │      1. 依据 03_claim_ledger.json、04_outline.md 及已核对的原文撰写 04_drafts/*.md。页码不可靠时标注章节和段号
   │      2. 过 style_and_draft_gate.py（去 AI 套话、去空泛自谦、核查数字保真）
   ├──► 对抗盲审闭环 (Blind Reviewer #2 <-> Station 04 联动返修)
   │      1. 拉起独立上下文的 Reviewer 子代理（只喂成稿 + 文献账本 + 主张账本 + 统计输出，不继承撰稿人思考过程）

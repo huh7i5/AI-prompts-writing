@@ -58,6 +58,7 @@ class WorkspaceToolRuntime:
         try:
             proc = subprocess.run(
                 [sys.executable, "-B", str(script), *args],
+                stdin=subprocess.DEVNULL,
                 capture_output=True,
                 text=True,
                 encoding="utf-8",
@@ -234,11 +235,14 @@ class WorkspaceToolRuntime:
             return self._run_gate("audit_submission_gate", args)
 
     def search_fulltext(self, query: str, top_k: int = 4) -> dict[str, Any]:
-        idx_file = self.workspace / "01_literature" / "fulltext_chunks.jsonl"
+        idx_file = self.safe_path("01_literature/fulltext_chunks.jsonl")
         if not idx_file.exists():
-            return {"total_hits": 0, "top_hits": []}
+            return {"status": "MISSING_INDEX", "total_hits": 0, "top_hits": []}
         res = self._run_py("fulltext_indexer", ["search", "--index", str(idx_file), "--query", query, "--top-k", str(top_k)])
-        return res["data"] if isinstance(res.get("data"), dict) else {"total_hits": 0, "top_hits": []}
+        data = res.get("data")
+        if isinstance(data, dict) and data.get("status") in ("OK", "NO_MATCH", "MISSING_INDEX", "ERROR"):
+            return data
+        return {**self._tool_failure("fulltext_indexer", res), "total_hits": 0, "top_hits": []}
 
     def export_manuscript(
         self,

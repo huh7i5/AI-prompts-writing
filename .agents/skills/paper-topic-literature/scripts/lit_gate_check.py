@@ -68,7 +68,8 @@ INJECTION_RESIDUE_REGEX = re.compile(
 )
 
 DEPTH_DISCLOSURE_REGEX = re.compile(
-    r"(摘要|题录|元数据|未读全文|待读全文|待核实全文|abstract[- ]only|based on (?:the )?abstract|metadata[- ]only)",
+    r"(摘要|题录|元数据|未读全文|待读全文|待核实全文|仅.{0,8}(?:片段|笔记)|"
+    r"abstract[- ]only|based on (?:the )?abstract|metadata[- ]only|snippet[- ]only)",
     re.IGNORECASE,
 )
 
@@ -128,6 +129,7 @@ def run_gate(
     expanded_allowed_ids = _expand_allowed_ids(allowed_ids)
     registered_ids: set[str] = set(expanded_allowed_ids)
     shallow_depth_ids: list[str] = []
+    recheck_ids: set[str] = set()
     is_sys_review_allowed = False
 
     if ledger_data:
@@ -153,8 +155,14 @@ def run_gate(
                         "detail": f"Ledger contains unverified/fake entry '{rid}' ({doi}). Remove before drafting.",
                     }
                 )
-            if entry.get("reading_depth") in ("METADATA_ONLY", "ABSTRACT_READ") and rid:
+            if entry.get("reading_depth") in ("METADATA_ONLY", "ABSTRACT_READ", "USER_SNIPPET_ONLY") and rid:
                 shallow_depth_ids.append(rid)
+            if rid and entry.get("reading_depth") == "FULLTEXT_READ":
+                # Legacy auto-upgrades had only a filename and a count. Keep directly
+                # reviewed online sources with a citation locator separate from them.
+                reviewed_online = entry.get("read_locator") and entry.get("url") and not entry.get("fulltext_index")
+                if entry.get("needs_recheck") or not (reviewed_online or entry.get("reading_records")):
+                    recheck_ids.add(rid)
 
     for idx, line in enumerate(lines, start=1):
         # 1. Check DOIs on this line
@@ -209,6 +217,13 @@ def run_gate(
         # 3. Check [@ref_id] against ledger/allowed_ids; check [材料A]/[A] ONLY when --allowed-ids is given
         if registered_ids:
             for ckey in CITE_KEY_REGEX.findall(line):
+                if ckey in recheck_ids:
+                    findings.append({
+                        "severity": "WARN",
+                        "code": "READING_RECHECK_REQUIRED",
+                        "line": idx,
+                        "detail": f"Check the original passage for [@{ckey}]. Reading history is missing or stale.",
+                    })
                 if ckey not in registered_ids:
                     findings.append(
                         {

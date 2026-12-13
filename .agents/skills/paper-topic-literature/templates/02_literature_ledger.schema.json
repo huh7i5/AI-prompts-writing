@@ -5,11 +5,17 @@
   "type": "object",
   "required": [
     "schema_version",
-    "generated_at",
     "capability_state",
     "search_protocol",
     "entries"
   ],
+  "anyOf": [
+    { "required": ["generated_at"] },
+    { "required": ["checked_on"] }
+  ],
+  "$defs": {
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+  },
   "properties": {
     "schema_version": {
       "type": "string",
@@ -18,6 +24,11 @@
     "generated_at": {
       "type": "string",
       "description": "UTC ISO-8601 timestamp"
+    },
+    "checked_on": {
+      "type": "string",
+      "format": "date",
+      "description": "Date of direct review for a curated source list."
     },
     "capability_state": {
       "type": "string",
@@ -93,6 +104,7 @@
             "type": "string",
             "enum": [
               "API_VERIFIED",
+              "PRIMARY_SOURCE_VERIFIED",
               "USER_UNVERIFIED",
               "NOT_FOUND",
               "REJECTED_FAKE_PREFIX"
@@ -108,6 +120,57 @@
             ]
           },
           "abstract_text": { "type": ["string", "null"] },
+          "read_locator": {
+            "type": "string",
+            "description": "Original section, table, page or passage actually consulted."
+          },
+          "fulltext_path": {
+            "type": "string",
+            "description": "Explicit local source path, relative to the indexed input folder."
+          },
+          "fulltext_index": {
+            "type": "object",
+            "description": "Last indexing result. A matching file alone never establishes reading or claim support.",
+            "required": ["status"],
+            "properties": {
+              "status": { "enum": ["INDEXED", "AMBIGUOUS", "MISSING", "NEEDS_OCR_OR_PDF_BACKEND", "EMPTY", "ERROR"] },
+              "relative_path": { "type": "string" },
+              "file_path": { "type": ["string", "null"] },
+              "doc_sha256": { "anyOf": [{ "$ref": "#/$defs/sha256" }, { "type": "null" }] },
+              "index_version": { "type": "string" },
+              "extractor_backend": { "type": ["string", "null"] },
+              "chunks_count": { "type": "integer", "minimum": 0 }
+            }
+          },
+          "reading_records": {
+            "type": "array",
+            "description": "History of explicit passage reviews. Older source versions remain in the history.",
+            "items": {
+              "type": "object",
+              "required": [
+                "actor", "recorded_at", "doc_sha256", "chunk_sha256", "chunk_id",
+                "index_version", "extractor_backend", "relative_path", "page", "para", "anchor"
+              ],
+              "properties": {
+                "actor": { "type": "string", "minLength": 1 },
+                "recorded_at": { "type": "string", "format": "date-time" },
+                "doc_sha256": { "$ref": "#/$defs/sha256" },
+                "chunk_sha256": { "$ref": "#/$defs/sha256" },
+                "chunk_id": { "$ref": "#/$defs/sha256" },
+                "index_version": { "type": "string" },
+                "extractor_backend": { "type": "string" },
+                "relative_path": { "type": "string" },
+                "page": { "type": ["integer", "null"], "minimum": 1 },
+                "section": { "type": ["string", "null"] },
+                "para": { "type": "integer", "minimum": 1 },
+                "anchor": { "type": "string" }
+              }
+            }
+          },
+          "needs_recheck": {
+            "type": "boolean",
+            "description": "Prior full-text reading is untraceable or does not cover this source version."
+          },
           "supported_claims_notes": {
             "type": "string",
             "description": "Exact findings & conditions actually supported by the read level; never extrapolate beyond reading_depth."
