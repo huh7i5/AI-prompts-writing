@@ -1,0 +1,23 @@
+{
+  "model": "gpt-6.3-astra",
+  "effort": "medium",
+  "prompt_sha256": "20b2cb2f45a933e07792920e1b41755142e758919174796cd8bd870692064952",
+  "draft_sha256": "b9cc96f12d4305b204b5205a4ffc83f22bdd449ed96ed410d04897116cfc1f3b",
+  "usage": {
+    "input_tokens": 19033,
+    "cached_input_tokens": 8320,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 166,
+    "reasoning_output_tokens": 18
+  },
+  "review": {
+    "support": 2,
+    "logic": 2,
+    "contribution": 2,
+    "style": 2,
+    "errors": [],
+    "strength": "稿件通过比较共同义务措辞之后的具体行动，揭示了两篇演说如何赋予公众不同的判断任务，并以卡特的技术主张和小布什的集体称谓检验这一解释。",
+    "revision": "建议将摘要中“美国人必须改变为汽车提供动力的方式”改为保留“我们”的转述，避免在分析代词指向之前就将其解释为全体美国人。"
+  },
+  "seconds": 19.41
+}

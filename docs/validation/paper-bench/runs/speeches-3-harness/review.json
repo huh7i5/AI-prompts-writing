@@ -1,0 +1,23 @@
+{
+  "model": "gpt-6.3-astra",
+  "effort": "medium",
+  "prompt_sha256": "3906fce39534c3d7cd8b9300a2c4f58babe01386ff217d8ae9994ada1dcb4669",
+  "draft_sha256": "d1295cadca4bfe03181fbedb4d3f1ee754ed0777280373edbea7e8bd6b10c47a",
+  "usage": {
+    "input_tokens": 19155,
+    "cached_input_tokens": 8320,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 175,
+    "reasoning_output_tokens": 18
+  },
+  "review": {
+    "support": 2,
+    "logic": 2,
+    "contribution": 2,
+    "style": 2,
+    "errors": [],
+    "strength": "文章将共同困境的承担者与具体行动的执行者区分开来，并借差别付费、研究资助及政策目标的不同计量对象，揭示两篇演说如何赋予公众不同的责任。",
+    "revision": "建议在讨论不同读法时补入卡特第51段对美国人效率与才智的肯定，并与小布什第46段对才智和技术的诉求直接比较，使摘要提出的共同点得到充分论证。"
+  },
+  "seconds": 19.38
+}

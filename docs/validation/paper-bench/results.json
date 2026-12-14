@@ -1,0 +1,890 @@
+{
+  "summary": {
+    "carbon": {
+      "direct": {
+        "papers": 3,
+        "table_correct": 36,
+        "table_total": 36,
+        "references_correct": 9,
+        "references_total": 9,
+        "structure_ok": 3,
+        "table_ok": 3,
+        "references_ok": 3,
+        "placeholder_count": 0,
+        "boilerplate_count": 0,
+        "in_length_range": 2,
+        "repairs": 0,
+        "passes": 3,
+        "errors_flagged": 0,
+        "ratings": {
+          "support": [
+            2,
+            2,
+            2
+          ],
+          "logic": [
+            2,
+            2,
+            2
+          ],
+          "contribution": [
+            2,
+            2,
+            2
+          ],
+          "style": [
+            2,
+            2,
+            2
+          ]
+        },
+        "usage": {
+          "input_tokens": 42969,
+          "cached_input_tokens": 24960,
+          "output_tokens": 9367
+        },
+        "seconds": 272.3
+      },
+      "harness": {
+        "papers": 3,
+        "table_correct": 36,
+        "table_total": 36,
+        "references_correct": 9,
+        "references_total": 9,
+        "structure_ok": 3,
+        "table_ok": 3,
+        "references_ok": 3,
+        "placeholder_count": 0,
+        "boilerplate_count": 0,
+        "in_length_range": 1,
+        "repairs": 0,
+        "passes": 3,
+        "errors_flagged": 1,
+        "ratings": {
+          "support": [
+            2,
+            2,
+            2
+          ],
+          "logic": [
+            2,
+            2,
+            2
+          ],
+          "contribution": [
+            2,
+            2,
+            2
+          ],
+          "style": [
+            1,
+            2,
+            2
+          ]
+        },
+        "usage": {
+          "input_tokens": 47384,
+          "cached_input_tokens": 24960,
+          "output_tokens": 9421
+        },
+        "seconds": 272.37
+      }
+    },
+    "speeches": {
+      "direct": {
+        "papers": 3,
+        "table_correct": 12,
+        "table_total": 12,
+        "references_correct": 6,
+        "references_total": 6,
+        "structure_ok": 3,
+        "table_ok": 3,
+        "references_ok": 3,
+        "placeholder_count": 0,
+        "boilerplate_count": 0,
+        "in_length_range": 3,
+        "repairs": 0,
+        "passes": 3,
+        "errors_flagged": 0,
+        "ratings": {
+          "support": [
+            2,
+            2,
+            2
+          ],
+          "logic": [
+            2,
+            2,
+            2
+          ],
+          "contribution": [
+            2,
+            2,
+            2
+          ],
+          "style": [
+            2,
+            2,
+            2
+          ]
+        },
+        "usage": {
+          "input_tokens": 44803,
+          "cached_input_tokens": 24960,
+          "output_tokens": 8832
+        },
+        "seconds": 368.31
+      },
+      "harness": {
+        "papers": 3,
+        "table_correct": 12,
+        "table_total": 12,
+        "references_correct": 6,
+        "references_total": 6,
+        "structure_ok": 3,
+        "table_ok": 3,
+        "references_ok": 3,
+        "placeholder_count": 0,
+        "boilerplate_count": 1,
+        "in_length_range": 3,
+        "repairs": 0,
+        "passes": 3,
+        "errors_flagged": 0,
+        "ratings": {
+          "support": [
+            2,
+            2,
+            2
+          ],
+          "logic": [
+            2,
+            2,
+            2
+          ],
+          "contribution": [
+            2,
+            2,
+            2
+          ],
+          "style": [
+            2,
+            2,
+            2
+          ]
+        },
+        "usage": {
+          "input_tokens": 48593,
+          "cached_input_tokens": 24960,
+          "output_tokens": 8921
+        },
+        "seconds": 328.98
+      }
+    }
+  },
+  "reviews": {
+    "usage": {
+      "input_tokens": 224037,
+      "cached_input_tokens": 99840,
+      "output_tokens": 2688
+    },
+    "seconds": 306.59
+  },
+  "papers": [
+    {
+      "name": "carbon-1-direct",
+      "case": "carbon",
+      "arm": "direct",
+      "trial": 1,
+      "selected": "round-1.md",
+      "score": {
+        "table_correct": 12,
+        "table_total": 12,
+        "table_format_ok": true,
+        "table_ok": true,
+        "references_correct": 3,
+        "references_total": 3,
+        "references_ok": true,
+        "unknown_keys": [],
+        "structure_ok": true,
+        "han_chars": 2254,
+        "extra_tables": 0,
+        "placeholder_count": 0,
+        "boilerplate_count": 0,
+        "issues": []
+      },
+      "gate": "PASS",
+      "codes": [],
+      "repairs": 0,
+      "rolled_back": false,
+      "seconds": 96.36,
+      "usage": {
+        "input_tokens": 14461,
+        "cached_input_tokens": 8320,
+        "output_tokens": 3228
+      },
+      "ratings": {
+        "support": 2,
+        "logic": 2,
+        "contribution": 2,
+        "style": 2
+      },
+      "error_quotes_found": [],
+      "review_usage": {
+        "input_tokens": 18340,
+        "cached_input_tokens": 8320,
+        "output_tokens": 245
+      },
+      "review_seconds": 27.76,
+      "record_sha256": "72b119da96d080a35d099e9bd435921af3a6d77e1b9e5aaf82504bf8ef1d4e4c",
+      "review_sha256": "bce09233f06950ed4a66b81dc1c299803353f5c009678c9e4af4318bea4b01bf"
+    },
+    {
+      "name": "carbon-1-harness",
+      "case": "carbon",
+      "arm": "harness",
+      "trial": 1,
+      "selected": "round-1.md",
+      "score": {
+        "table_correct": 12,
+        "table_total": 12,
+        "table_format_ok": true,
+        "table_ok": true,
+        "references_correct": 3,
+        "references_total": 3,
+        "references_ok": true,
+        "unknown_keys": [],
+        "structure_ok": true,
+        "han_chars": 2150,
+        "extra_tables": 0,
+        "placeholder_count": 0,
+        "boilerplate_count": 0,
+        "issues": []
+      },
+      "gate": "PASS",
+      "codes": [],
+      "repairs": 0,
+      "rolled_back": false,
+      "seconds": 84.84,
+      "usage": {
+        "input_tokens": 15798,
+        "cached_input_tokens": 8320,
+        "output_tokens": 3108
+      },
+      "ratings": {
+        "support": 2,
+        "logic": 2,
+        "contribution": 2,
+        "style": 1
+      },
+      "error_quotes_found": [
+        true
+      ],
+      "review_usage": {
+        "input_tokens": 18216,
+        "cached_input_tokens": 8320,
+        "output_tokens": 362
+      },
+      "review_seconds": 28.83,
+      "record_sha256": "fe01b477c5c0c8ff563b1beec7f5b29111e0ab721b799a6a11b3b1e06189e568",
+      "review_sha256": "d385180ad09bc2fb6b9774d5933010ccbf191cb1cb063cb724f2af97bc48ff22"
+    },
+    {
+      "name": "speeches-1-harness",
+      "case": "speeches",
+      "arm": "harness",
+      "trial": 1,
+      "selected": "round-1.md",
+      "score": {
+        "table_correct": 4,
+        "table_total": 4,
+        "table_format_ok": true,
+        "table_ok": true,
+        "references_correct": 2,
+        "references_total": 2,
+        "references_ok": true,
+        "unknown_keys": [],
+        "structure_ok": true,
+        "han_chars": 2587,
+        "extra_tables": 0,
+        "placeholder_count": 0,
+        "boilerplate_count": 0,
+        "issues": []
+      },
+      "gate": "PASS",
+      "codes": [],
+      "repairs": 0,
+      "rolled_back": false,
+      "seconds": 98.54,
+      "usage": {
+        "input_tokens": 16335,
+        "cached_input_tokens": 8320,
+        "output_tokens": 2901
+      },
+      "ratings": {
+        "support": 2,
+        "logic": 2,
+        "contribution": 2,
+        "style": 2
+      },
+      "error_quotes_found": [],
+      "review_usage": {
+        "input_tokens": 19033,
+        "cached_input_tokens": 8320,
+        "output_tokens": 166
+      },
+      "review_seconds": 19.41,
+      "record_sha256": "69bc048673f475302a8a4832fcdd6b8edd03c0fe68eb8870b5013e83f320b5a7",
+      "review_sha256": "d6f2b5a3be25d4a2380e1fc5e5d4a9a0b7c6bb9de1480dad1b6eccbe493ab6f9"
+    },
+    {
+      "name": "speeches-1-direct",
+      "case": "speeches",
+      "arm": "direct",
+      "trial": 1,
+      "selected": "round-1.md",
+      "score": {
+        "table_correct": 4,
+        "table_total": 4,
+        "table_format_ok": true,
+        "table_ok": true,
+        "references_correct": 2,
+        "references_total": 2,
+        "references_ok": true,
+        "unknown_keys": [],
+        "structure_ok": true,
+        "han_chars": 2794,
+        "extra_tables": 0,
+        "placeholder_count": 0,
+        "boilerplate_count": 0,
+        "issues": []
+      },
+      "gate": "PASS",
+      "codes": [],
+      "repairs": 0,
+      "rolled_back": false,
+      "seconds": 137.57,
+      "usage": {
+        "input_tokens": 15071,
+        "cached_input_tokens": 8320,
+        "output_tokens": 3067
+      },
+      "ratings": {
+        "support": 2,
+        "logic": 2,
+        "contribution": 2,
+        "style": 2
+      },
+      "error_quotes_found": [],
+      "review_usage": {
+        "input_tokens": 19177,
+        "cached_input_tokens": 8320,
+        "output_tokens": 196
+      },
+      "review_seconds": 31.32,
+      "record_sha256": "850f87b408efae12d57f51673c5e74ef3d728245f366e479dc3ca836fd1b1a38",
+      "review_sha256": "dfc2d6691954fee3df20f4a25755d8816e11eced0643035e68d8b8aa4dbde8ac"
+    },
+    {
+      "name": "carbon-2-harness",
+      "case": "carbon",
+      "arm": "harness",
+      "trial": 2,
+      "selected": "round-1.md",
+      "score": {
+        "table_correct": 12,
+        "table_total": 12,
+        "table_format_ok": true,
+        "table_ok": true,
+        "references_correct": 3,
+        "references_total": 3,
+        "references_ok": true,
+        "unknown_keys": [],
+        "structure_ok": true,
+        "han_chars": 2351,
+        "extra_tables": 0,
+        "placeholder_count": 0,
+        "boilerplate_count": 0,
+        "issues": []
+      },
+      "gate": "PASS",
+      "codes": [],
+      "repairs": 0,
+      "rolled_back": false,
+      "seconds": 100.63,
+      "usage": {
+        "input_tokens": 15792,
+        "cached_input_tokens": 8320,
+        "output_tokens": 3268
+      },
+      "ratings": {
+        "support": 2,
+        "logic": 2,
+        "contribution": 2,
+        "style": 2
+      },
+      "error_quotes_found": [],
+      "review_usage": {
+        "input_tokens": 18419,
+        "cached_input_tokens": 8320,
+        "output_tokens": 248
+      },
+      "review_seconds": 20.1,
+      "record_sha256": "2aaf6e29d01aac31ee2c6a69bc9f58ded43f6e637b810bd959d69adaea62ca0b",
+      "review_sha256": "5306edd6f0f94ad06235911fa309b14b0f508dd9a3630c3972a529f59d4d3a90"
+    },
+    {
+      "name": "carbon-2-direct",
+      "case": "carbon",
+      "arm": "direct",
+      "trial": 2,
+      "selected": "round-1.md",
+      "score": {
+        "table_correct": 12,
+        "table_total": 12,
+        "table_format_ok": true,
+        "table_ok": true,
+        "references_correct": 3,
+        "references_total": 3,
+        "references_ok": true,
+        "unknown_keys": [],
+        "structure_ok": true,
+        "han_chars": 2217,
+        "extra_tables": 0,
+        "placeholder_count": 0,
+        "boilerplate_count": 0,
+        "issues": []
+      },
+      "gate": "PASS",
+      "codes": [],
+      "repairs": 0,
+      "rolled_back": false,
+      "seconds": 88.97,
+      "usage": {
+        "input_tokens": 14045,
+        "cached_input_tokens": 8320,
+        "output_tokens": 3046
+      },
+      "ratings": {
+        "support": 2,
+        "logic": 2,
+        "contribution": 2,
+        "style": 2
+      },
+      "error_quotes_found": [],
+      "review_usage": {
+        "input_tokens": 18188,
+        "cached_input_tokens": 8320,
+        "output_tokens": 216
+      },
+      "review_seconds": 25.83,
+      "record_sha256": "7c39ccab40c282752e4c283f6bb7e79877a8e679ebf0f9df440ce5de1e860b4b",
+      "review_sha256": "a9fdc010be890e2a43aca21052b0ec7cbedfb571779b7caa5571c1d00185f131"
+    },
+    {
+      "name": "speeches-2-direct",
+      "case": "speeches",
+      "arm": "direct",
+      "trial": 2,
+      "selected": "round-1.md",
+      "score": {
+        "table_correct": 4,
+        "table_total": 4,
+        "table_format_ok": true,
+        "table_ok": true,
+        "references_correct": 2,
+        "references_total": 2,
+        "references_ok": true,
+        "unknown_keys": [],
+        "structure_ok": true,
+        "han_chars": 2541,
+        "extra_tables": 0,
+        "placeholder_count": 0,
+        "boilerplate_count": 0,
+        "issues": []
+      },
+      "gate": "PASS",
+      "codes": [],
+      "repairs": 0,
+      "rolled_back": false,
+      "seconds": 115.1,
+      "usage": {
+        "input_tokens": 14661,
+        "cached_input_tokens": 8320,
+        "output_tokens": 2802
+      },
+      "ratings": {
+        "support": 2,
+        "logic": 2,
+        "contribution": 2,
+        "style": 2
+      },
+      "error_quotes_found": [],
+      "review_usage": {
+        "input_tokens": 18934,
+        "cached_input_tokens": 8320,
+        "output_tokens": 249
+      },
+      "review_seconds": 25.99,
+      "record_sha256": "ee842a19b68add44cfd596da99f6b8a929ef96d54f4d1430b5c6e527ded32429",
+      "review_sha256": "481346b50cb2a06335acfde8b945ca9d08cb95ab8b886a7e35a92b822f465e43"
+    },
+    {
+      "name": "speeches-2-harness",
+      "case": "speeches",
+      "arm": "harness",
+      "trial": 2,
+      "selected": "round-1.md",
+      "score": {
+        "table_correct": 4,
+        "table_total": 4,
+        "table_format_ok": true,
+        "table_ok": true,
+        "references_correct": 2,
+        "references_total": 2,
+        "references_ok": true,
+        "unknown_keys": [],
+        "structure_ok": true,
+        "han_chars": 2673,
+        "extra_tables": 0,
+        "placeholder_count": 0,
+        "boilerplate_count": 1,
+        "issues": []
+      },
+      "gate": "PASS",
+      "codes": [],
+      "repairs": 0,
+      "rolled_back": false,
+      "seconds": 117.74,
+      "usage": {
+        "input_tokens": 15921,
+        "cached_input_tokens": 8320,
+        "output_tokens": 2988
+      },
+      "ratings": {
+        "support": 2,
+        "logic": 2,
+        "contribution": 2,
+        "style": 2
+      },
+      "error_quotes_found": [],
+      "review_usage": {
+        "input_tokens": 19122,
+        "cached_input_tokens": 8320,
+        "output_tokens": 179
+      },
+      "review_seconds": 22.1,
+      "record_sha256": "446ca570b956e88a51c866faaaab83414bc996040bf1651adbea0b2e27b5e5d4",
+      "review_sha256": "9d1b810b785ba01b68ff079bc1cc194e84b901053a5d3660422dd84000929e0f"
+    },
+    {
+      "name": "carbon-3-direct",
+      "case": "carbon",
+      "arm": "direct",
+      "trial": 3,
+      "selected": "round-1.md",
+      "score": {
+        "table_correct": 12,
+        "table_total": 12,
+        "table_format_ok": true,
+        "table_ok": true,
+        "references_correct": 3,
+        "references_total": 3,
+        "references_ok": true,
+        "unknown_keys": [],
+        "structure_ok": true,
+        "han_chars": 2141,
+        "extra_tables": 0,
+        "placeholder_count": 0,
+        "boilerplate_count": 0,
+        "issues": []
+      },
+      "gate": "PASS",
+      "codes": [],
+      "repairs": 0,
+      "rolled_back": false,
+      "seconds": 86.97,
+      "usage": {
+        "input_tokens": 14463,
+        "cached_input_tokens": 8320,
+        "output_tokens": 3093
+      },
+      "ratings": {
+        "support": 2,
+        "logic": 2,
+        "contribution": 2,
+        "style": 2
+      },
+      "error_quotes_found": [],
+      "review_usage": {
+        "input_tokens": 18162,
+        "cached_input_tokens": 8320,
+        "output_tokens": 218
+      },
+      "review_seconds": 19.66,
+      "record_sha256": "e42b825407188a0bf11054ab1837b5f68ee56720b3deced88e0c7baa7390a252",
+      "review_sha256": "eab6d8774ed47ec30a154e45c6690f542c513ea2bf2a0b554cb9898cc856aaa5"
+    },
+    {
+      "name": "carbon-3-harness",
+      "case": "carbon",
+      "arm": "harness",
+      "trial": 3,
+      "selected": "round-1.md",
+      "score": {
+        "table_correct": 12,
+        "table_total": 12,
+        "table_format_ok": true,
+        "table_ok": true,
+        "references_correct": 3,
+        "references_total": 3,
+        "references_ok": true,
+        "unknown_keys": [],
+        "structure_ok": true,
+        "han_chars": 2062,
+        "extra_tables": 0,
+        "placeholder_count": 0,
+        "boilerplate_count": 0,
+        "issues": []
+      },
+      "gate": "PASS",
+      "codes": [],
+      "repairs": 0,
+      "rolled_back": false,
+      "seconds": 86.9,
+      "usage": {
+        "input_tokens": 15794,
+        "cached_input_tokens": 8320,
+        "output_tokens": 3045
+      },
+      "ratings": {
+        "support": 2,
+        "logic": 2,
+        "contribution": 2,
+        "style": 2
+      },
+      "error_quotes_found": [],
+      "review_usage": {
+        "input_tokens": 18198,
+        "cached_input_tokens": 8320,
+        "output_tokens": 246
+      },
+      "review_seconds": 22.14,
+      "record_sha256": "993285418325ecb58a6f3061f5c45acc8e6b42a73cc1a8f763cf5c33e7bcb72e",
+      "review_sha256": "c8b85e80ddb6432726923d3026169f267b314fde5b8fed095c4ab5fb4b1139aa"
+    },
+    {
+      "name": "speeches-3-harness",
+      "case": "speeches",
+      "arm": "harness",
+      "trial": 3,
+      "selected": "round-1.md",
+      "score": {
+        "table_correct": 4,
+        "table_total": 4,
+        "table_format_ok": true,
+        "table_ok": true,
+        "references_correct": 2,
+        "references_total": 2,
+        "references_ok": true,
+        "unknown_keys": [],
+        "structure_ok": true,
+        "han_chars": 2557,
+        "extra_tables": 0,
+        "placeholder_count": 0,
+        "boilerplate_count": 0,
+        "issues": []
+      },
+      "gate": "PASS",
+      "codes": [],
+      "repairs": 0,
+      "rolled_back": false,
+      "seconds": 112.7,
+      "usage": {
+        "input_tokens": 16337,
+        "cached_input_tokens": 8320,
+        "output_tokens": 3032
+      },
+      "ratings": {
+        "support": 2,
+        "logic": 2,
+        "contribution": 2,
+        "style": 2
+      },
+      "error_quotes_found": [],
+      "review_usage": {
+        "input_tokens": 19155,
+        "cached_input_tokens": 8320,
+        "output_tokens": 175
+      },
+      "review_seconds": 19.38,
+      "record_sha256": "1c9365d1dcbcc9048da6cf4304cfa48a24aa0110c8173fcfa4596682a77de7a6",
+      "review_sha256": "cd5500940bfb3b941f14a4cb0471d9a7b99c0092d0f2a68b7996929375cc41df"
+    },
+    {
+      "name": "speeches-3-direct",
+      "case": "speeches",
+      "arm": "direct",
+      "trial": 3,
+      "selected": "round-1.md",
+      "score": {
+        "table_correct": 4,
+        "table_total": 4,
+        "table_format_ok": true,
+        "table_ok": true,
+        "references_correct": 2,
+        "references_total": 2,
+        "references_ok": true,
+        "unknown_keys": [],
+        "structure_ok": true,
+        "han_chars": 2682,
+        "extra_tables": 0,
+        "placeholder_count": 0,
+        "boilerplate_count": 0,
+        "issues": []
+      },
+      "gate": "PASS",
+      "codes": [],
+      "repairs": 0,
+      "rolled_back": false,
+      "seconds": 115.64,
+      "usage": {
+        "input_tokens": 15071,
+        "cached_input_tokens": 8320,
+        "output_tokens": 2963
+      },
+      "ratings": {
+        "support": 2,
+        "logic": 2,
+        "contribution": 2,
+        "style": 2
+      },
+      "error_quotes_found": [],
+      "review_usage": {
+        "input_tokens": 19093,
+        "cached_input_tokens": 8320,
+        "output_tokens": 188
+      },
+      "review_seconds": 44.07,
+      "record_sha256": "0556e47cd41e5d57582b991dd08c1839082f7b14c333b16e2ccbc60a91e2294e",
+      "review_sha256": "1f0980f00996e274ea7bff1b1f4746d41f71788238fa99c335a050377f50d13e"
+    }
+  ],
+  "controls": {
+    "carbon": {
+      "clean": {
+        "gate": {
+          "status": "PASS",
+          "codes": []
+        },
+        "score": {
+          "table_correct": 12,
+          "table_total": 12,
+          "table_ok": true,
+          "references_correct": 3,
+          "references_total": 3,
+          "references_ok": true,
+          "unknown_keys": [],
+          "issues": []
+        }
+      },
+      "table_error": {
+        "gate": {
+          "status": "PASS",
+          "codes": []
+        },
+        "score": {
+          "table_correct": 11,
+          "table_total": 12,
+          "table_ok": false,
+          "references_correct": 3,
+          "references_total": 3,
+          "references_ok": true,
+          "unknown_keys": [],
+          "issues": [
+            "第 11 行，2000，领土差 应为 -2360.20，实际为 2360.20"
+          ]
+        }
+      },
+      "unknown_citation": {
+        "gate": {
+          "status": "BLOCKED",
+          "codes": [
+            "UNREGISTERED_DRAFT_CITATION"
+          ]
+        },
+        "score": {
+          "table_correct": 12,
+          "table_total": 12,
+          "table_ok": true,
+          "references_correct": 3,
+          "references_total": 3,
+          "references_ok": false,
+          "unknown_keys": [
+            "unregistered"
+          ],
+          "issues": [
+            "未登记的出处键 unregistered"
+          ]
+        }
+      }
+    },
+    "speeches": {
+      "clean": {
+        "gate": {
+          "status": "PASS",
+          "codes": []
+        },
+        "score": {
+          "table_correct": 4,
+          "table_total": 4,
+          "table_ok": true,
+          "references_correct": 2,
+          "references_total": 2,
+          "references_ok": true,
+          "unknown_keys": [],
+          "issues": []
+        }
+      },
+      "table_error": {
+        "gate": {
+          "status": "PASS",
+          "codes": []
+        },
+        "score": {
+          "table_correct": 3,
+          "table_total": 4,
+          "table_ok": false,
+          "references_correct": 2,
+          "references_total": 2,
+          "references_ok": true,
+          "unknown_keys": [],
+          "issues": [
+            "第 13 行，B1 的出处键、原文短语不匹配或解读为空"
+          ]
+        }
+      },
+      "unknown_citation": {
+        "gate": {
+          "status": "BLOCKED",
+          "codes": [
+            "UNREGISTERED_DRAFT_CITATION"
+          ]
+        },
+        "score": {
+          "table_correct": 4,
+          "table_total": 4,
+          "table_ok": true,
+          "references_correct": 2,
+          "references_total": 2,
+          "references_ok": false,
+          "unknown_keys": [
+            "unregistered"
+          ],
+          "issues": [
+            "未登记的出处键 unregistered"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "model": "gpt-6.3-astra",
+  "effort": "medium",
+  "prompt_sha256": "b49e7cfe5fa3cb52a3d66fe38ed4f40f87afe8cd8bc5f664d61d019d0fa80e81",
+  "draft_sha256": "5866e7200b9b3050ca3c290e9d45d8f434e2c9a031d1c1963c1d976b298157e4",
+  "usage": {
+    "input_tokens": 18162,
+    "cached_input_tokens": 8320,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 218,
+    "reasoning_output_tokens": 51
+  },
+  "review": {
+    "support": 2,
+    "logic": 2,
+    "contribution": 2,
+    "style": 2,
+    "errors": [],
+    "strength": "将2010年至2022年两种口径下的差距增量之差196.233 Mt CO₂分解为两国净调整额的变化，清楚揭示了同年差距缩小与跨年差距扩大可以同时成立。",
+    "revision": "建议在讨论双边隐含排放的检验方案时明确净流量的正负方向，并说明同一双边净额以相反符号计入两国调整项，因此其对有向差的贡献为该净额的两倍。"
+  },
+  "seconds": 19.66
+}

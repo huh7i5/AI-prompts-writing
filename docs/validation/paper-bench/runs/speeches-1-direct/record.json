@@ -1,0 +1,29 @@
+{
+  "case": "speeches",
+  "arm": "direct",
+  "trial": 1,
+  "model": "gpt-6.3-astra",
+  "effort": "medium",
+  "started": "2026-12-14T07:49:23+00:00",
+  "common_sha256": "493b928fa4571084df22a2df708c5d9a372c60088944b84f5824c9c214c99cc2",
+  "turns": [
+    {
+      "file": "round-1.md",
+      "prompt_sha256": "902032288e56e78fd7f20bc319a0e88f3ff4c350a6f641531349c951cda28240",
+      "output_sha256": "f1e7f09885f4a18a74082cbf60de2b554fdffdbca0790dbf5cca928bf51ab310",
+      "usage": {
+        "input_tokens": 15071,
+        "cached_input_tokens": 8320,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 3067,
+        "reasoning_output_tokens": 18
+      },
+      "seconds": 137.57
+    }
+  ],
+  "gates": [],
+  "needs_confirmation": false,
+  "best_round": 1,
+  "rolled_back": false,
+  "seconds": 137.57
+}

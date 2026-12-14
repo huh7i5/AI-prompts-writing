@@ -1,0 +1,23 @@
+{
+  "model": "gpt-6.3-astra",
+  "effort": "medium",
+  "prompt_sha256": "367398d143edfd1e52035554f3a9408c85d4761c5e6ef99782b362bfcc915ba0",
+  "draft_sha256": "6143ba0afe147f79f124fefdd614b320d7bf3e1a94d0f16716d157a462986d8a",
+  "usage": {
+    "input_tokens": 18188,
+    "cached_input_tokens": 8320,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 216,
+    "reasoning_output_tokens": 49
+  },
+  "review": {
+    "support": 2,
+    "logic": 2,
+    "contribution": 2,
+    "style": 2,
+    "errors": [],
+    "strength": "通过2000年的反例区分有符号差值下降与绝对差距缩小，并用2010年和2022年的跨年比较揭示缩减吨数与相对缩幅的排序相反，具有明确的解释价值。",
+    "revision": "建议在标题中限定观测范围，并明确排放排序能够解释差距变化方向的前提是三个观测年份的有符号差值均下降且口径切换未改变当年排序，以免将样本内发现泛化为普遍规律。"
+  },
+  "seconds": 25.83
+}

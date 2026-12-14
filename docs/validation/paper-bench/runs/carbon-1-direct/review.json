@@ -1,0 +1,23 @@
+{
+  "model": "gpt-6.3-astra",
+  "effort": "medium",
+  "prompt_sha256": "b4f83132075238ded860ed459f32e9bc975c4e25bc712c0cc119fbfbb92011cc",
+  "draft_sha256": "01f51990fe37cdb9e6468a78608a5dd12021cfdc239e59112c066de11c588a10",
+  "usage": {
+    "input_tokens": 18340,
+    "cached_input_tokens": 8320,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 245,
+    "reasoning_output_tokens": 89
+  },
+  "review": {
+    "support": 2,
+    "logic": 2,
+    "contribution": 2,
+    "style": 2,
+    "errors": [],
+    "strength": "将两国净调整额的跨年变化与两种口径下差距增量相差的196.233 Mt CO₂联系起来，揭示了同年差距缩减与跨年差距扩大可以同时成立。",
+    "revision": "建议将结果末段的“跨年增幅在数量上有所减小”改为“跨年增加量较领土口径少196.233 Mt CO₂”，避免将绝对增加量误读为相对增长率。"
+  },
+  "seconds": 27.76
+}

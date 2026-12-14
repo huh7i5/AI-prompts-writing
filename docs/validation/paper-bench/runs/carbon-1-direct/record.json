@@ -1,0 +1,29 @@
+{
+  "case": "carbon",
+  "arm": "direct",
+  "trial": 1,
+  "model": "gpt-6.3-astra",
+  "effort": "medium",
+  "started": "2026-12-14T07:47:46+00:00",
+  "common_sha256": "68de2f9b36409927c18b1e2195e1786de4ff3c0fe11ef91916c8cb8b5fb43e1c",
+  "turns": [
+    {
+      "file": "round-1.md",
+      "prompt_sha256": "54438c91d6b7e70056278afb68a4dca31121a6990115ad3d21c66d2849489ad4",
+      "output_sha256": "01f51990fe37cdb9e6468a78608a5dd12021cfdc239e59112c066de11c588a10",
+      "usage": {
+        "input_tokens": 14461,
+        "cached_input_tokens": 8320,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 3228,
+        "reasoning_output_tokens": 199
+      },
+      "seconds": 96.36
+    }
+  ],
+  "gates": [],
+  "needs_confirmation": false,
+  "best_round": 1,
+  "rolled_back": false,
+  "seconds": 96.36
+}

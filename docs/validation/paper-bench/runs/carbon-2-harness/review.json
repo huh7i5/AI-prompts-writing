@@ -1,0 +1,23 @@
+{
+  "model": "gpt-6.3-astra",
+  "effort": "medium",
+  "prompt_sha256": "001a89c2942d9fb07a55abe6efd8e38e32e1f8d555985ddd9ef65d431293a84c",
+  "draft_sha256": "55c3a2b69e358688c3e043dafa0ea2a2012b5fccd4fb1d525f01418f2f2f7670",
+  "usage": {
+    "input_tokens": 18419,
+    "cached_input_tokens": 8320,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 248,
+    "reasoning_output_tokens": 99
+  },
+  "review": {
+    "support": 2,
+    "logic": 2,
+    "contribution": 2,
+    "style": 2,
+    "errors": [],
+    "strength": "通过2000年的反例区分带方向的排放差与绝对差，并以2010和2022年的跨年比较揭示绝对缩小量与相对缩幅的排序相反。",
+    "revision": "建议在讨论双边隐含碳流量的段落中补充双边净流量对国别差调整的计算公式，明确同一笔排放转移如何同时影响两国的核算总量。"
+  },
+  "seconds": 20.1
+}

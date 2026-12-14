@@ -1,0 +1,23 @@
+{
+  "model": "gpt-6.3-astra",
+  "effort": "medium",
+  "prompt_sha256": "f28c7daa11a23ece81a19f07e1b95708726e68c5e26d653d6a58477721110ef3",
+  "draft_sha256": "ba5f9dfc2a77be639b82b2e2ab79f9645dadf6571b33e89a68611824781673e0",
+  "usage": {
+    "input_tokens": 19093,
+    "cached_input_tokens": 8320,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 188,
+    "reasoning_output_tokens": 13
+  },
+  "review": {
+    "support": 2,
+    "logic": 2,
+    "contribution": 2,
+    "style": 2,
+    "errors": [],
+    "strength": "稿件通过比较危机比喻涵盖的人群与后续收费、拨款措施指向的行动主体，揭示了两篇演说如何在共同动员中分配不同责任，并借双方对技术才智的肯定检验了这一解释。",
+    "revision": "建议将讨论中“随后两句明确承诺的都是研究资助”改为“随后两句分别承诺加强研究和资助研究”，保留第45段两种行动的区别，再结合第44段的投资倡议说明为何将政府视为主要行动主体。"
+  },
+  "seconds": 44.07
+}

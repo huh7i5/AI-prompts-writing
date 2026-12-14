@@ -1,0 +1,23 @@
+{
+  "model": "gpt-6.3-astra",
+  "effort": "medium",
+  "prompt_sha256": "98e8d88bcfddd82dc6f4e075b5cdadc906f8b181b528a04af3476b15cee97312",
+  "draft_sha256": "e26aaf1fe46c826300ffa1c030ec7e36f447b0e24bbed02aca0206a9a4f52b56",
+  "usage": {
+    "input_tokens": 18934,
+    "cached_input_tokens": 8320,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 249,
+    "reasoning_output_tokens": 77
+  },
+  "review": {
+    "support": 2,
+    "logic": 2,
+    "contribution": 2,
+    "style": 2,
+    "errors": [],
+    "strength": "文章区分了卡特用独自驾车唤起自我审视与按车辆大小和动力要求车主多付费的不同依据，并借小布什的进口替代目标说明燃料来源可以改变而消费总量未必下降，使公众责任的比较具有可检验的文本依据。",
+    "revision": "建议将摘要和结果中研究者承担技术开发任务的表述明确标为根据研发资助承诺作出的推断，并进一步区分演说直接指明的出资主体与未明确指名的执行主体。"
+  },
+  "seconds": 25.99
+}

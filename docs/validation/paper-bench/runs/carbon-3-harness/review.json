@@ -1,0 +1,23 @@
+{
+  "model": "gpt-6.3-astra",
+  "effort": "medium",
+  "prompt_sha256": "d8256b1c82a71a9aaba5f2a890a9fcf8368c4f8ee6c9701fcadc9c968cea1ae6",
+  "draft_sha256": "4f8fff4e6440a98a674f54801c6baf8c32855f058bbc3f1419089028a94adadf",
+  "usage": {
+    "input_tokens": 18198,
+    "cached_input_tokens": 8320,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 246,
+    "reasoning_output_tokens": 85
+  },
+  "review": {
+    "support": 2,
+    "logic": 2,
+    "contribution": 2,
+    "style": 2,
+    "errors": [],
+    "strength": "以2000年的反例揭示有向差下降与绝对差缩小的区别，并通过2010年和2022年的跨年比较说明缩小量与缩小比例会给出相反的排序。",
+    "revision": "建议在讨论中明确指出两种口径的跨年端点增量之差与两个年份缩小量之差均为196.233 Mt CO₂，且二者在代数上等价，以免读者将其视为两项独立证据。"
+  },
+  "seconds": 22.14
+}

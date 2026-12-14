@@ -138,7 +138,7 @@ def markdown(report):
         title = f'{LABELS[row["case"]]} · {LABELS[row["arm"]]} · 第 {row["trial"]} 次'
         issues = list(s["issues"])
         if not 2200 <= s["han_chars"] <= 3000:
-            issues.append(f'正文 {s["han_chars"]} 字，超出目标范围')
+            issues.append(f'正文 {s["han_chars"]} 字，未落在 2200 至 3000 字的目标范围内')
         for problem in issues:
             notes.append(f'- [{title}]({path}/{row["selected"]})　{problem}')
         for found in row["error_quotes_found"]:

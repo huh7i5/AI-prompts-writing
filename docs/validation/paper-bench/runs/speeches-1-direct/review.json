@@ -1,0 +1,23 @@
+{
+  "model": "gpt-6.3-astra",
+  "effort": "medium",
+  "prompt_sha256": "d6424fe18e33325c9fc70fdf6b7d07a777e5a1438fcd44e7be31dbc3631d4eca",
+  "draft_sha256": "f1e7f09885f4a18a74082cbf60de2b554fdffdbca0790dbf5cca928bf51ab310",
+  "usage": {
+    "input_tokens": 19177,
+    "cached_input_tokens": 8320,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 196,
+    "reasoning_output_tokens": 21
+  },
+  "review": {
+    "support": 2,
+    "logic": 2,
+    "contribution": 2,
+    "style": 2,
+    "errors": [],
+    "strength": "稿件区分了卡特用乘员人数呈现浪费与用车辆特征分配额外负担的不同做法，并通过小布什研究资助承诺的执行权限，揭示了共同认领能源问题与具体承担行动义务之间的差别。",
+    "revision": "建议将“‘We must also change’一度把所有听众都包括进来”改为对包容性读法的审慎表述，因为前一段的公共投资承诺也支持将此处的第一人称复数理解为政府一方。"
+  },
+  "seconds": 31.32
+}

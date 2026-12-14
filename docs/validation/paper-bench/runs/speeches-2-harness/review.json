@@ -1,0 +1,23 @@
+{
+  "model": "gpt-6.3-astra",
+  "effort": "medium",
+  "prompt_sha256": "4efbdcff1053fc3f2048dc951a4ec60a433e271e96ed9a146b64899f6069c4b7",
+  "draft_sha256": "501d6a1c9fe247856f4389df897c0d1439da9bda7d52efec68801aaa30d1622c",
+  "usage": {
+    "input_tokens": 19122,
+    "cached_input_tokens": 8320,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 179,
+    "reasoning_output_tokens": 11
+  },
+  "review": {
+    "support": 2,
+    "logic": 2,
+    "contribution": 2,
+    "style": 2,
+    "errors": [],
+    "strength": "文章通过细读共同义务之后的具体措施，区分了公众被纳入国家目标与公众被赋予当下可履行的义务，并用两位总统都重视技术的反向证据限定这一发现。",
+    "revision": "建议将“卡特怎样改变了判断短缺的日常依据”改为“卡特怎样把听众的注意力从短缺是否可感转向日常浪费是否可见”，因为房屋散热能够说明节能潜力，却不足以证明能源短缺。"
+  },
+  "seconds": 22.1
+}
