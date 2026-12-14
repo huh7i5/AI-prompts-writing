@@ -72,7 +72,7 @@ PROVIDER_PRESETS: dict[str, dict[str, Any]] = {
         "base_url": "",
         "default_model": "",
         "models": [],
-        "env_key": "OPENAI_API_KEY",
+        "env_key": "",
         "cors_friendly": False,
     },
 }
@@ -167,9 +167,9 @@ class ProviderConfig:
         tool_model = str(payload.get("tool_model") or "").strip()
 
         api_key = str(payload.get("api_key") or "").strip()
-        if not api_key:
-            env_name = str(preset.get("env_key") or "OPENAI_API_KEY")
-            api_key = os.environ.get(env_name, "") or os.environ.get("DEEPSEEK_API_KEY", "") or os.environ.get("OPENAI_API_KEY", "")
+        # Never reuse another provider's credential or send a preset key to an edited endpoint.
+        if not api_key and preset.get("env_key") and base_url == preset.get("base_url"):
+            api_key = os.environ.get(preset["env_key"], "").strip()
         if provider == "ollama" and not api_key:
             api_key = "ollama-local"
 

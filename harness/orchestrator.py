@@ -174,6 +174,7 @@ class WritingHarnessOrchestrator:
         save_to_workspace: bool = False,
         previous_run_id: str = "",
         abort_event: threading.Event | None = None,
+        chapter_context: str | None = None,
     ) -> Iterator[dict[str, Any]]:
         """Yield shared-protocol SSE events: {'event': ..., 'data': {...}}."""
         client = OpenAICompatClient(provider_cfg)
@@ -242,8 +243,9 @@ class WritingHarnessOrchestrator:
         user_content = assembled_prompt.strip()
         if any(part not in user_content for part in source_text.strip().split("\n\n")):
             user_content += f"\n\n=== Source material ===\n{source_text.strip()}"
-        if ctx.get("summary_markdown"):
-            user_content = f"=== Active Workspace Context ===\n{ctx['summary_markdown']}\n\n=== Task Prompt ===\n{user_content}"
+        summary = ctx.get("summary_markdown") if chapter_context is None else chapter_context
+        if summary:
+            user_content = f"=== Active Workspace Context ===\n{summary}\n\n=== Task Prompt ===\n{user_content}"
 
         messages: list[dict[str, str]] = [
             {"role": "system", "content": sys_prompt},

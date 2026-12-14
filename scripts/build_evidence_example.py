@@ -29,7 +29,12 @@ def prepare(ws, timestamp):
     if any(ws.iterdir()):
         raise ValueError("Please select a new, empty workspace.")
     for source, target in [(DAY, "02_evidence/day.csv"), (STUDY / "hour.csv.gz", "02_evidence/hour.csv.gz"),
+                           (STUDY / "day-results.json", "02_evidence/day-results.json"),
                            (STUDY / "hour-results.json", "02_evidence/hour-results.json"),
+                           (STUDY / "monthly-contrasts.png", "04_drafts/monthly-contrasts.png"),
+                           (STUDY / "hour-profiles.png", "04_drafts/hour-profiles.png"),
+                           (STUDY / "README.md", "04_drafts/README.md"),
+                           (STUDY / "sources.md", "04_drafts/sources.md"),
                            (STUDY / "sources.json", LITERATURE), (STUDY / "claims.json", CLAIMS),
                            (STUDY / "paper.md", "04_drafts/paper.md")]:
         (ws / target).parent.mkdir(exist_ok=True)

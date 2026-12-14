@@ -24,6 +24,7 @@ from pathlib import Path
 from typing import Any
 
 from harness import __version__, evidence_store
+from harness.chapters import ChapterConflict, ChapterFlow
 from harness.config import PROVIDER_PRESETS, REPO_ROOT, ProviderConfig
 from harness.orchestrator import WritingHarnessOrchestrator
 from harness.providers import OpenAICompatClient, ProviderError
@@ -48,6 +49,7 @@ class HarnessHTTPServer(ThreadingHTTPServer):
         self.docs_dir = (docs_dir or (REPO_ROOT / "docs")).resolve()
         self.session_token = session_token or secrets.token_hex(24)
         self.runtime = WorkspaceToolRuntime(self.workspace)
+        self.chapters = ChapterFlow(self.workspace, max_auto_fix_rounds=max_auto_fix_rounds)
         self.orchestrator = WritingHarnessOrchestrator(self.workspace, max_auto_fix_rounds=max_auto_fix_rounds)
 
 
@@ -168,6 +170,35 @@ class HarnessRequestHandler(BaseHTTPRequestHandler):
         else:
             self._send_json(200, data)
 
+    def _chapters(self, mode, body=None):
+        if not self._valid_token():
+            self._send_json(403, {"error": "Missing or invalid X-Harness-Token"})
+            return
+        try:
+            if body is None:
+                result = self.srv.chapters.status(mode)
+            else:
+                action = body.get("action")
+                if action not in ("check", "write", "recheck", "accept", "export"):
+                    raise ValueError("Unknown chapter operation")
+                result = self.srv.chapters.step(
+                    action, mode=mode, chapter_id=body.get("chapter_id", ""),
+                    version=body.get("version"), provider_config=body.get("provider_config"),
+                    lang=body.get("lang") or "zh",
+                )
+        except FileNotFoundError:
+            self._send_json(404, {"error": "Manuscript or outline not found."})
+        except WorkspaceSandboxError:
+            self._send_json(403, {"error": "Invalid workspace path."})
+        except ChapterConflict as exc:
+            self._send_json(409, {"error": str(exc)})
+        except ValueError as exc:
+            self._send_json(400, {"error": str(exc)[:320]})
+        except (KeyError, IndexError, TypeError, AttributeError, OSError):
+            self._send_json(400, {"error": "无法读取章节或材料，请核对工作区文件。 / Check the local chapter files."})
+        else:
+            self._send_json(200, result)
+
     def do_GET(self) -> None:
         if not self._allowed_origin():
             self._send_json(HTTPStatus.FORBIDDEN, {"error": "Disallowed Host or Origin"})
@@ -196,6 +227,9 @@ class HarnessRequestHandler(BaseHTTPRequestHandler):
                 },
             )
             return
+
+        if path == "/api/chapters":
+            return self._chapters(urllib.parse.parse_qs(parsed.query).get("mode", ["paper"])[0])
 
         if path.startswith("/api/evidence"):
             return self._evidence(path)
@@ -262,6 +296,9 @@ class HarnessRequestHandler(BaseHTTPRequestHandler):
         except Exception as exc:
             self._send_json(HTTPStatus.BAD_REQUEST, {"error": f"Invalid JSON body: {exc}"})
             return
+
+        if path == "/api/chapters":
+            return self._chapters(body.get("mode", "paper"), body)
 
         if path.startswith("/api/evidence"):
             return self._evidence(path, body)
