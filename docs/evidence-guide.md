@@ -1,5 +1,21 @@
 # 论文里的这句话，依据在哪里？
 
+## 先看一句话的意思对不对
+
+本地分章核对和新建的证据记录会提示几种常见的混淆，例如把“差距改变了多少”当成“现在相差多少”。提示要由作者复核。想让独立读者逐句检查，准备一份 Markdown 正文和一份相关的原文或结果。先用下面的命令在本地生成问题，两个输入文件都由你指定。
+
+```sh
+python -X utf8 -m harness.meaning --draft paper.md --evidence sources.md --out questions.txt
+```
+
+把 `questions.txt` 的完整内容交给读者，按里面的格式把回答保存为 `answers.json`。不要发出未获授权的材料。导入会核对原句编号和摘录，漏答、复用另一版材料的回答、凭空补写原文都会报错。
+
+```sh
+python -X utf8 -m harness.meaning --draft paper.md --evidence sources.md --answers answers.json --out report.json
+```
+
+也可以在第一条命令末尾加 `--live --model 模型名`，将输出改成新的 `report.json`。此时通过已登录的 Codex CLI 发送材料和每批最多 10 条正文，消耗额度。建议先选一节，配上相关材料。只检查正文片段，跳过标题、代码围栏、以竖线开头的表格行和参考文献。句内缩写和复杂排版可能使分句不准。摘要里的推断、数字单位和证据范围仍需作者审读。[看一次实际测试](validation/meaning/README.md)
+
 ## 先用样稿核对两句话
 
 [打开共享单车样稿](https://huh7i5.github.io/AI-prompts-writing/builder/?task=6.2&evidence=sample)。也可以在工作台选 **6.2** 或 **7.4**，进入「直接运行」→「打开样稿」。看样稿无需密钥，也不用点「运行并质检」。

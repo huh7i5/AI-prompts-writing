@@ -117,7 +117,7 @@ class PaperBenchTests(unittest.TestCase):
                 self.assert_failed_without_draft(call, code)
 
     def test_missing_cli_is_recorded_without_launching_a_process(self):
-        with patch.object(bench.shutil, "which", return_value=None), patch.object(bench.subprocess, "run") as run:
+        with patch("harness.readonly_model.shutil.which", return_value=None), patch.object(bench.subprocess, "run") as run:
             self.assert_failed_without_draft(Mock(side_effect=bench.call_codex), "cli_unavailable")
             run.assert_not_called()
 

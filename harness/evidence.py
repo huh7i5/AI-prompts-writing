@@ -9,6 +9,7 @@ import re
 from difflib import SequenceMatcher
 from pathlib import Path
 
+from harness.claim_flags import warning
 from harness.retrieval import PassageIndex, compare
 from harness.tools import SCRIPT_PATHS
 
@@ -289,7 +290,7 @@ def build(rt, text: str, run_id: str, *, subject="draft", draft_sha256=None):
             continue
         claim = claims.get(sentence) or {}
         cited = list(dict.fromkeys(CITE.findall(sentence) + (claim.get("bound_literature_ref_ids") or [])))
-        if not cited and not claim and not (chunks and re.search(r"\d", sentence)):
+        if not cited and not claim and not (chunks and re.search(r"\d", sentence)) and not warning(sentence):
             continue
         for ref in cited or [None]:
             if ref and ref not in scoped:
@@ -318,6 +319,12 @@ def build(rt, text: str, run_id: str, *, subject="draft", draft_sha256=None):
             elif not hits and index_status == "OK" and ref:
                 row["reason"] = "索引中没有匹配这条引文的片段。"
             links.append(row)
+    for row in links:
+        hint = warning(row["sentence"])
+        if hint and row["status"] in {"pending", "insufficient", "supports"}:
+            if row["status"] == "supports":
+                row["status"] = "pending"
+            row["reason"] = hint + " " + row["reason"]
     return dict(schema_version=1, run_id=run_id, revision=0, subject=subject,
                 draft_sha256=draft_sha256 or digest(text.encode()), subject_sha256=digest(text.encode()),
                 index_status=index_status, links=links)

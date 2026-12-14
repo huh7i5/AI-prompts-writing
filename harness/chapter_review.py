@@ -6,6 +6,7 @@ from collections import Counter
 from difflib import SequenceMatcher
 
 from harness import chapter_inputs, evidence
+from harness.claim_flags import warning
 from harness.config import ProviderConfig
 from harness.orchestrator import WritingHarnessOrchestrator
 
@@ -109,6 +110,11 @@ def check(rt, section, mode, text, changes, confirmation=False):
 
     if confirmation:
         flag("SAMPLE_CONFLICT", "出现不同的样本量，请核对各自的范围。")
+    for sentence, offset in evidence.sentences(text):
+        hint = warning(sentence)
+        if hint:
+            line = text.count("\n", 0, offset) + 1
+            flag("CHECK_MEASURE", f"第 {line} 行 {hint} {sentence[:160]}")
     if not text[len(section["heading"]):].strip():
         flag("EMPTY_SECTION", "章节缺少正文。", stop=True)
     if re.search(r"\[(?:待补|待作者确认|TBD|AUTHOR CONFIRMATION REQUIRED)", text, re.I):

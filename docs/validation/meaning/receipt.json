@@ -1,0 +1,13 @@
+{
+  "model": "gpt-6.2-sol",
+  "prompt_sha256": "ae9c74fb1302659133f7ca1f90c6d4f1242bd55a0a74745f207e295d846ed3c7",
+  "response_sha256": "dccc93bee533cac5029f26daff28a7e3c35897493786f417eae8d1f692d84d8a",
+  "usage": {
+    "input_tokens": 16904,
+    "cached_input_tokens": 10112,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 1781,
+    "reasoning_output_tokens": 65
+  },
+  "seconds": 49.79
+}
