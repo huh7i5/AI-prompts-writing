@@ -1,0 +1,114 @@
+{
+  "status": "OK",
+  "reason": "题录仅供查找原文，引用前请核实内容。",
+  "candidates": [
+    {
+      "title": "Consumption-based emission accounting for Chinese cities",
+      "year": 2016,
+      "doi": "10.1016/j.apenergy.2016.06.094",
+      "polarity_tag": "PRIMARY_QUERY",
+      "sources_matched": [
+        "openalex"
+      ]
+    },
+    {
+      "title": "Producer cities and consumer cities: Using production- and consumption-based carbon accounts to guide climate action in China, the UK, and the US",
+      "year": 2017,
+      "doi": "10.1016/j.jclepro.2017.12.139",
+      "polarity_tag": "PRIMARY_QUERY",
+      "sources_matched": [
+        "openalex"
+      ]
+    },
+    {
+      "title": "Consumption- Versus Production-Based Emission Policies",
+      "year": 2014,
+      "doi": "10.1146/annurev-resource-100913-012342",
+      "polarity_tag": "PRIMARY_QUERY",
+      "sources_matched": [
+        "openalex"
+      ]
+    },
+    {
+      "title": "Socioeconomic Drivers of Greenhouse Gas Emissions in the United States",
+      "year": 2016,
+      "doi": "10.1021/acs.est.6b00872",
+      "polarity_tag": "PRIMARY_QUERY",
+      "sources_matched": [
+        "openalex"
+      ]
+    },
+    {
+      "title": "Change in production-based and demand-based CO2 emissions, OECD/BRIICS: 1995-2005: Panel B - Trade balance (production -consumption) in CO2 emissions as % of global CO2 emissions",
+      "year": 2012,
+      "doi": "10.1787/888932570449",
+      "polarity_tag": "PRIMARY_QUERY",
+      "sources_matched": [
+        "crossref"
+      ]
+    },
+    {
+      "title": "Figure 0.3. Production- and consumption-based carbon emissions, 2008",
+      "year": 2012,
+      "doi": "10.1787/888932561823",
+      "polarity_tag": "PRIMARY_QUERY",
+      "sources_matched": [
+        "crossref"
+      ]
+    },
+    {
+      "title": "Figure 10A.1. Production-based and consumption-based CO2 emissions",
+      "year": 2011,
+      "doi": "10.1787/888932493423",
+      "polarity_tag": "PRIMARY_QUERY",
+      "sources_matched": [
+        "crossref"
+      ]
+    },
+    {
+      "title": "Figure 1.6. Per capita production and consumption-based CO2 emissions",
+      "year": 2014,
+      "doi": "10.1787/888932980203",
+      "polarity_tag": "PRIMARY_QUERY",
+      "sources_matched": [
+        "crossref"
+      ]
+    },
+    {
+      "title": "Commercial buildings decarbonization: Benchmarks and strategies for the United States sustainable commercial construction",
+      "year": 2025,
+      "doi": "10.1016/j.scs.2025.106324",
+      "polarity_tag": "COUNTER_OR_ALT_QUERY",
+      "sources_matched": [
+        "openalex"
+      ]
+    },
+    {
+      "title": "Embodied Carbon Emissions of the Residential Building Stock in the United States and the Effectiveness of Mitigation Strategies",
+      "year": 2022,
+      "doi": "10.3390/cli10100135",
+      "polarity_tag": "COUNTER_OR_ALT_QUERY",
+      "sources_matched": [
+        "openalex"
+      ]
+    },
+    {
+      "title": "Production-network embedding and embodied carbon–energy footprints in semiconductor supply chains: An MRIO scenario analysis of Taiwan, Japan, and the United States",
+      "year": 2026,
+      "doi": "10.21203/rs.3.rs-10480163/v1",
+      "polarity_tag": "COUNTER_OR_ALT_QUERY",
+      "sources_matched": [
+        "crossref"
+      ]
+    },
+    {
+      "title": "Research on Embodied Carbon Emission in Sino-Korea Trade based on MRIO Model",
+      "year": 2021,
+      "doi": "10.35611/jkt.2021.25.2.58",
+      "polarity_tag": "COUNTER_OR_ALT_QUERY",
+      "sources_matched": [
+        "crossref"
+      ]
+    }
+  ]
+}

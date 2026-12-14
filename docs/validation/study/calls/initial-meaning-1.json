@@ -1,0 +1,16 @@
+{
+  "text": "[\n  {\n    \"id\": \"7365b3a077561dc8\",\n    \"relation\": \"supports\",\n    \"quote\": \"本研究从 Our World in Data 处理的全球碳预算数据中摘取中国和美国在 2000、2010、2022 年的观测。\",\n    \"reason\": \"表中列出中美三个指定年份的领土排放量和消费排放量，逐年按两种口径分别计算中国减美国，即可比较年度总量差距的变化。\"\n  },\n  {\n    \"id\": \"767f5974c2b76289\",\n    \"relation\": \"supports\",\n    \"quote\": \"差额 = consumption_co2 − co2。\",\n    \"reason\": \"用中国差额减去美国差额，三个年份依次得到 −410.751−206.914＝−617.665、−1368.569−224.406＝−1592.975、−1284.162−505.046＝−1789.208 Mt CO₂，三项变化量均非零。\"\n  },\n  {\n    \"id\": \"11b7f6b1fc2f3a4b\",\n    \"relation\": \"supports\",\n    \"quote\": \"| China / 2000 | 3248.154 | 3658.905 | -410.751 |\",\n    \"reason\": \"2000 年中国排放量在两种口径下均低于美国，绝对差距由 2360.199 增至 2977.864 Mt CO₂，2010 年由 3022.393 降至 1429.418 Mt CO₂，2022 年由 6629.027 降至 4839.819 Mt CO₂。\"\n  },\n  {\n    \"id\": \"7f16d4dffe7ac42e\",\n    \"relation\": \"supports\",\n    \"quote\": \"两项指标与差额的单位均为 Mt CO₂。\",\n    \"reason\": \"按中国减美国计算，改用消费口径后，2000 年有符号差距由 −2360.199 变为 −2977.864，2010 年由 3022.393 变为 1429.418，2022 年由 6629.027 变为 4839.819，分别减少 617.665、1592.975 和 1789.208 Mt CO₂。\"\n  },\n  {\n    \"id\": \"dd7f7e75996c2643\",\n    \"relation\": \"supports\",\n    \"quote\": \"| country / year | consumption_co2 | co2 | 差额 |\",\n    \"reason\": \"中国减美国的差距在 2000 年由 −2360.199 变为 −2977.864 Mt CO₂，在 2010 年由 3022.393 变为 1429.418 Mt CO₂，在 2022 年由 6629.027 变为 4839.819 Mt CO₂，各年符号均保持不变，仅 2000 年的绝对值增大。\"\n  }\n]",
+  "receipt": {
+    "model": "gpt-6.2-astra",
+    "prompt_sha256": "58cefca9236ec6b7e5bbcd20ac0b45710e8ac8374f52a5868594befe0852bc14",
+    "response_sha256": "419a19959ab7ae52365ecd6cbbd7b2ebc5400adc346155200fd789109cca818e",
+    "usage": {
+      "input_tokens": 16568,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 725,
+      "reasoning_output_tokens": 41
+    },
+    "seconds": 26.37
+  }
+}

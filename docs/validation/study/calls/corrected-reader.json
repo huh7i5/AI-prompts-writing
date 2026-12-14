@@ -1,0 +1,16 @@
+{
+  "text": "{\n  \"findings\": [],\n  \"challenge\": \"美国2022年的国别口径差比2010年高280.640 Mt CO₂，即使进口和出口隐含排放量都下降，只要出口降幅比进口降幅多出这一数额，仍会得到相同结果，判别这一解释需要两年的进出口分项数据。\",\n  \"strength\": \"稿件区分了有符号差距和绝对差距：2000年改用消费口径后，中国减美国的差距由−2360.199变为−2977.864 Mt CO₂，两国排放量的绝对差距因此扩大617.665 Mt CO₂。\"\n}",
+  "receipt": {
+    "model": "gpt-6.2-astra",
+    "prompt_sha256": "47d4e282e3f189642a7eb7fb7df516daa13886f2cfaa3129d44b9f5735fae947",
+    "response_sha256": "89c4cfb3568b3b3c927d6fe5368f807f0e772142239c90f69423f99d1db7c382",
+    "usage": {
+      "input_tokens": 18892,
+      "cached_input_tokens": 4736,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 189,
+      "reasoning_output_tokens": 31
+    },
+    "seconds": 18.2
+  }
+}

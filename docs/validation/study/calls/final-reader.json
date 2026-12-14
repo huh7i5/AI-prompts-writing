@@ -1,0 +1,16 @@
+{
+  "text": "{\n  \"findings\": [\n    {\n      \"quote\": \"同期，美国的国别口径差从206.914 Mt CO₂增至505.046 Mt CO₂，上调幅度增加280.640 Mt CO₂。\",\n      \"evidence\": \"| United States / 2010 | 5888.891 | 5664.485 | 224.406 |\",\n      \"kind\": \"contradiction\",\n      \"reason\": \"206.914 Mt CO₂是2000年的差额，2010年的差额为224.406 Mt CO₂，故截至2022年的增量为505.046 − 224.406 = 280.640 Mt CO₂。\",\n      \"revision\": \"同期，美国的国别口径差从224.406 Mt CO₂增至505.046 Mt CO₂，上调幅度增加280.640 Mt CO₂。\"\n    }\n  ],\n  \"challenge\": \"美国国别口径差的增量也可能出现在进出口隐含排放均下降、但出口降幅更大的情形下，区分这些解释需要2010年和2022年的进出口分项数据。\",\n  \"strength\": \"稿件区分了有符号差距与绝对差距，准确指出2000年改用消费端核算后，中国减美国的差距由−2360.199变为−2977.864 Mt CO₂，两国的绝对差距因此扩大617.665 Mt CO₂。\"\n}",
+  "receipt": {
+    "model": "gpt-6.2-astra",
+    "prompt_sha256": "52becdb0f229e52c269aca386481305f974da923a74ee66eb0276fe151b24d69",
+    "response_sha256": "ddc7df2845343638b16f148e57a07498b8eae1f9484b85d2b89351bb03c22f6c",
+    "usage": {
+      "input_tokens": 18894,
+      "cached_input_tokens": 4736,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 322,
+      "reasoning_output_tokens": 0
+    },
+    "seconds": 18.57
+  }
+}

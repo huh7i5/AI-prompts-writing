@@ -1,0 +1,16 @@
+{
+  "text": "{\n  \"findings\": [],\n  \"challenge\": \"2022年美国国别口径差比2010年增加280.640 Mt CO₂，究竟是进口隐含排放增加、出口隐含排放减少，还是两者共同变化所致，需要两年的进出口分项数据才能区分。\",\n  \"strength\": \"稿件保留了2000年的负号，准确指出中国减美国的差距从−2360.199降至−2977.864 Mt CO₂，对应的绝对差距反而扩大617.665 Mt CO₂。\"\n}",
+  "receipt": {
+    "model": "gpt-6.2-astra",
+    "prompt_sha256": "799a6919ebba9db13d7697ebb5370187bbc63aa77984399190f14f5637a93490",
+    "response_sha256": "5b642207113aa24b3b8ce1b3fb5e197f7dbfaa7448574160789f4bf2a088d3b6",
+    "usage": {
+      "input_tokens": 18403,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 145,
+      "reasoning_output_tokens": 11
+    },
+    "seconds": 17.38
+  }
+}

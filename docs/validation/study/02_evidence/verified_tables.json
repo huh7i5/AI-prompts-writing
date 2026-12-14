@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "tables": [
+    {
+      "name": "配对指标差额",
+      "key": "country / year",
+      "numeric": [
+        "consumption_co2",
+        "co2",
+        "差额"
+      ],
+      "required": true,
+      "rows": [
+        {
+          "country / year": "China / 2000",
+          "consumption_co2": "3248.154",
+          "co2": "3658.905",
+          "差额": "-410.751"
+        },
+        {
+          "country / year": "China / 2010",
+          "consumption_co2": "7318.309",
+          "co2": "8686.878",
+          "差额": "-1368.569"
+        },
+        {
+          "country / year": "China / 2022",
+          "consumption_co2": "10410.851",
+          "co2": "11695.013",
+          "差额": "-1284.162"
+        },
+        {
+          "country / year": "United States / 2000",
+          "consumption_co2": "6226.018",
+          "co2": "6019.104",
+          "差额": "206.914"
+        },
+        {
+          "country / year": "United States / 2010",
+          "consumption_co2": "5888.891",
+          "co2": "5664.485",
+          "差额": "224.406"
+        },
+        {
+          "country / year": "United States / 2022",
+          "consumption_co2": "5571.032",
+          "co2": "5065.986",
+          "差额": "505.046"
+        }
+      ]
+    }
+  ]
+}

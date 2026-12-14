@@ -1,0 +1,16 @@
+{
+  "text": "{\n  \"question\": \"在中美两国两种核算口径均有数据的共同年份内，从生产端核算改为消费端核算后，中国与美国的年度二氧化碳排放总量差距（中国减美国）如何变化？\",\n  \"query\": \"中国 美国 消费端碳排放 生产端碳排放 排放差距 国际贸易隐含碳净转移\",\n  \"counter\": \"中美碳排放差距 第三国贸易 全球供应链 能源结构 碳排放强度 多区域投入产出模型不确定性\",\n  \"search\": \"(China AND \\\"United States\\\") AND \\\"consumption-based emissions\\\" AND \\\"production-based emissions\\\" AND \\\"emission transfers\\\"\",\n  \"alternative\": \"(China AND \\\"United States\\\") AND \\\"embodied carbon\\\" AND (\\\"third-country trade\\\" OR \\\"carbon intensity\\\" OR \\\"MRIO uncertainty\\\")\",\n  \"limits\": \"仅按国家和年份匹配两国的 consumption_co2 与 co2，逐年计算消费端中美差距减去生产端中美差距，单位为 Mt CO₂，结果保留三位小数。共同年份、变化方向和幅度均待核实。国家总量的口径差反映各国与全球贸易相关的排放净转移，无法据此识别中美双边转移量或判定因果关系。Peters 等（2011）的研究期为1990—2008年，其结论不能直接外推至后续年份。\"\n}",
+  "receipt": {
+    "model": "gpt-6.3-astra",
+    "prompt_sha256": "8494c0ec6e1ee6c985490a99940ef38636710a6979db8a224225564c575d3e4b",
+    "response_sha256": "c3e9beb53b948a2c3bc0b4b4fffadbe6197c72831699b7c4f6bd3dd05b52ee7d",
+    "usage": {
+      "input_tokens": 13535,
+      "cached_input_tokens": 8320,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 345,
+      "reasoning_output_tokens": 0
+    },
+    "seconds": 19.51
+  }
+}
