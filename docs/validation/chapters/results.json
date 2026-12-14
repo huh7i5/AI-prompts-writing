@@ -1,0 +1,92 @@
+{
+  "paper_sha256": "406fcfb77d70541bd9933f07999f04a5baef8b9e0274287ba82de4f23d40510c",
+  "model_api_calls": 0,
+  "interrupted_on": "2　数据与方法",
+  "resumed_checks": 6,
+  "preserved_checks": 2,
+  "export_sha256": "7f0ed2c8b22b8547e88077c376b7ca02e371d70140e631dea9a263d737272e3d",
+  "export_requests_before_change": 2,
+  "verified_figures": 2,
+  "verified_table_rows": 13,
+  "changed_field": "02_evidence/hour-results.json#/six_hour_days/periods/both_windows/registered/working_minus_nonworking",
+  "original": 1232.2971453667105,
+  "test_value": -1232.2971453667105,
+  "export_blocked_after_change": true,
+  "chapters": [
+    {
+      "title": "摘要",
+      "claims": [
+        "C01",
+        "C02",
+        "C04"
+      ],
+      "rechecked": true,
+      "status": "blocked",
+      "check": "BLOCKED"
+    },
+    {
+      "title": "1　引言",
+      "claims": [],
+      "rechecked": false,
+      "status": "ready",
+      "check": "PASS"
+    },
+    {
+      "title": "2　数据与方法",
+      "claims": [
+        "C03"
+      ],
+      "rechecked": false,
+      "status": "ready",
+      "check": "PASS"
+    },
+    {
+      "title": "3　结果",
+      "claims": [
+        "C01",
+        "C02",
+        "C03",
+        "C04"
+      ],
+      "rechecked": true,
+      "status": "blocked",
+      "check": "BLOCKED"
+    },
+    {
+      "title": "4　讨论",
+      "claims": [
+        "C01",
+        "C02",
+        "C03",
+        "C04"
+      ],
+      "rechecked": true,
+      "status": "blocked",
+      "check": "BLOCKED"
+    },
+    {
+      "title": "5　结论",
+      "claims": [
+        "C02",
+        "C04"
+      ],
+      "rechecked": true,
+      "status": "blocked",
+      "check": "BLOCKED"
+    },
+    {
+      "title": "数据与复现",
+      "claims": [],
+      "rechecked": false,
+      "status": "ready",
+      "check": "PASS"
+    },
+    {
+      "title": "参考文献",
+      "claims": [],
+      "rechecked": false,
+      "status": "ready",
+      "check": "PASS"
+    }
+  ]
+}
