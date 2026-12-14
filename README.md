@@ -73,6 +73,8 @@
 
 分章演示为只读预览。[用自己的稿件试](docs/chapter-guide.md) · [查看两章试写记录](docs/validation/chapters/README.md)
 
+**只有一个想法，怎么写到返修稿？** [跟着中美碳排放案例走一遍](docs/validation/study/README.md) · [用自己的材料写](docs/study-guide.md)
+
 <a id="lifecycle"></a>
 
 ## 写作流程

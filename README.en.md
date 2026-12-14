@@ -73,6 +73,8 @@ To generate an edit in the workbench, select **Run AI** and configure your own m
 
 Both demos open without a key. The chapter preview shows saved progress. The paper and guides are in Chinese. [Local setup](docs/chapter-guide.md) · [Two sections drafted from an outline](docs/validation/chapters/README.md)
 
+**From a rough idea to a revised paper.** [Follow the China–US emissions case](docs/validation/study/README.md) · [Run the study with your own materials](docs/study-guide.md) (Chinese)
+
 <a id="lifecycle"></a>
 
 ## Research and writing workflow
