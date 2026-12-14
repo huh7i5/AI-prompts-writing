@@ -10,7 +10,7 @@ import json
 import threading
 import time
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any, Callable, Iterator
 
 from harness.config import ProviderConfig, estimate_cost
 from harness.context_builder import build_workspace_context
@@ -155,10 +155,12 @@ def _gate_score(gate_res: dict[str, Any]) -> tuple[int, int]:
 class WritingHarnessOrchestrator:
     """Runs deterministic pre-checks, streamed LLM execution, gate verification, isolated auto-fix & rollback."""
 
-    def __init__(self, workspace: Path, *, max_auto_fix_rounds: int = 2) -> None:
+    def __init__(self, workspace: Path, *, max_auto_fix_rounds: int = 2,
+                 client_factory: Callable[[ProviderConfig], Any] | None = None) -> None:
         self.workspace = workspace.resolve()
         self.runtime = WorkspaceToolRuntime(self.workspace)
         self.max_auto_fix_rounds = max(0, min(3, max_auto_fix_rounds))
+        self.client_factory = client_factory
 
     def run_stream(
         self,
@@ -177,7 +179,7 @@ class WritingHarnessOrchestrator:
         chapter_context: str | None = None,
     ) -> Iterator[dict[str, Any]]:
         """Yield shared-protocol SSE events: {'event': ..., 'data': {...}}."""
-        client = OpenAICompatClient(provider_cfg)
+        client = (self.client_factory or OpenAICompatClient)(provider_cfg)
 
         # 1) Stage diagnosis & workspace context assembly
         ctx = build_workspace_context(self.workspace)
