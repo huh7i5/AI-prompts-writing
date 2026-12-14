@@ -1727,7 +1727,9 @@ Presets include general papers, journal articles in English or Chinese, Chinese 
 
 ## Have these prompts been tried?
 
-There are trial records for selected Chinese and English tasks. The other languages have only had translation checks so far. Review AI responses before using them.
+[Does the workbench help when the model and sources stay the same?](docs/validation/paper-bench/README.md) We compared 12 short papers in Chinese. One draft got every table entry right but confused the size of a gap with the change in that gap. You can inspect the drafts and rerun the checks offline.
+
+Selected Chinese and English tasks have trial records. Other languages have had translation checks only.
 
 <details>
 <summary>See trial records and sources</summary>

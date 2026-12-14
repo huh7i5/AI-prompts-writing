@@ -42,7 +42,7 @@
 | --- | --- | --- |
 | 1 · 回到原文核对 | 点击一条引用，看到它实际支持的内容 | 将现有全文索引的页码、段落、原文片段及阅读范围关联到主张编号。用同一篇真文献配一条支持句和一条相反的句子，再遮去全文。三种情况分别呈现证据、冲突和证据不足。 |
 | 2 · 分章接着写（已上线试用） | 数据更正后，知道哪些章节需要重查 | 按章保存进度。样稿中改动一个小时统计值，八部分中四处需要重查。漏登记的关联仍可能漏查。[复现中断与数据改动](chapters/README.md) · [LangGraph 持久化设计](https://docs.langchain.com/oss/python/langgraph/persistence) |
-| 3 · 验证整篇写作质量 | 了解新版本在哪类稿件上更可靠 | 留出两篇未参与调试的稿件，分别覆盖定量研究和文本研究。先固定评判标准，再让同一个模型分别直接写和经工作台写，每个条件独立跑三次。逐篇记录事实错误、漏报、误报、作者修改时间和用量。文风由读者在隐藏版本信息后比较。按论文划分开发与测试的做法参考 [HER-Bench 预印本，2026-12-06](https://arxiv.org/abs/2612.09903)，其任务来自计算机领域。 |
+| 3 · 验证整篇写作质量 | [查看 12 篇原稿、用量和漏报](paper-bench/README.md) | 两个新题各做三对试写。已完成主表复算、书目匹配和同模型匿名评审。尚需真人比较文风和记录实际修稿时间。后续用新题复测，避免将已公开的答案当成未知输入。按研究划分测试集的做法参考 [HER-Bench 预印本，2026-12-06](https://arxiv.org/abs/2612.09903)。 |
 
 决定是否增加独立审稿模型时，先看第三项里的具体错误。如果规则能定位的数字错列仍在发生，就修正数据对齐。遇到结论超出原文、替代解释遗漏这类需要判断的错误，再比较独立审稿能减少多少错误，以及增加多少成本。
 
@@ -52,6 +52,7 @@
 
 ```sh
 python -m harness.eval_runner --mode replay
+python -X utf8 -m harness.paper_report --check
 python -m unittest discover -s tests
 node --test tests/*.mjs
 python .agents/skills/ai-prompt-writing/scripts/pipeline_doctor.py selftest

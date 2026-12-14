@@ -17,6 +17,8 @@ python -X utf8 scripts/run_harness.py --workspace .scratch/bike-chapters
 
 ## 换成自己的稿件
 
+已有核对过的结果表或引文对照表，可以[让工作台按行列检查](verified-tables.md)。这一项可选，能在合并前发现负号写反、出处填错行或漏表。
+
 停止样稿服务，另建工作区 `.scratch/my-paper`。按下表保存 UTF-8 文件，路径从新工作区算起。
 
 | 手头的材料 | 保存位置 | 工作台选项 |
