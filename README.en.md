@@ -1,71 +1,112 @@
 <div align="center">
 
-<h1>🎓 AI-prompts-writing</h1>
+<p><sub><a href="README.md">简体中文</a> · <strong>English</strong> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <a href="README.pt.md">Português</a> · <a href="README.ru.md">Русский</a></sub></p>
 
-<p><strong>Open-source academic writing prompts and agent skills</strong></p>
+<a href="https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en&amp;task=6.2"><img src="assets/writing-desk.svg" alt="AI-prompts-writing · Academic writing workbench with 43 prompts, 10 stages and 9 languages" width="100%"></a>
 
-<p>Choose a task for the material you have, from a research idea to a full draft. Get concrete editing suggestions with instructions to preserve your numbers and the scope of your claims.</p>
+<p><strong>An open-source writing workbench for students and researchers</strong></p>
 
-<p><a href="README.md">简体中文</a> · <strong>English</strong> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <a href="README.pt.md">Português</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.ru.md">Русский</a></p>
-
-<p>
-  <a href="https://github.com/huh7i5/AI-prompts-writing/stargazers"><img src="https://img.shields.io/github/stars/huh7i5/AI-prompts-writing?style=flat-square" alt="GitHub Stars"></a>
-  <a href="https://github.com/huh7i5/AI-prompts-writing/forks"><img src="https://img.shields.io/github/forks/huh7i5/AI-prompts-writing?style=flat-square" alt="GitHub Forks"></a>
-  <a href="https://github.com/huh7i5/AI-prompts-writing/releases/tag/v1.0.0"><img src="https://img.shields.io/github/v/release/huh7i5/AI-prompts-writing?style=flat-square&color=1f6feb" alt="Release v1.0.0"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2ea44f?style=flat-square" alt="MIT License"></a>
-  <a href="#catalog"><img src="https://img.shields.io/badge/prompts-43_tasks-475569?style=flat-square" alt="43 Prompts"></a>
-</p>
+<p>Polish a paragraph in your usual AI chat, draft a paper section by section, or trace a claim back to its source.</p>
 
 <p>
-  <a href="https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en&amp;task=6.2"><strong>Try editing a paragraph</strong></a> ·
-  <a href="#examples">Read a full sample paper</a> ·
-  <a href="#catalog">43 Prompts</a> ·
-  <a href="#skill">Install Agent Skills</a>
+  <a href="https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en&amp;task=6.2"><strong>Workbench ↗</strong></a> ·
+  <a href="#catalog">Prompts</a> ·
+  <a href="#examples">Sample</a> ·
+  <a href="#skill">Skills</a>
 </p>
 
 </div>
 
 <a id="start"></a>
 
-## Start with one paragraph
+## What are you working on?
 
-Open the editing task, specify what you want to change, and paste your draft at the end. Copy the full prompt into the AI chat you already use. The prompt builder requires no installation or API key in copy mode. [Open the editing task](https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en&task=6.2)
+**Write your instructions first, then paste your material.** Select **Copy Prompt** and send everything to your AI chat. No installation or API key needed.
+
+<table>
+  <tr><th width="248" align="left">Stage</th><th width="640" align="left">Choose a task</th></tr>
+  <tr>
+    <td><img align="absmiddle" alt="" width="22" src="assets/desk/idea.svg">&nbsp;Topic</td>
+    <td><a href="https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en&amp;task=1.1">Compare topics</a> · <a href="https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en&amp;task=1.2">Refine a question</a></td>
+  </tr>
+  <tr>
+    <td><img align="absmiddle" alt="" width="22" src="assets/desk/books.svg">&nbsp;Reading</td>
+    <td><a href="https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en&amp;task=2.1">Find sources</a> · <a href="https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en&amp;task=2.2">Compare studies</a> · <a href="https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en&amp;task=2.3&amp;preset=review">Write a review</a></td>
+  </tr>
+  <tr>
+    <td><img align="absmiddle" alt="" width="22" src="assets/desk/data.svg">&nbsp;Draft</td>
+    <td><a href="https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en&amp;task=3.2">Outline</a> · <a href="https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en&amp;task=5.3">Introduction</a> · <a href="https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en&amp;task=5.4">Results</a></td>
+  </tr>
+  <tr>
+    <td><img align="absmiddle" alt="" width="22" src="assets/desk/draft.svg">&nbsp;Edit</td>
+    <td><a href="https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en&amp;task=6.1">Check structure</a> · <a href="https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en&amp;task=6.2">Polish a paragraph</a> · <a href="https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en&amp;task=6.3">Cut clichés</a></td>
+  </tr>
+  <tr>
+    <td><img align="absmiddle" alt="" width="22" src="assets/desk/letter.svg">&nbsp;Review</td>
+    <td><a href="https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en&amp;task=7.4">Check citations</a> · <a href="https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en&amp;task=9.2">Revise</a> · <a href="https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en&amp;task=9.3">Reply to reviewers</a></td>
+  </tr>
+</table>
 
 <details>
-<summary>See more ways to use the project and a workbench screenshot</summary>
+<summary>First time here? See the workbench and try an edit</summary>
 
-<a href="https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en">
-  <img src="assets/workbench-preview.png" alt="Academic writing workbench with task selection and a prompt editor" width="840">
-</a>
+<a href="https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en&amp;task=6.2"><img src="assets/workbench-preview.png" alt="Select a task and fill in the brief on the left, then copy your prompt on the right" width="840"></a>
 
-| Path A: Zero-Setup Web Workbench | Path B: Bring Your Own API Key (BYOK Harness) | Path C: Full-Pipeline AI Agent Skills |
-| :--- | :--- | :--- |
-| Open the [Web Workbench](https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en) or scroll to the [43 Tasks below](#catalog), copy your assembled prompt, and paste into **ChatGPT / Claude / DeepSeek / Kimi**. | Plug in your own **DeepSeek V3/R1 / SiliconFlow / OpenRouter / Kimi / Qwen / OpenAI / Ollama** API key to run our verifiable writing harness directly. | Compatible with **Claude Code / Codex / Cursor / Antigravity / OpenCode / WorkBuddy**—drop in PDFs, CSVs, rough drafts, or reviewer letters directly. |
-| **Popular one-click presets**:<br>• [Remove AI clichés](https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en&task=6.3)<br>• [Related Work synthesis](https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en&task=2.3&preset=review)<br>• [Thesis outline](https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en&task=3.2&preset=thesis)<br>• [Peer-review revision](https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en&task=9.2) | **Full Browser Engine (Zero Install, Zero Python)**: Switch to `Run AI`, paste your DeepSeek / SiliconFlow / OpenRouter key, and run **deterministic quality gates, automatic repair loops, conflict pauses, LCS diff, live CrossRef/OpenAlex DOI verification, local `.docx/.csv` import, and native Word (`.docx`) / LaTeX export** directly in your browser. | **Install all 1+4 stations in one command**:<br>`python scripts/install_skill.py install --host codex`<br>Adds live citation checks, PDF page anchoring, CSV stats/SVG charts, three-line-table Word export, and verified LaTeX/thesis adapters ([full guide](docs/agent-guide.md)). |
+1. Open [Edit a paragraph](https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en&task=6.2). Try “Make the research question in paragraph two clearer. Keep all numbers and technical terms.”
+2. Paste your introduction at the end. Remove private information before copying the full prompt into your chat.
+3. Compare the revision against your draft. Check numbers, units and citations, especially where the conclusion has changed.
 
-> **Quick tip**: Pick a task (or click **Load Sample Draft** in the workbench to preview immediately), paste your materials at the end, and send in one message. Remove personal identifiers before uploading and verify every number and citation yourself.
+To generate an edit in the workbench, select **Run AI** and configure your own model. The provider receives your material and may charge for the request.
 
 </details>
 
-<a id="why"></a>
+<a id="why"></a><a id="examples"></a>
 
-## How This Differs from Ordinary AI Chat
+## Explore a complete paper
 
-| Pain Point | Generic AI Chat | AI-prompts-writing |
-| :--- | :--- | :--- |
-| **Where to start** | Blank prompt box with guesswork | Diagnoses your writing stage from what you have and gives 3 focused edits first |
-| **Hallucinations & drift** | Fabricates DOIs, alters sample sizes, turns plans into fake results | Keeps missing results as placeholders and lists numeric conflicts side-by-side |
-| **Over-polishing** | Drops essential caveats or adds fluff to sound "less AI" | Removes clichés and hollow apologies while preserving units, terms, and scope |
+**When do the extra workday trips on Washington’s Capital Bikeshare occur?** [Read the paper](docs/examples/capital-bikeshare/paper.md) · [Reproduce the tables](docs/examples/capital-bikeshare/README.md)
 
-<a id="examples"></a>
+> On the 725 days with records for all six morning and evening hours, registered users averaged **1,232.3 more rentals** during those hours on workdays than on other days. Outside those hours, they averaged **187.1 fewer**.
 
-## Full sample paper
+- **[Trace the numbers ↗](https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en&task=6.2&evidence=sample)** · Select **1232.3** in the abstract to see the two group means. Then check whose trips the survey’s **56%** describes.
+- **[Resume a chapter review ↗](https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en&task=5.1&chapters=sample)** · Start with two sections checked. Select **Data changed** to see why one reversed sign sends four sections back for review.
 
-Capital Bikeshare rentals were higher on workdays overall. In each of the 24 months studied, registered users rented more on workdays on average, while casual users rented less. The paper uses 731 days of public records and breaks the workday differences down by time of day. All three results tables can be reproduced from the original data and scripts. [Read the paper (Chinese)](docs/examples/capital-bikeshare/paper.md) · [Data and reproduction steps](docs/examples/capital-bikeshare/README.md)
+Both demos open without a key. The chapter preview shows saved progress. The paper and guides are in Chinese. [Local setup](docs/chapter-guide.md) · [Two sections drafted from an outline](docs/validation/chapters/README.md)
 
-[Trace a claim to its source](https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en&task=6.2&evidence=sample) · Preview, no API key required. Select **1232.3** to inspect the two group means. Then check whether the survey’s **56%** applies to all rentals. The controls are in English and the sample paper is in Chinese.
+<a id="lifecycle"></a>
 
-[Try the read-only chapter preview](https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en&task=5.1&chapters=sample). See how the review resumes after two sections and which four sections need another look when one result changes. [Local setup (Chinese)](docs/chapter-guide.md)
+## Research and writing workflow
+
+<div align="center">
+  <img src="assets/research-writing-lifecycle.png" alt="Research and writing stages, in Chinese" width="760">
+  <p><sub>Stages can be revisited as needed (<a href="docs/coverage.md">Sources</a> · <a href="docs/validation/README.md">Trials</a>)</sub></p>
+</div>
+
+<a id="showcase"></a>
+
+<details>
+<summary>See the editing record for a short introduction</summary>
+
+<div align="center">
+  <img src="assets/showcase-before-after-en.png" alt="A short introduction before and after revision, with specific edits" width="760">
+  <p><sub>Line-by-line revision example (<a href="docs/showcase/README.en.md">Full Record</a> · <a href="docs/showcase/README.md">中文示例</a>)</sub></p>
+</div>
+
+</details>
+
+<a id="catalog"></a>
+
+## 43 prompts to copy
+
+Pick a stage, expand one task and replace the `{{placeholders}}`. Put the instructions first, add your material at the end and send everything together.
+
+| Research and drafting | Revision and publication |
+| :--- | :--- |
+| [`01` Choose a question](#topic) | [`06` Edit your draft](#editing) |
+| [`02` Compare sources](#literature) | [`07` Check claims and citations](#audit) |
+| [`03` Plan the study](#planning) | [`08` Prepare a submission](#submission) |
+| [`04` Organize evidence](#records) | [`09` Respond to reviewers](#feedback) |
+| [`05` Draft a section](#drafting) | [`10` Review proofs and archive](#publication) |
 
 <a id="control"></a>
 
@@ -135,46 +176,6 @@ Use only fields relevant to the approach. Statistical tests, randomized controls
 
 </details>
 
-<a id="catalog"></a>
-
-## Task Directory
-
-Jump directly to the stage you need—no need to go in order:
-
-| Stage | What I want to do | What it produces (Task IDs) |
-| :--- | :--- | :--- |
-| <nobr>**01 Topic**</nobr> | [Find something to write about](#topic) | Feasible candidate topics & questions (`1.1–1.2`) |
-| <nobr>**02 Literature**</nobr> | [Find sources for an idea](#literature) | Balanced queries, comparisons & Related Work (`2.1–2.3`) |
-| <nobr>**03 Design**</nobr> | [Plan study & outline](#planning) | Study plans, outlines & storyline (`3.1–3.5`) |
-| <nobr>**04 Evidence**</nobr> | [Organize notes, data, figures](#records) | Record indexes, proof checks & captions (`4.1–4.3`) |
-| <nobr>**05 Drafting**</nobr> | [Turn materials into a draft](#drafting) | Intro, Methods, Results, Discussion & Abstract (`5.1–5.8`) |
-| <nobr>**06 Editing**</nobr> | [Make a draft clear & natural](#editing) | Structure, anti-slop, grammar & translation (`6.1–6.7`) |
-| <nobr>**07 Audit**</nobr> | [Check before submission](#audit) | Number conflicts, citation support & critique (`7.1–7.5`) |
-| <nobr>**08 Submit**</nobr> | [Prepare journal submission](#submission) | Formatting, cover letters & declarations (`8.1–8.4`) |
-| <nobr>**09 Revise**</nobr> | [Revise after peer review](#feedback) | Triage, synced revisions & response letters (`9.1–9.3`) |
-| <nobr>**10 Proofs**</nobr> | [Check proofs & archive](#publication) | Proof diffs, archiving & correction notes (`10.1–10.3`) |
-
-<a id="lifecycle"></a>
-
-## Research and writing workflow
-
-<div align="center">
-  <img src="assets/research-writing-lifecycle.png" alt="Research and writing stages, in Chinese" width="760">
-  <p><sub>Stages can be revisited as needed (<a href="docs/coverage.md">Sources</a> · <a href="docs/validation/README.md">Trials</a>)</sub></p>
-</div>
-
-<a id="showcase"></a>
-
-<details>
-<summary>See the editing record for a short introduction</summary>
-
-<div align="center">
-  <img src="assets/showcase-before-after-en.png" alt="A short introduction before and after revision, with specific edits" width="760">
-  <p><sub>Line-by-line revision example (<a href="docs/showcase/README.en.md">Full Record</a> · <a href="docs/showcase/README.md">中文示例</a>)</sub></p>
-</div>
-
-</details>
-
 <a id="topic"></a>
 
 ## 1. Find something to write about
@@ -236,6 +237,8 @@ Background and available materials:
 ```
 
 </details>
+
+<sub><a href="#catalog">↑ Back to prompts</a></sub>
 
 <a id="literature"></a>
 
@@ -334,6 +337,8 @@ Materials read and source identifiers:
 ```
 
 </details>
+
+<sub><a href="#catalog">↑ Back to prompts</a></sub>
 
 <a id="planning"></a>
 
@@ -508,6 +513,8 @@ Confirmed permissions, ethics, and collaboration arrangements:
 
 </details>
 
+<sub><a href="#catalog">↑ Back to prompts</a></sub>
+
 <a id="records"></a>
 
 ## 4. Organize research notes and figures
@@ -608,6 +615,8 @@ Methods and meaning of error or uncertainty:
 ```
 
 </details>
+
+<sub><a href="#catalog">↑ Back to prompts</a></sub>
 
 <a id="drafting"></a>
 
@@ -891,6 +900,8 @@ Abstract or main results:
 
 </details>
 
+<sub><a href="#catalog">↑ Back to prompts</a></sub>
+
 <a id="editing"></a>
 
 ## 6. Improve a draft
@@ -1147,6 +1158,8 @@ If the actual method caches shared computation to reduce repeated work, say that
 
 </details>
 
+<sub><a href="#catalog">↑ Back to prompts</a></sub>
+
 <a id="audit"></a>
 
 ## 7. Check before submitting
@@ -1321,6 +1334,8 @@ Reporting guideline, version, and journal requirements supplied:
 
 </details>
 
+<sub><a href="#catalog">↑ Back to prompts</a></sub>
+
 <a id="submission"></a>
 
 ## 8. Submit to a journal, if needed
@@ -1455,6 +1470,8 @@ Actual AI uses and checking records:
 
 </details>
 
+<sub><a href="#catalog">↑ Back to prompts</a></sub>
+
 <a id="feedback"></a>
 
 ## 9. Revise after feedback
@@ -1549,6 +1566,8 @@ Current manuscript and revision records:
 </details>
 
 Changes may affect the abstract, figures, tables, discussion, and conclusion together. Return to the [manuscript checks](#audit) to confirm corresponding updates.
+
+<sub><a href="#catalog">↑ Back to prompts</a></sub>
 
 <a id="publication"></a>
 
@@ -1650,55 +1669,59 @@ Confirmed correct information and remaining unknowns:
 
 </details>
 
+<sub><a href="#catalog">↑ Back to prompts</a></sub>
+
 ---
 
 <a id="skill"></a>
 
-## Use with AI Agents (Auto Pipeline · Presets · Word & LaTeX Export)
+## Work with an agent
 
-Install the `1+4` Skills Suite into any `SKILL.md`-compatible agent, then drop in your raw idea, PDFs, CSV data, rough draft, or reviewer comments—no manual stage lookup required:
+An agent can read your outline, sources and data, flag gaps and draft one section at a time. You can also [copy individual prompts](#catalog) without installing anything.
+
+**For Codex**, [download the repository](https://github.com/huh7i5/AI-prompts-writing/archive/refs/heads/main.zip), unzip it and run this command from its root folder to install all five skills.
 
 ```bash
-# Zero external dependencies: installs all 5 skills and runs full self-checks
-python scripts/install_skill.py install --host codex   # supports claude / codex / cursor / antigravity / opencode / project
+python scripts/install_skill.py install --host codex
 ```
+
+Open your paper’s folder in Codex. Tell it where you unzipped the repository, then send this message.
+
+```text
+$ai-prompt-writing Read my outline, research notes and draft. Tell me where I left off.
+Start with the first unfinished section. Save progress after each section.
+If numbers or citations conflict, show the passage and the source and wait for my decision.
+```
+
+[Resume a draft](docs/chapter-guide.md) · [Trace a source](docs/evidence-guide.md) · [Installation guide](docs/agent-guide.md) (in Chinese)
+
+<details>
+<summary>Other clients and updates</summary>
+
+To install just the routing skill in Codex, send this message.
+
+```text
+$skill-installer Please install https://github.com/huh7i5/AI-prompts-writing/tree/main/.agents/skills/ai-prompt-writing
+```
+
+For Claude Code, Cursor, Antigravity or OpenCode, replace `codex` with `claude`, `cursor`, `antigravity` or `opencode`. To back up and update an existing installation, run `python scripts/install_skill.py update --backup-existing --host codex` with the host name you use.
+
+For WorkBuddy, zip each of the five directories in `.agents/skills/` separately and upload each archive under Skills → Add Skill → Upload Skill. [WorkBuddy instructions](https://www.codebuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market)
+
+Installing only `ai-prompt-writing` gives you the routing skill. Install the full set for the literature, research design, drafting and review tools. Live literature checks need network access. Local checks use Python.
+
+</details>
 
 <a id="templates"></a>
 
-### Built-in Paper Presets & Export Templates
-
-- **5 Workspace Presets**: General, English Journal/Conference, Chinese Core Journal, **Chinese Thesis (`GB/T 7713.1` cross-chapter closure)**, and Literature Review.
-- **Zero-Dependency Word (`.docx`)**: Embeds PNG/JPEG figures, academic three-line tables, centered page footers, and thesis chapter page breaks.
-- **10 Verified LaTeX Profiles + Bring-Your-Own School Template**: Supports `ctexart`, `ctexbook` (`gbt7714`), `IEEEtran`, `elsarticle`, `sn-jnl`, plus official chapter adapters for Tsinghua (`thuthesis`), Peking University (`pkuthss`), Shanghai Jiao Tong (`sjtuthesis`), and USTC (`ustcthesis`)—without copying restricted third-party `.cls` or logo files—plus `--inspect-tex` / `--template-tex` for any local template.
-
-> For the full station table, CLI flags, and verification scripts, see the **[Agent Suite & CLI Guide](docs/agent-guide.md)** and **[Verified LaTeX Template Sources](.agents/skills/paper-audit-submission/references/verified-latex-templates.md)**.
-
 <details>
-<summary><strong>Codex: remote install & invocation example</strong></summary>
+<summary>Paper types, Word export and LaTeX templates</summary>
 
-```text
-$skill-installer Please install the skill at https://github.com/huh7i5/AI-prompts-writing/tree/main/.agents/skills/ai-prompt-writing.
-```
+Presets include general papers, journal articles in English or Chinese, Chinese theses and literature reviews. Export a Word draft with figures and tables or a LaTeX source file. If your university or journal requires a specific template, get the official files and check formatting and AI disclosure rules before submitting.
 
-```text
-$ai-prompt-writing Check what stage these notes and draft paragraphs are in,
-clarify the main claim and limitations, and flag any numbers or citations to verify.
-
-[Paste your materials]
-```
-
-Or copy the 5 folders in `.agents/skills/` into your project directory for automatic discovery; see [Codex skills documentation](https://learn.chatgpt.com/docs/build-skills).
+[Template sources](.agents/skills/paper-audit-submission/references/verified-latex-templates.md) · [Export commands](docs/agent-guide.md)
 
 </details>
-
-<details>
-<summary><strong>WorkBuddy: import & use via ZIP upload</strong></summary>
-
-Compress `.agents/skills/ai-prompt-writing` (and any `paper-*` folders needed) and upload via Skills → Add Skill. See [WorkBuddy skills documentation](https://www.codebuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market).
-
-</details>
-
-Live citation checks require network access, and local scripts require Python 3; always verify final numbers, original references, and your venue's AI-disclosure policy before submission.
 
 <a id="quality"></a>
 
@@ -1737,6 +1760,13 @@ The project stays text-first. It requires no code, is not tied to one model, and
 </details>
 
 ## Star History
+
+<p>
+  <a href="https://github.com/huh7i5/AI-prompts-writing/stargazers"><img src="https://img.shields.io/github/stars/huh7i5/AI-prompts-writing?style=flat-square" alt="GitHub Stars"></a>
+  <a href="https://github.com/huh7i5/AI-prompts-writing/forks"><img src="https://img.shields.io/github/forks/huh7i5/AI-prompts-writing?style=flat-square" alt="GitHub Forks"></a>
+  <a href="https://github.com/huh7i5/AI-prompts-writing/releases/latest"><img src="https://img.shields.io/github/v/release/huh7i5/AI-prompts-writing?style=flat-square&color=1f6feb" alt="Latest release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2ea44f?style=flat-square" alt="MIT License"></a>
+</p>
 
 <a href="https://www.star-history.com/?repos=huh7i5%2FAI-prompts-writing&amp;type=date&amp;legend=top-left">
   <picture>

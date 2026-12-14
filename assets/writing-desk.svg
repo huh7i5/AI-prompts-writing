@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="256" viewBox="0 0 1200 256" role="img" aria-labelledby="title desc">
+  <title id="title">AI Prompts Writing</title>
+  <desc id="desc">A pixel art writing desk with a paper and a graph on the screen, a stack of books, coffee and a houseplant.</desc>
+  <defs>
+    <pattern id="paper" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path fill="none" stroke="#eae2ce" stroke-opacity=".53" d="M0 24V0h24"/>
+      <path fill="#dfd7c1" d="M0 0h1.6v1.6H0z"/>
+    </pattern>
+    <linearGradient id="light">
+      <stop stop-color="#fcf8ee"/>
+      <stop offset="1" stop-color="#faf1db"/>
+    </linearGradient>
+    <path id="spark" d="M0 0h1v2h1v1h2v1H2v1H1v2H0V5h-1V4h-2V3h2V2h1z"/>
+    <path id="dot" d="M0 0h2v2H0z"/>
+  </defs>
+  <rect width="1200" height="256" rx="16" fill="url(#light)"/>
+  <rect width="1200" height="256" rx="16" fill="url(#paper)"/>
+
+  <!-- Typeset the name as live text, with no external fonts or scripts. -->
+  <g font-family="Georgia, 'Times New Roman', serif" font-size="86" letter-spacing="-4">
+    <text x="52" y="133" fill="#142f3c" font-weight="bold" textLength="425" lengthAdjust="spacingAndGlyphs">AI Prompts</text>
+    <text x="493" y="133" fill="#10675e" font-style="italic" textLength="247" lengthAdjust="spacingAndGlyphs">Writing</text>
+  </g>
+  <path fill="#d96038" d="M501 153h21v-3h37v-3h49v-2h54v3h24v3h-62v2h-55v2h-42v2h-26z"/>
+  <g fill="#385661" font-family="'Courier New', monospace" font-size="25" font-weight="bold" letter-spacing="2">
+    <text x="57" y="198">43 PROMPTS</text>
+    <text x="278" y="198">10 STAGES</text>
+    <text x="483" y="198">9 LANGUAGES</text>
+  </g>
+  <path fill="#ce5b37" d="M247 185h8v8h-8zM452 185h8v8h-8z"/>
+
+  <!-- One grid unit on the desk is four pixels. -->
+  <g transform="translate(726 0) scale(4)" shape-rendering="crispEdges">
+    <path fill="#f4dca9" d="M27 50V32h2v-6h3v-5h4v-4h5v-4h6v-2h8V9h15v2h8v3h6v4h5v5h4v6h2v7h2v14z"/>
+    <path fill="#f8e9c6" d="M34 24h8v2h-8zm48 11h14v2H82zM25 39h9v2h-9z"/>
+    <use href="#spark" x="26" y="11" fill="#c65636"/>
+    <use href="#spark" x="85" y="7" fill="#155c58"/>
+    <use href="#spark" x="105" y="28" fill="#d88838"/>
+    <path fill="#ca7541" d="M13 19h1v1h-1zm19-9h1v1h-1zm51 8h1v1h-1zm19-6h1v1h-1z"/>
+    <path fill="#55867b" d="M6 31h1v1H6zm24-14h1v1h-1zm73 21h1v1h-1z"/>
+    <path fill="#d8c8a5" d="M9 53h98v2h-7v1H14v-1H9zm15 4h11v1H24zm56 0h13v1H80z"/>
+    <path fill="#183643" d="M4 52h107v1H4zm-4 0h2v1H0zm113 0h2v1h-2z"/>
+    <!-- Monitor, base and paper on the screen -->
+    <path fill="#173747" d="M40 8h34v1h2v1h2v2h1v29h-1v2h-6v2h6v1h1v6H34v-6h1v-1h6v-2h-5v-1h-1V11h1V9h4z"/>
+    <path fill="#a1b3a0" d="M69 10h5v1h2v2h1v27h-2v1h-6z"/>
+    <path fill="#517670" d="M74 18h1v8h-1zm2 0h1v8h-1zm-2 18h3v4h-3z"/>
+    <path fill="#fff7df" d="M38 10h32v1h2v29h-1v1H38v-1h-1V11h1z"/>
+    <path fill="#dacda9" d="M37 35h2v3h31V11h2v29h-1v1H38v-1h-1z"/>
+    <path fill="#173747" d="M41 13h26v1h2v19h-1v2H41v-1h-1v-1h-1V15h1v-1h1z"/>
+    <path fill="#175c5c" d="M42 15h24v1h1v16h-1v1H42v-1h-1V16h1z"/>
+    <path fill="#237971" d="M44 17h22v1h1v13H44z"/>
+    <path fill="#8bb8a1" d="M43 17h1v1h-1zm0 3h1v1h-1zm0 3h1v1h-1zm19 7h3v1h-3z"/>
+    <path fill="#fbf5db" d="M47 17h11v1h1v1h1v1h1v11H47z"/>
+    <path fill="#c7d6bb" d="M58 18v3h3v-1h-1v-1h-1v-1z"/>
+    <path fill="#235768" d="M49 19h7v1h-7zm0 3h10v1H49zm0 2h6v1h-6z"/>
+    <path fill="#3f9781" d="M49 27h2v2h-2zm3-1h2v3h-2z"/>
+    <path fill="#df6339" d="M55 27h2v2h-2zm3-2h1v4h-1z"/>
+    <path fill="#173747" d="M40 37h3v1h-3zm4 0h7v1h-7zm19 0h2v1h-2zM43 43h27v2H43z"/>
+    <use href="#dot" x="67" y="36" fill="#df6134"/>
+    <path fill="#718f80" d="M43 43h20v1H43z"/>
+    <path fill="#d8cba9" d="M36 47h41v4H36z"/>
+    <path fill="#fff7da" d="M36 47h34v3H36z"/>
+    <path fill="#163845" d="M39 48h3v1h-3zm4 0h1v1h-1zm15 0h10v1H58zm14-1h1v4h-1z"/>
+    <!-- Three cloth-bound books -->
+    <path fill="#173747" d="M11 37h23v1h1v4h-2v4h3v6H8v-5h1v-1H7v-4h1v-1h2v-3h1z"/>
+    <path fill="#d9623c" d="M12 38h21v3H11v-2h1z"/>
+    <path fill="#fff3cf" d="M16 39h17v2H16zm-3 4h18v2H13zM10 48h19v3H10z"/>
+    <path fill="#e0bf8b" d="M19 40h11v1H19zm-4 4h12v1H15zm-4 6h16v1H11z"/>
+    <path fill="#6ba390" d="M8 43h4v2H8zm21 5h5v3h-5z"/>
+    <path fill="#217066" d="M9 46h23v1H9zm22 2h1v3h-1z"/>
+    <path fill="#d75231" d="M22 44h2v5h-1v-1h-1z"/>
+    <!-- Enamel mug -->
+    <path fill="#173747" fill-rule="evenodd" d="M14 26h13v2h3v1h1v5h-1v1h-4v2H15v-2h-1zm13 4v3h2v-3z"/>
+    <path fill="#dd5a32" d="M15 27h11v7h-1v2h-9v-2h-1z"/>
+    <path fill="#fff6de" d="M15 27h11v1H15zm2 3h1v4h-1z"/>
+    <path fill="#a6432b" d="M24 28h2v6h-1v2h-2v-2h1z"/>
+    <path fill="#849c8d" d="M17 17h2v2h-1v2h1v3h-1v-2h-1v-1h-1v-2h1zm5 3h1v2h1v2h-1v-1h-1z"/>
+    <!-- Leaves and a clay pot -->
+    <path fill="#173747" d="M90 40v-7h-2v-2h-4v-2h-2v-2h-1v-4h5v1h2v2h2v3h1v-7h-2v-2h-1v-5h5v2h2v6h-2v8h1v-5h2v-4h2v-2h3v-1h5v4h-1v2h-2v2h-3v1h-3v3h-1v4h2v-2h2v-1h4v4h-2v2h-4v1h-3v2z"/>
+    <path fill="#2c806a" d="M82 24h3v1h2v1h1v2h1v2h-3v-2h-2v-1h-1v-1h-1zm8-8h2v2h2v4h-2v-2h-2zm6 11v-4h3v-2h3v-1h3v3h-3v2h-2v1h-2v1zm1 10v-2h3v-1h3v1h-2v2z"/>
+    <path fill="#91b989" d="M82 24h3v1h-3zm3 2h2v1h-2zm5-10h2v3h-2zm9 5h4v1h-4zm-2 2h2v1h-2z"/>
+    <path fill="#173747" d="M84 39h17v5h-1v4h-1v3h-1v1H87v-2h-1v-6h-2z"/>
+    <path fill="#df6039" d="M85 40h15v3H85zm2 4h11v4h-1v3h-9v-2h-1z"/>
+    <path fill="#ffad66" d="M86 40h11v1H86zm2 5h1v4h-1z"/>
+    <path fill="#a6402d" d="M97 41h3v2h-3zm-2 3h3v4h-1v3h-3v-4h1z"/>
+    <!-- Keyboard -->
+    <path fill="#173747" d="M39 51h30v1h2v2h2v4H36v-4h1v-2h2z"/>
+    <path fill="#e2d5b1" d="M39 52h30v1h1v2h1v2H38v-2h1z"/>
+    <path fill="#fffae4" d="M40 52h28v1h1v2H39v-2h1z"/>
+    <path fill="#506b67" d="M41 53h3v1h-3zm4 0h3v1h-3zm4 0h3v1h-3zm4 0h3v1h-3zm4 0h3v1h-3zm4 0h3v1h-3zm4 0h2v1h-2zm-25 2h5v1h-5zm7 0h14v1H47zm16 0h5v1h-5z"/>
+  </g>
+</svg>

@@ -1,71 +1,112 @@
 <div align="center">
 
-<h1>🎓 AI-prompts-writing</h1>
+<p><sub><strong>简体中文</strong> · <a href="README.en.md">English</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <a href="README.pt.md">Português</a> · <a href="README.ru.md">Русский</a></sub></p>
 
-<p><strong>开源学术写作提示词与 Agent Skills</strong></p>
+<a href="https://huh7i5.github.io/AI-prompts-writing/builder/?lang=zh&amp;task=6.2"><img src="assets/writing-desk.svg" alt="AI-prompts-writing · 论文写作工作台，43 条提示词、10 个阶段、9 种语言" width="100%"></a>
 
-<p>从选题、找文献到改稿，按你手头的材料选一个任务。润色时保留原文数字和结论边界。</p>
+<p><strong>给初学者和研究者的开源论文写作工作台</strong></p>
 
-<p><strong>简体中文</strong> · <a href="README.en.md">English</a> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <a href="README.pt.md">Português</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.ru.md">Русский</a></p>
-
-<p>
-  <a href="https://github.com/huh7i5/AI-prompts-writing/stargazers"><img src="https://img.shields.io/github/stars/huh7i5/AI-prompts-writing?style=flat-square" alt="GitHub Stars"></a>
-  <a href="https://github.com/huh7i5/AI-prompts-writing/forks"><img src="https://img.shields.io/github/forks/huh7i5/AI-prompts-writing?style=flat-square" alt="GitHub Forks"></a>
-  <a href="https://github.com/huh7i5/AI-prompts-writing/releases/tag/v1.0.0"><img src="https://img.shields.io/github/v/release/huh7i5/AI-prompts-writing?style=flat-square&color=1f6feb" alt="Release v1.0.0"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2ea44f?style=flat-square" alt="MIT License"></a>
-  <a href="#catalog"><img src="https://img.shields.io/badge/prompts-43_tasks-475569?style=flat-square" alt="43 Prompts"></a>
-</p>
+<p>改一段话，复制提示词就能用。写整篇论文，可以逐章起草、核对引文和数据。</p>
 
 <p>
-  <a href="https://huh7i5.github.io/AI-prompts-writing/builder/?task=6.2"><strong>试试润色一段初稿</strong></a> ·
-  <a href="#examples">完整论文样稿</a> ·
-  <a href="#catalog">43 项提示词</a> ·
-  <a href="#skill">安装 Agent Skills</a>
+  <a href="https://huh7i5.github.io/AI-prompts-writing/builder/?lang=zh&amp;task=6.2"><strong>工作台 ↗</strong></a> ·
+  <a href="#catalog">提示词</a> ·
+  <a href="#examples">样稿</a> ·
+  <a href="#skill">安装 Skills</a>
 </p>
 
 </div>
 
 <a id="start"></a>
 
-## 第一次用，先试一段
+## 你写到哪一步了？
 
-打开润色任务，填入要求，把草稿贴在最后。点「复制提示词」，整段发给你平时用的 AI。复制提示词无需安装软件或填写 API Key。[打开润色任务](https://huh7i5.github.io/AI-prompts-writing/builder/?task=6.2)
+**先写要求，再贴材料**。点「复制提示词」，整段发给你常用的 AI。无需安装或填写密钥。
+
+<table>
+  <tr><th width="190" align="left">阶段</th><th width="640" align="left">在工作台里打开</th></tr>
+  <tr>
+    <td><img align="absmiddle" alt="" width="22" src="assets/desk/idea.svg">&nbsp;选题</td>
+    <td><a href="https://huh7i5.github.io/AI-prompts-writing/builder/?lang=zh&amp;task=1.1">比较选题</a> · <a href="https://huh7i5.github.io/AI-prompts-writing/builder/?lang=zh&amp;task=1.2">缩小范围</a></td>
+  </tr>
+  <tr>
+    <td><img align="absmiddle" alt="" width="22" src="assets/desk/books.svg">&nbsp;文献</td>
+    <td><a href="https://huh7i5.github.io/AI-prompts-writing/builder/?lang=zh&amp;task=2.1">检索</a> · <a href="https://huh7i5.github.io/AI-prompts-writing/builder/?lang=zh&amp;task=2.2">对比文献</a> · <a href="https://huh7i5.github.io/AI-prompts-writing/builder/?lang=zh&amp;task=2.3&amp;preset=review">写综述</a></td>
+  </tr>
+  <tr>
+    <td><img align="absmiddle" alt="" width="22" src="assets/desk/data.svg">&nbsp;起草</td>
+    <td><a href="https://huh7i5.github.io/AI-prompts-writing/builder/?lang=zh&amp;task=3.2">列大纲</a> · <a href="https://huh7i5.github.io/AI-prompts-writing/builder/?lang=zh&amp;task=5.3">写引言</a> · <a href="https://huh7i5.github.io/AI-prompts-writing/builder/?lang=zh&amp;task=5.4">写结果</a></td>
+  </tr>
+  <tr>
+    <td><img align="absmiddle" alt="" width="22" src="assets/desk/draft.svg">&nbsp;修改</td>
+    <td><a href="https://huh7i5.github.io/AI-prompts-writing/builder/?lang=zh&amp;task=6.1">调结构</a> · <a href="https://huh7i5.github.io/AI-prompts-writing/builder/?lang=zh&amp;task=6.2">改句子</a> · <a href="https://huh7i5.github.io/AI-prompts-writing/builder/?lang=zh&amp;task=6.3">删套话</a></td>
+  </tr>
+  <tr>
+    <td><img align="absmiddle" alt="" width="22" src="assets/desk/letter.svg">&nbsp;返修</td>
+    <td><a href="https://huh7i5.github.io/AI-prompts-writing/builder/?lang=zh&amp;task=7.4">查引用</a> · <a href="https://huh7i5.github.io/AI-prompts-writing/builder/?lang=zh&amp;task=9.2">改正文</a> · <a href="https://huh7i5.github.io/AI-prompts-writing/builder/?lang=zh&amp;task=9.3">写回复</a></td>
+  </tr>
+</table>
 
 <details>
-<summary>查看其他用法和工作台截图</summary>
+<summary>第一次用？看工作台截图和操作步骤</summary>
 
-<a href="https://huh7i5.github.io/AI-prompts-writing/builder/">
-  <img src="assets/workbench-preview.png" alt="在线学术写作工作台，左侧选择任务并填材料，右侧复制提示词" width="840">
-</a>
+<a href="https://huh7i5.github.io/AI-prompts-writing/builder/?lang=zh&amp;task=6.2"><img src="assets/workbench-preview.png" alt="工作台左侧选择任务、填写要求，右侧复制完整提示词" width="840"></a>
 
-| 方式 A：网页零安装（复制即用） | 方式 B：自带 API Key 直跑（BYOK Harness） | 方式 C：装进 AI Agent（整篇协同） |
-| :--- | :--- | :--- |
-| 打开[在线工作台](https://huh7i5.github.io/AI-prompts-writing/builder/)或翻到[下方 43 项目录](#catalog)，选好卡点复制发给 **DeepSeek / ChatGPT / Claude / Kimi / 豆包**。 | 填入你自己的 **DeepSeek V3/R1 / SiliconFlow / OpenRouter / Kimi / Qwen / OpenAI / Ollama** API Key，直接在本框架内流式运行与自动质检。 | 兼容 **Claude Code / Codex / Cursor / Antigravity / OpenCode / WorkBuddy**，丢进 PDF、CSV 或草稿自动走完全流程。 |
-| **高频一键直达**：<br>• [初稿降 AI 味](https://huh7i5.github.io/AI-prompts-writing/builder/?task=6.3)<br>• [文献对比与综述](https://huh7i5.github.io/AI-prompts-writing/builder/?task=2.3&preset=review)<br>• [硕博大论文大纲](https://huh7i5.github.io/AI-prompts-writing/builder/?task=3.2&preset=thesis)<br>• [审稿意见返修](https://huh7i5.github.io/AI-prompts-writing/builder/?task=9.2) | **纯网页全功能（零安装、零 Python）**：工作台右侧切到 `直接运行`，填好 DeepSeek / SiliconFlow / OpenRouter Key 即可在浏览器内自动执行**确定性质检、失败自动回修、冲突暂停、逐行对照、真实文献 DOI 核验、本地 `.docx/.csv` 导入及真 Word/LaTeX 导出**（Key 仅存浏览器会话，不经过中转）。 | **一行命令挂载全部工位**：<br>`python scripts/install_skill.py install --host codex`<br>支持真文献查证、PDF 页码锚定、CSV 统计绘图，以及三线表 Word / 清华北大等 LaTeX 模板导出（[查看完整手册](docs/agent-guide.md)）。 |
+1. 比如你想改引言，打开[润色句子](https://huh7i5.github.io/AI-prompts-writing/builder/?lang=zh&task=6.2)，先写「保留专业术语和数字，把第二段的研究问题说清楚」。
+2. 在末尾贴上引言，删去隐私信息，再把完整提示词复制到豆包、DeepSeek、ChatGPT 等对话里。
+3. 对照原稿看数字、单位和引用有没有变化。涉及结论的改动，回到原始材料核对。
 
-> **怎么发给 AI 效果最好？** ① 选任务（工作台支持点「加载示例草稿试一试」直接看效果）→ ② 把草稿、数据或要求贴在末尾“我的材料”下 → ③ 整段复制发给 AI；上传前请删去个人隐私，AI 输出的数字与文献请核对原文。
+想直接在网页里生成改稿，可以切到「直接运行」，配置自己的模型。材料会发给所选服务，可能产生费用。
 
 </details>
 
-<a id="why"></a>
+<a id="why"></a><a id="examples"></a>
 
-## 和普通 AI 聊天有什么不同？
+## 看一篇完整的论文
 
-| 痛点 | 直接找 AI 聊天 | 用 AI-prompts-writing |
-| :--- | :--- | :--- |
-| **不知从哪开始** | 面对空白输入框不知怎么提要求 | 按手头材料自动定位写作阶段，先给 3 条具体修改建议 |
-| **容易瞎编乱改** | 编造文献 DOI、私自改动样本量、把计划写成已完成 | 未出结果只给大纲占位，发现数字冲突原样列出供你确认 |
-| **降 AI 味失真** | 为了“不像 AI”删掉必要限定语或堆砌口水话 | 去掉空泛套话与自谦，保留专业术语、单位和结论边界 |
+**华盛顿的共享单车，工作日多出来的租借集中在哪些时段？** [读论文](docs/examples/capital-bikeshare/paper.md) · [查看数据和复算步骤](docs/examples/capital-bikeshare/README.md)
 
-<a id="examples"></a>
+> 在早晚六个小时均有记录的 725 天里，注册用户在这六小时的工作日日均租借量多 **1232.3 次**，在其余时段少 **187.1 次**。
 
-## 完整研究样稿
+- **[回到数据核对 ↗](https://huh7i5.github.io/AI-prompts-writing/builder/?lang=zh&task=6.2&evidence=sample)**　点摘要里的 **1232.3**，看两组均值怎么算出这个差。再看讨论里的 **56%**，查清楚调查问了谁。
+- **[看分章续写 ↗](https://huh7i5.github.io/AI-prompts-writing/builder/?lang=zh&task=5.1&chapters=sample)**　点「接着核对」，再点「数据变动后」。一个正负号写反了，哪四处得重查？
 
-华盛顿的共享单车在工作日平均租得更多，多出的租借集中在哪些时段？这篇样稿用 731 天的公开记录逐月比较。注册用户在工作日租得更多，临时用户租得更少，这两个方向在 24 个月里都一致。正文包含两张图，三张结果表都能从原始数据复算。[读论文](docs/examples/capital-bikeshare/paper.md) · [看数据与复算步骤](docs/examples/capital-bikeshare/README.md)
+分章演示为只读预览。[用自己的稿件试](docs/chapter-guide.md) · [查看两章试写记录](docs/validation/chapters/README.md)
 
-[从论文原句查出处](https://huh7i5.github.io/AI-prompts-writing/builder/?task=6.2&evidence=sample) · 试用版，无需密钥。点摘要里的 **1232.3 次**，看两组均值怎么算出这个差。再去讨论部分看 **56%**，试着把“受访者”换成“全部租借”，看看哪一步出了问题。
+<a id="lifecycle"></a>
 
-[看分章写作进度](https://huh7i5.github.io/AI-prompts-writing/builder/?task=5.1&chapters=sample) · 写到一半关掉工作台，下次从哪章继续？在只读样稿里点「接着核对」，再点「数据变动后」，看一个数字改了，哪四处要重查。[用自己的稿件试](docs/chapter-guide.md)
+## 写作流程
+
+<div align="center">
+  <img src="assets/research-writing-lifecycle.png" alt="从选题到发表后的研究与写作流程" width="760">
+  <p><sub>步骤可按需往返（<a href="docs/coverage.md">流程参考</a> · <a href="docs/validation/README.md">验证记录</a>）</sub></p>
+</div>
+
+<a id="showcase"></a>
+
+<details>
+<summary>查看短引言的改稿记录</summary>
+
+<div align="center">
+  <img src="assets/showcase-before-after.png" alt="短引言修改前后及具体修改说明" width="760">
+  <p><sub>同一份任务改稿前后逐句对照（<a href="docs/showcase/README.md">查看完整记录</a> · <a href="docs/showcase/README.en.md">English Example</a>）</sub></p>
+</div>
+
+</details>
+
+<a id="catalog"></a>
+
+## 43 条可直接复制的提示词
+
+点下表里的阶段，展开一条任务，把 `{{占位文字}}` 换成自己的内容。要求放在前面，材料贴在最后，一次发给 AI。
+
+| 研究与起草 | 修改与投稿 |
+| :--- | :--- |
+| [`01` 选题 · 确定研究问题](#topic) | [`06` 改稿 · 调整结构和表达](#editing) |
+| [`02` 文献 · 查找和比较资料](#literature) | [`07` 自查 · 核对数字和引文](#audit) |
+| [`03` 方案 · 设计研究和大纲](#planning) | [`08` 投稿 · 选刊和写投稿信](#submission) |
+| [`04` 证据 · 整理数据和图表](#records) | [`09` 返修 · 改稿和回复意见](#feedback) |
+| [`05` 初稿 · 分章节写正文](#drafting) | [`10` 发表后 · 校样与归档](#publication) |
 
 <a id="control"></a>
 
@@ -135,46 +176,6 @@
 
 </details>
 
-<a id="catalog"></a>
-
-## 任务目录
-
-按当前进度点击跳转，无需从头走完全部步骤：
-
-| 阶段 | 我现在想做什么 | 能得到什么（任务编号） |
-| :--- | :--- | :--- |
-| <nobr>**01 选题**</nobr> | [还没想好写什么](#topic) | 候选选题对比与查证问题（`1.1–1.2`） |
-| <nobr>**02 文献**</nobr> | [有了想法，想找资料](#literature) | 检索式、文献对比与相关工作（`2.1–2.3`） |
-| <nobr>**03 方案**</nobr> | [规划研究与列大纲](#planning) | 研究计划、大纲与主线贡献（`3.1–3.5`） |
-| <nobr>**04 证据**</nobr> | [整理笔记、数据或图表](#records) | 记录索引、推导检查与图注（`4.1–4.3`） |
-| <nobr>**05 初稿**</nobr> | [把材料写成章节初稿](#drafting) | 引言、方法、结果、讨论与摘要（`5.1–5.8`） |
-| <nobr>**06 改稿**</nobr> | [改得准确、自然好读](#editing) | 结构调整、去 AI 腔、反防御与翻译（`6.1–6.7`） |
-| <nobr>**07 自查**</nobr> | [交稿前核查漏洞](#audit) | 数值冲突、引用核验与审稿视角（`7.1–7.5`） |
-| <nobr>**08 投稿**</nobr> | [准备向期刊投稿](#submission) | 格式核对、投稿信与作者声明（`8.1–8.4`） |
-| <nobr>**09 返修**</nobr> | [根据审稿意见修改](#feedback) | 修改优先级、联动改稿与逐条回复（`9.1–9.3`） |
-| <nobr>**10 发表后**</nobr> | [核对校样与归档](#publication) | 校样比对、材料归档与更正说明（`10.1–10.3`） |
-
-<a id="lifecycle"></a>
-
-## 写作流程
-
-<div align="center">
-  <img src="assets/research-writing-lifecycle.png" alt="从选题到发表后的研究与写作流程" width="760">
-  <p><sub>步骤可按需往返（<a href="docs/coverage.md">流程参考</a> · <a href="docs/validation/README.md">验证记录</a>）</sub></p>
-</div>
-
-<a id="showcase"></a>
-
-<details>
-<summary>查看短引言的改稿记录</summary>
-
-<div align="center">
-  <img src="assets/showcase-before-after.png" alt="短引言修改前后及具体修改说明" width="760">
-  <p><sub>同一份任务改稿前后逐句对照（<a href="docs/showcase/README.md">查看完整记录</a> · <a href="docs/showcase/README.en.md">English Example</a>）</sub></p>
-</div>
-
-</details>
-
 <a id="topic"></a>
 
 ## 一、还没想好写什么
@@ -236,6 +237,8 @@
 ```
 
 </details>
+
+<sub><a href="#catalog">↑ 返回提示词目录</a></sub>
 
 <a id="literature"></a>
 
@@ -334,6 +337,8 @@
 ```
 
 </details>
+
+<sub><a href="#catalog">↑ 返回提示词目录</a></sub>
 
 <a id="planning"></a>
 
@@ -508,6 +513,8 @@
 
 </details>
 
+<sub><a href="#catalog">↑ 返回提示词目录</a></sub>
+
 <a id="records"></a>
 
 ## 四、整理研究记录和图表
@@ -608,6 +615,8 @@
 ```
 
 </details>
+
+<sub><a href="#catalog">↑ 返回提示词目录</a></sub>
 
 <a id="drafting"></a>
 
@@ -891,6 +900,8 @@
 
 </details>
 
+<sub><a href="#catalog">↑ 返回提示词目录</a></sub>
+
 <a id="editing"></a>
 
 ## 六、修改已有的文章
@@ -1147,6 +1158,8 @@
 
 </details>
 
+<sub><a href="#catalog">↑ 返回提示词目录</a></sub>
+
 <a id="audit"></a>
 
 ## 七、提交前，自己检查一遍
@@ -1321,6 +1334,8 @@
 
 </details>
 
+<sub><a href="#catalog">↑ 返回提示词目录</a></sub>
+
 <a id="submission"></a>
 
 ## 八、准备向期刊投稿（按需使用）
@@ -1455,6 +1470,8 @@ AI 工具的实际用途和核查记录：
 
 </details>
 
+<sub><a href="#catalog">↑ 返回提示词目录</a></sub>
+
 <a id="feedback"></a>
 
 ## 九、收到意见，继续修改
@@ -1549,6 +1566,8 @@ AI 工具的实际用途和核查记录：
 </details>
 
 修改可能同时影响摘要、图表、讨论和结论。改完后回到[定稿自查](#audit)，确认相关部分已经同步。
+
+<sub><a href="#catalog">↑ 返回提示词目录</a></sub>
 
 <a id="publication"></a>
 
@@ -1650,55 +1669,59 @@ AI 工具的实际用途和核查记录：
 
 </details>
 
+<sub><a href="#catalog">↑ 返回提示词目录</a></sub>
+
 ---
 
 <a id="skill"></a>
 
-## 装进 AI Agent（自动协同 · 论文模板 · 导出 Word & LaTeX）
+## 用 Agent 写长文
 
-把仓库装进支持 `SKILL.md` 的 AI 编程/写作客户端后，不用自己挑提示词编号——直接把想法、PDF、CSV 数据或草稿发给总控 `ai-prompt-writing`，它会自动判断写作阶段、先给改进建议，再按需调用文献查证、统计出图、跨章查数字和排版导出。
+已经有大纲、文献或数据时，可以让 Agent 先读材料，指出缺口，再逐章起草和核对。只想复制提示词，直接用[上面的目录](#catalog)就够了。
+
+**使用 Codex**　[下载仓库](https://github.com/huh7i5/AI-prompts-writing/archive/refs/heads/main.zip)并解压，在仓库根目录运行下面的命令，安装全部 5 个技能。
 
 ```bash
-# 零第三方依赖，一键挂载全部 1+4 工位并自动完成自检
-python scripts/install_skill.py install --host codex   # 支持 claude / codex / cursor / antigravity / opencode / project
+python scripts/install_skill.py install --host codex
 ```
+
+用 Codex 打开论文工作区，告诉它仓库解压在哪里，再发这段话。
+
+```text
+$ai-prompt-writing 先看我的大纲、研究记录和草稿，告诉我写到哪一步了。
+从上次停下的地方接着写。每写完一章就保存进度。
+数字和引用对不上时，列出原句和出处，等我确认后再继续。
+```
+
+[分章写作与中断恢复](docs/chapter-guide.md) · [从正文查出处](docs/evidence-guide.md) · [安装和更新说明](docs/agent-guide.md)
+
+<details>
+<summary>其他客户端与安装方式</summary>
+
+只需要 Codex 的总控入口时，也可以在对话里安装这个技能。
+
+```text
+$skill-installer 请安装 https://github.com/huh7i5/AI-prompts-writing/tree/main/.agents/skills/ai-prompt-writing
+```
+
+用 Claude Code、Cursor、Antigravity 或 OpenCode 时，把命令里的 `codex` 分别换成 `claude`、`cursor`、`antigravity` 或 `opencode`。更新已有安装时，用 `python scripts/install_skill.py update --backup-existing --host codex`，按需替换客户端名称。
+
+WorkBuddy 用户可将 `.agents/skills/` 下 5 个技能目录分别压缩，在「技能 → 添加技能 → 上传技能」中导入。[WorkBuddy 使用说明](https://www.codebuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market)
+
+仅安装 `ai-prompt-writing` 会得到总控入口。要使用配套的文献、研究设计、写作和审稿技能，请安装全套。联网查文献需要客户端允许联网，本地核对脚本需要 Python。
+
+</details>
 
 <a id="templates"></a>
 
-### 支持哪些论文类型与导出模板？
-
-- **5 种内置论文预设**：通用论文、英文期刊/会议小论文、中文核心期刊、**中文硕博学位大论文（按 GB/T 7713.1 跨章闭环自查）**、文献综述。
-- **Word（`.docx`）一键排版**：自动嵌入 PNG/JPEG 图表、规范学术三线表、居中页脚页码与大论文章前分页。
-- **10 套权威源头 LaTeX 适配 + 自带校模板接入**：开箱支持 `ctexart`、`ctexbook`（GB/T 7714）、`IEEEtran`、`elsarticle`、`sn-jnl`，以及清华 `thuthesis`、北大 `pkuthss`、上交 `sjtuthesis`、中科大 `ustcthesis` 官方分章规范（不搬运受版权/校徽限制的 `.cls` 文件）；也支持直接探测并注入你本地下载的任意学校/期刊 `.tex` 模板。
-
-> 完整 1+4 工位说明、全部命令行参数与脚本用法，详见 **[Agent 套件与命令行手册](docs/agent-guide.md)** 及 **[权威模板来源清单](.agents/skills/paper-audit-submission/references/verified-latex-templates.md)**。
-
 <details>
-<summary><strong>Codex：对话中远程安装与调用</strong></summary>
+<summary>论文类型、Word 排版和 LaTeX 模板</summary>
 
-```text
-$skill-installer 请安装 https://github.com/huh7i5/AI-prompts-writing/tree/main/.agents/skills/ai-prompt-writing 中的技能。
-```
+内置通用论文、中英文期刊论文、中文学位论文和综述预设。可导出带图表的 Word 稿件或 LaTeX 源文件。学校或期刊要求使用指定模板时，请下载对应的官方文件，并在提交前核对格式和 AI 使用声明。
 
-```text
-$ai-prompt-writing 我刚整理好实验记录和草稿片段，请先判断现在该补哪一步，
-再帮我把引言改清楚，保留必要限定条件并核对前后数字是否一致。
-
-[粘贴现有材料]
-```
-
-也可直接将 `.agents/skills/` 下 5 个文件夹复制到项目目录自动加载；参见 [Codex 技能文档](https://learn.chatgpt.com/docs/build-skills)。
+[模板来源与适用范围](.agents/skills/paper-audit-submission/references/verified-latex-templates.md) · [导出命令](docs/agent-guide.md)
 
 </details>
-
-<details>
-<summary><strong>WorkBuddy：上传压缩包使用</strong></summary>
-
-下载仓库后将 `.agents/skills/ai-prompt-writing`（及按需使用的 `paper-*` 文件夹）分别压缩，在「技能 → 添加技能 → 上传技能」中导入启用。参见 [WorkBuddy 技能说明](https://www.codebuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market)。
-
-</details>
-
-真实联网文献核查依赖客户端网络权限，本地核验脚本需要 Python 3；投稿前请复核最终数字、引文原文及期刊/学校的 AI 披露要求。
 
 <a id="quality"></a>
 
@@ -1734,6 +1757,13 @@ $ai-prompt-writing 我刚整理好实验记录和草稿片段，请先判断现�
 </details>
 
 ## Star History
+
+<p>
+  <a href="https://github.com/huh7i5/AI-prompts-writing/stargazers"><img src="https://img.shields.io/github/stars/huh7i5/AI-prompts-writing?style=flat-square" alt="GitHub Stars"></a>
+  <a href="https://github.com/huh7i5/AI-prompts-writing/forks"><img src="https://img.shields.io/github/forks/huh7i5/AI-prompts-writing?style=flat-square" alt="GitHub Forks"></a>
+  <a href="https://github.com/huh7i5/AI-prompts-writing/releases/latest"><img src="https://img.shields.io/github/v/release/huh7i5/AI-prompts-writing?style=flat-square&color=1f6feb" alt="Latest release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2ea44f?style=flat-square" alt="MIT License"></a>
+</p>
 
 <a href="https://www.star-history.com/?repos=huh7i5%2FAI-prompts-writing&amp;type=date&amp;legend=top-left">
   <picture>
