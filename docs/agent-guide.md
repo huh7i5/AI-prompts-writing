@@ -113,6 +113,8 @@ python .agents/skills/paper-topic-literature/scripts/fulltext_indexer.py search 
 
 ## 六、 自带 API Key 运行（BYOK Harness 与 T01–T12 自动评测）
 
+**写到一半想接着写？** 在本地工作台展开「分章写作」。已有正文可以直接离线核对。用本地 Agent 时，每次只取一章，交回稿件后再取下一章。[分章写作、暂停和复查](chapter-guide.md) · [两章试写记录](validation/chapters/README.md)
+
 直接复制提示词可以跳过本节。用自己的模型改稿时，工作台会按任务检查输出，遇到需要修正的问题，默认最多再试两轮。你可以对照原文查看改动。
 
 本地运行 6.2 润色或 7.4 引用核查时，勾选「保存稿件和检查记录」后，可从关联的句子打开结果字段或原文片段。[试用样稿和自己的材料](evidence-guide.md) · [查看验证记录](validation/evidence/README.md)

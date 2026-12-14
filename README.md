@@ -65,6 +65,8 @@
 
 [从论文原句查出处](https://huh7i5.github.io/AI-prompts-writing/builder/?task=6.2&evidence=sample) · 试用版，无需密钥。点摘要里的 **1232.3 次**，看两组均值怎么算出这个差。再去讨论部分看 **56%**，试着把“受访者”换成“全部租借”，看看哪一步出了问题。
 
+[看分章写作进度](https://huh7i5.github.io/AI-prompts-writing/builder/?task=5.1&chapters=sample) · 写到一半关掉工作台，下次从哪章继续？在只读样稿里点「接着核对」，再点「数据变动后」，看一个数字改了，哪四处要重查。[用自己的稿件试](docs/chapter-guide.md)
+
 <a id="control"></a>
 
 ## 补充写作要求（可选）

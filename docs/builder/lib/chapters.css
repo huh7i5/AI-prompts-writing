@@ -1,0 +1,98 @@
+/* A compact chapter index on the same writing desk as the prompt and evidence tools. */
+.apw-chapters {
+  color: var(--ink);
+  border-block: 1px solid var(--rule-strong);
+  font-size: .87rem;
+  line-height: 1.6;
+  margin-block: 12px;
+  overflow-wrap: anywhere;
+  scroll-margin-top: 76px;
+}
+.apw-chapters > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  list-style: none;
+  padding-block: 9px;
+}
+.apw-chapters > summary::-webkit-details-marker { display: none; }
+.apw-chapters > summary::before {
+  content: "›";
+  font: 1.25rem/1 var(--font-serif);
+  color: var(--warn);
+}
+.apw-chapters[open] > summary::before { transform: rotate(90deg); }
+.apw-chapters :is(summary strong, .ch-title) { font: 600 1.01rem/1.6 var(--font-serif); }
+.apw-chapters .ch-count { margin-inline-start: auto; color: var(--ok); font-variant-numeric: tabular-nums; }
+.apw-chapters :is(summary, button, select, label, input) { cursor: pointer; }
+.apw-chapters :is(button, select) {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  max-width: 100%;
+  min-width: 0;
+  min-height: 35px;
+  padding: 4px 9px;
+  font: inherit;
+  font-size: .83rem;
+  overflow-wrap: anywhere;
+}
+.apw-chapters select { background-color: var(--kraft-inset); }
+.apw-chapters button:enabled:hover { background-color: var(--kraft-hover); }
+.apw-chapters :is(button:disabled, select:disabled) { opacity: .55; cursor: default; }
+.apw-chapters .ch-primary,
+.apw-chapters .ch-phase[aria-pressed="true"] { background: var(--press-bg); color: var(--press-ink); }
+.apw-chapters .ch-primary:enabled:hover,
+.apw-chapters .ch-phase[aria-pressed="true"]:hover { background: var(--press-hover); }
+.apw-chapters .ch-stop { color: var(--warn); border-color: var(--warn); }
+.apw-chapters .ch-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; padding-bottom: 10px; }
+.apw-chapters .ch-main:empty { display: none; }
+.apw-chapters .ch-bar { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.apw-chapters .ch-bar > * { flex: 1 1 auto; }
+.apw-chapters .ch-consent label { display: inline-flex; gap: 6px; align-items: center; }
+.apw-chapters .ch-consent input { margin: 0; accent-color: var(--warn); }
+.apw-chapters .ch-settings { flex-grow: 0; }
+.apw-chapters :is(.ch-title, .ch-note) { margin: 0; }
+.apw-chapters :is(.ch-count, .ch-info, .ch-note, .ch-state) { font-size: .8rem; }
+.apw-chapters :is(.ch-info, .ch-note, .ch-state) { color: var(--ink-soft); }
+.apw-chapters .ch-info ul { padding-left: 1.25rem; margin-block: 4px; }
+.apw-chapters .ch-info li { margin-block: 4px; }
+.apw-chapters .ch-text {
+  white-space: pre-wrap;
+  max-height: min(320px, 45vh);
+  overflow-y: auto;
+  background-color: var(--kraft-inset);
+  border-left: 2px solid var(--rule-strong);
+  padding: 8px 12px;
+  font: .93rem/1.7 var(--font-serif);
+  user-select: text;
+}
+.apw-chapters .ch-index { border-top: 1px solid var(--rule); }
+.apw-chapters .ch-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 2px;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  border-radius: 0;
+  text-align: left;
+}
+.apw-chapters .ch-row:last-child { border-bottom: 0; }
+.apw-chapters .ch-row span:first-child { font: .95rem/1.55 var(--font-serif); }
+.apw-chapters .ch-state { flex: 0 0 auto; text-align: right; margin-left: auto; max-width: 42%; }
+.apw-chapters .ch-state::after { content: " ›"; }
+.apw-chapters .ch-row[data-status="ready"] .ch-state { color: var(--ok); }
+.apw-chapters .ch-row:not([data-status="ready"], [data-status="todo"]) .ch-state { color: var(--warn); font-weight: 600; }
+.apw-chapters .ch-message:not(:empty) { margin-bottom: 8px; font-weight: 600; }
+.apw-chapters .ch-warn { background: var(--warn-tint); padding: 6px 10px; border-left: 3px solid var(--warn); }
+.apw-chapters :focus { scroll-margin-block: 78px 18px; }
+.apw-chapters :focus-visible { outline: 2px solid var(--warn); outline-offset: 1px; }
+.apw-chapters .ch-message:focus { outline: 0; }
+@media (max-width: 820px) {
+  .apw-chapters :is(button, select, label, summary) { min-height: 42px; }
+  .apw-chapters .ch-info > summary { padding-block: 8px; }
+  .apw-chapters .ch-mode { font-size: 1rem; }
+}

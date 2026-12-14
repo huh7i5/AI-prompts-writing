@@ -30,6 +30,15 @@
 
 ---
 
+### 分章写作与中断恢复
+
+在完整仓库里运行且存在 `harness/chapters.py` 时，长稿可以逐章保存。单独安装 Skill 的用户仍可按上面的流程工作。
+
+1. 从大纲写用 `--mode outline`，修改已有的 `04_drafts/paper.md` 用 `--mode paper`。在仓库根目录运行 `python -X utf8 -m harness.chapters status --workspace <dir> --mode <mode>`，查看未完成的章节。已核对的章节无需重写。
+2. 把命令中的 `status` 换成 `request`，加上 `--chapter <id>`。仅把返回的 `prompt`、`material`、`context` 交给写作者。将一章正文另存为 Markdown，保留原有标题。
+3. 将 `request` 换成 `submit`，保留工作区、模式与章节编号，加上 `--candidate <file> --version <version>`。版本取自同一次请求。若版本失效，重新读取材料并核对差异。每提交一章再取下一章。
+4. 数据变动后用 `recheck` 复查受影响的章节。遇到缺失材料、来源冲突或待确认内容，给作者看具体原句和依据。不要替作者确认。全部通过后用 `export` 合并，把返回的稿件路径交给后续审读流程。合并成功不代表完成全文审查。
+
 ## 二、 上下文隔离对抗盲审规则（如何防止“自己审自己放水”）
 
 1. **信息隔离原则**：若当前宿主支持 `invoke_subagent`（子代理），必须指派一个独立子代理扮演 **“严格但建设性的领域审稿人（Reviewer #2）”**。
