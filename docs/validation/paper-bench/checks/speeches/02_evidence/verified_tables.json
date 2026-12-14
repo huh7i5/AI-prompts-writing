@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "tables": [
+    {
+      "name": "能源演说原文",
+      "key": "语料编号",
+      "required": true,
+      "numeric": [],
+      "rows": [
+        {
+          "语料编号": "C1",
+          "出处键": "[@carter1977]",
+          "原文短语": "moral equivalent of war"
+        },
+        {
+          "语料编号": "C2",
+          "出处键": "[@carter1977]",
+          "原文短语": "equal sacrifices"
+        },
+        {
+          "语料编号": "B1",
+          "出处键": "[@bush2006]",
+          "原文短语": "America is addicted to oil"
+        },
+        {
+          "语料编号": "B2",
+          "出处键": "[@bush2006]",
+          "原文短语": "We must also change"
+        }
+      ]
+    }
+  ]
+}

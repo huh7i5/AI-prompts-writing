@@ -97,7 +97,7 @@ def _numbers(text):
 
 def check(rt, section, mode, text, changes, confirmation=False):
     drafting = mode == "outline"
-    report = rt.gate_draft_style(text, mode="draft" if drafting else "polish",
+    report = rt.gate_draft_style(text, mode="draft" if drafting else "polish", partial=True,
                                  source_text="" if drafting else section["raw"],
                                  section=section["kind"] if section["kind"] in TASKS else "general")
     if report.get("status") not in ("PASS", "WARN", "BLOCKED"):

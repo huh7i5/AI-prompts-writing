@@ -251,6 +251,7 @@
           selected = halt?.chapter_id;
           if (halt?.action === "stopped") notice(t("进度已保存。下次从未完成的章节继续。", "Progress saved. Resume from the first unfinished chapter."));
           else if (halt) notice(t("请先查看这一章，再继续。", "Review this chapter before continuing."), true);
+          else if (data.export_errors?.length) notice(t("合并稿的表格需要核对。", "Check the tables before export."), true);
           else notice(t("所有章节已核对。", "All chapters checked."));
         } else {
           await apply(data, { action, chapter_id });
@@ -443,6 +444,9 @@
       if (!data.chapters.length) {
         main.append(element("p", t("请在稿件里加上章节标题，再刷新。", "Add section headings and refresh."), "ch-note"));
         return;
+      }
+      for (const problem of data.export_errors || []) {
+        main.append(element("p", t("暂不能导出。", "Export paused. ") + problem, "ch-note"));
       }
       const chapter = find(selected);
       if (chapter) detail(chapter);

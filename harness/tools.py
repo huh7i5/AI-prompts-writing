@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from harness.config import REPO_ROOT
+from harness.verified_tables import check_verified_tables
 
 SKILLS_ROOT = REPO_ROOT / ".agents" / "skills"
 
@@ -178,7 +179,8 @@ class WorkspaceToolRuntime:
                 return data
             return self._tool_failure("check_numbers", res)
 
-    def gate_draft_style(self, draft_text: str, *, mode: str = "polish", source_text: str = "", section: str = "general") -> dict[str, Any]:
+    def gate_draft_style(self, draft_text: str, *, mode: str = "polish", source_text: str = "",
+                         section: str = "general", partial: bool = False) -> dict[str, Any]:
         with tempfile.TemporaryDirectory() as tmp:
             draft_file = Path(tmp) / "draft.md"
             draft_file.write_text(draft_text, encoding="utf-8")
@@ -193,7 +195,14 @@ class WorkspaceToolRuntime:
                 args.extend(["--claim-ledger", str(claim_ledger)])
             if lit_ledger.exists():
                 args.extend(["--lit-ledger", str(lit_ledger)])
-            return self._run_gate("style_and_draft_gate", args)
+            report = self._run_gate("style_and_draft_gate", args)
+            if report["status"] != "ERROR" and mode in {"draft", "polish"}:
+                errors = check_verified_tables(self.workspace, draft_text, partial=partial)
+                if errors:
+                    report["status"] = "BLOCKED"
+                    report["blocker_count"] += len(errors)
+                    report["findings"] = errors + report["findings"]
+            return report
 
     def gate_literature(self, draft_text: str, *, mode: str = "related-work") -> dict[str, Any]:
         with tempfile.TemporaryDirectory() as tmp:

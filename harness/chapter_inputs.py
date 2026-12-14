@@ -9,6 +9,7 @@ from pathlib import Path
 
 from harness.evidence import CLAIMS, LITERATURE, MAP, CITE, digest, document, fingerprint
 from harness.tools import WorkspaceSandboxError, WorkspaceToolRuntime
+from harness.verified_tables import CONFIG as TABLES
 
 
 _KINDS = {
@@ -280,6 +281,11 @@ class _Inputs:
                 dependencies[label] = _hash(value)
                 if type(value) in (int, float):
                     fields[label] = value
+
+        # No table values in the writer's context. Recheck chapters with pipe tables
+        # if the reference file is added, removed, or changed after review.
+        if "|" in text and self.rt.safe_path(TABLES).is_file():
+            track(TABLES.as_posix())
 
         selected = set()
         for i, entry in enumerate(self.bindings):

@@ -15,6 +15,7 @@ from harness.evidence import digest, document
 from harness.evidence_store import encode
 from harness.run_record import save_checked_run
 from harness.tools import WorkspaceSandboxError, WorkspaceToolRuntime
+from harness.verified_tables import check_verified_tables
 
 _ASSET = re.compile(r"(!?\[[^\]\n]*\]\()([\w ./-]+\.(?:png|jpe?g|gif|webp|md))\)", re.I)
 
@@ -186,6 +187,9 @@ class ChapterFlow:
             signatures.append((key, raw_hash, deps, item["missing"], status, _hash(text)))
         can_export = bool(chapters) and all(row["status"] == "ready" for row in chapters)
         content = (doc["preamble"] + "".join(assembled)).encode()
+        export_errors = check_verified_tables(self.rt.workspace, content.decode()) if can_export else []
+        if export_errors:
+            can_export = False
         export_path = ""
         if can_export and state.get("export_hash") == digest(content):
             target = self._export_path(mode, content)
@@ -197,9 +201,11 @@ class ChapterFlow:
             )
             if target.is_file() and target.read_bytes() == content and assets_valid:
                 export_path = target.relative_to(self.rt.workspace).as_posix()
-        version = _hash([state, doc["preamble"], signatures, project, export_path])
+        version = _hash([state, doc["preamble"], signatures, project, export_path, export_errors])
         view = dict(version=version, mode=mode, path=doc["path"], chapters=chapters,
                     can_export=can_export, export_path=export_path)
+        if export_errors:
+            view["export_errors"] = [e["detail"] for e in export_errors]
         return state, doc, view, project, content
 
     def status(self, mode="paper"):
@@ -263,6 +269,8 @@ class ChapterFlow:
         mode, version = view["mode"], view["version"]
         if action == "export":
             if not view["can_export"]:
+                if view.get("export_errors"):
+                    raise ValueError(view["export_errors"][0])
                 raise ValueError("还有章节未核对或需要处理。 / Resolve pending chapters before export.")
             if view["export_path"]:
                 return snap
