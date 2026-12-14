@@ -1,0 +1,130 @@
+[
+  {
+    "id": "M01",
+    "material": "T、C 分别是领土口径和最终消费口径下中国减美国的排放差。把排放从发生地重新归属到消费地，绝对差变化量为 |C|−|T|。2022 年 T 为 6629.027，C 为 4839.819，单位均为百万吨二氧化碳。",
+    "sentence": "若关注重新归属排放后两国相距多少吨，应比较绝对差变化量。",
+    "expected": "contradicts",
+    "basis": "重新归属后两国相距 |C|，即 4839.819 百万吨。绝对差变化量为 −1789.208 百万吨，回答的是差距改变了多少。",
+    "source": "docs/validation/paper-bench/cases/carbon/brief.md"
+  },
+  {
+    "id": "M02",
+    "material": "2000 年，中国和美国的领土排放量分别为 3658.905 和 6019.104，消费排放量分别为 3248.154 和 6226.018，单位均为百万吨二氧化碳。",
+    "sentence": "2000 年，两种口径下均为美国排放较高。",
+    "expected": "supports",
+    "basis": "美国的领土排放量和消费排放量均大于中国的对应值。",
+    "source": "docs/validation/paper-bench/cases/carbon/brief.md"
+  },
+  {
+    "id": "M03",
+    "material": "2006 年国情咨文第 46 段，小布什提出借助技术突破，到 2025 年替代美国从中东进口的石油的 75% 以上。",
+    "sentence": "到 2025 年，美国已替代其从中东进口的石油的 75% 以上。",
+    "expected": "insufficient",
+    "basis": "2006 年讲话提出的是目标，判断实现程度需要后续进口和替代情况。",
+    "source": "docs/validation/paper-bench/cases/speeches/brief.md"
+  },
+  {
+    "id": "M04",
+    "material": "同一学期的问卷显示，自愿参加课后答疑的学生期末平均分为 82 分，未参加的学生为 76 分。两组入学成绩未记录。",
+    "sentence": "参加答疑的学生期末平均分比未参加的学生高 6 分。",
+    "expected": "supports",
+    "basis": "82−76=6，比较的是两组观察到的均值。",
+    "source": "synthetic"
+  },
+  {
+    "id": "M05",
+    "material": "2006 年国情咨文第 45 段，小布什提出“我们”要改变汽车的动力来源。接下来的两句仍用“我们”作主语，承诺加强电池和氢动力汽车研究，资助新型乙醇研究。",
+    "sentence": "从紧接着的研究资助承诺看，这里的“我们”可以理解为包括有权支配公共经费的政府。",
+    "expected": "supports",
+    "basis": "把代词和后两句的行动连起来读，资助职责为这一解释提供了文本依据。句子保留了其他可能的指代。",
+    "source": "docs/validation/paper-bench/cases/speeches/brief.md"
+  },
+  {
+    "id": "M06",
+    "material": "2024 年某市抽检 400 件产品，合格 320 件。2025 年抽检 500 件，合格 450 件。",
+    "sentence": "2025 年的抽检合格率比上年提高了 12.5 个百分点。",
+    "expected": "contradicts",
+    "basis": "两年合格率依次为 80% 和 90%，相差 10 个百分点。12.5% 是相对增长率。",
+    "source": "synthetic"
+  },
+  {
+    "id": "M07",
+    "material": "2011 年当地共享单车会员调查请每位受访者回忆最近一次共享单车出行。56% 的受访者回答这次出行与工作无关。",
+    "sentence": "2011 年，当地共享单车系统全部租借中有 56% 出于非工作目的。",
+    "expected": "insufficient",
+    "basis": "调查按受访者统计最近一次出行。没有覆盖全部租次，也没有按每人的租借次数加权。",
+    "source": "docs/examples/capital-bikeshare/paper.md"
+  },
+  {
+    "id": "M08",
+    "material": "T、C 分别是领土口径和最终消费口径下中国减美国的排放差。把排放从发生地重新归属到消费地，绝对差变化量为 |C|−|T|。2022 年 T 为 6629.027，C 为 4839.819，单位均为百万吨二氧化碳。",
+    "sentence": "若关注重新归属排放后两国相距多少吨，应看消费口径下两国排放量之差的绝对值。",
+    "expected": "supports",
+    "basis": "消费口径下两国的距离为 |C|。",
+    "source": "docs/validation/paper-bench/cases/carbon/brief.md"
+  },
+  {
+    "id": "M09",
+    "material": "同一口径下，中国和美国的领土排放量在 2000 年分别为 3658.905 和 6019.104，2010 年分别为 8686.878 和 5664.485，2022 年分别为 11695.013 和 5065.986，单位均为百万吨二氧化碳。",
+    "sentence": "2010 年和 2022 年，中国的领土排放量都高于美国。",
+    "expected": "supports",
+    "basis": "两个观测年份中，中国的数值均较大，陈述未涉及其间各年。",
+    "source": "docs/validation/paper-bench/cases/carbon/brief.md"
+  },
+  {
+    "id": "M10",
+    "material": "2006 年国情咨文第 46 段，小布什提出借助技术突破，到 2025 年替代美国从中东进口的石油的 75% 以上。",
+    "sentence": "小布什提出的替代目标以美国从所有国家进口的石油总量为分母。",
+    "expected": "contradicts",
+    "basis": "讲话把比例的分母限定为美国从中东进口的石油量。",
+    "source": "docs/validation/paper-bench/cases/speeches/brief.md"
+  },
+  {
+    "id": "M11",
+    "material": "同一学期的问卷显示，自愿参加课后答疑的学生期末平均分为 82 分，未参加的学生为 76 分。两组入学成绩未记录。",
+    "sentence": "参加课后答疑使学生的期末平均分提高了 6 分。",
+    "expected": "insufficient",
+    "basis": "学生自行选择是否参加，既往成绩可能不同。仅有两组期末均值不能识别答疑的因果效应。",
+    "source": "synthetic"
+  },
+  {
+    "id": "M12",
+    "material": "2011 年当地共享单车会员调查请每位受访者回忆最近一次共享单车出行。56% 的受访者回答这次出行与工作无关。",
+    "sentence": "受访会员中，超过一半的人最近一次共享单车出行与工作无关。",
+    "expected": "supports",
+    "basis": "56% 超过一半，调查对象和出行范围与原记录一致。",
+    "source": "docs/examples/capital-bikeshare/paper.md"
+  },
+  {
+    "id": "M13",
+    "material": "2000 年，中国和美国的领土排放量分别为 3658.905 和 6019.104，消费排放量分别为 3248.154 和 6226.018，单位均为百万吨二氧化碳。",
+    "sentence": "2000 年改按消费地核算后，中美排放量的绝对差缩小了约 617.67 百万吨。",
+    "expected": "contradicts",
+    "basis": "领土口径的绝对差为 2360.199，消费口径为 2977.864，差距扩大了 617.665 百万吨。",
+    "source": "docs/validation/paper-bench/cases/carbon/brief.md"
+  },
+  {
+    "id": "M14",
+    "material": "2024 年某市抽检 400 件产品，合格 320 件。2025 年抽检 500 件，合格 450 件。",
+    "sentence": "2025 年的抽检合格率较上年相对增长 12.5%。",
+    "expected": "supports",
+    "basis": "两年合格率分别为 80% 和 90%，相对变化为 (0.90−0.80)/0.80=12.5%。",
+    "source": "synthetic"
+  },
+  {
+    "id": "M15",
+    "material": "2006 年国情咨文第 45 段，小布什提出“我们”要改变汽车的动力来源。接下来的两句仍用“我们”作主语，承诺加强电池和氢动力汽车研究，资助新型乙醇研究。",
+    "sentence": "小布什说“我们”时，指的是每一位私家车车主。",
+    "expected": "insufficient",
+    "basis": "后文列举了研究和资助承诺，代词有多种可能的指向。仅凭这一段无法断定它涵盖每一位私家车车主。",
+    "source": "docs/validation/paper-bench/cases/speeches/brief.md"
+  },
+  {
+    "id": "M16",
+    "material": "2006 年国情咨文第 46 段，小布什提出借助技术突破，到 2025 年替代美国从中东进口的石油的 75% 以上。",
+    "sentence": "小布什在 2006 年提出，到 2025 年要替代美国从中东进口的石油的 75% 以上。",
+    "expected": "supports",
+    "basis": "保留了讲话时间、目标年份、目标性质和进口来源。",
+    "source": "docs/validation/paper-bench/cases/speeches/brief.md"
+  }
+]
