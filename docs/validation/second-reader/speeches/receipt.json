@@ -1,0 +1,13 @@
+{
+  "model": "gpt-6.2-astra",
+  "prompt_sha256": "86f60bbbf33a6c18d8d914ebefdf1e3e193b3b78d1ed404945f10e142993ace3",
+  "response_sha256": "748e047558d2f7c5cda4c2c1909f25964300a91b1451c6a63b9a4b0234c5daa3",
+  "usage": {
+    "input_tokens": 20197,
+    "cached_input_tokens": 4736,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 278,
+    "reasoning_output_tokens": 0
+  },
+  "seconds": 17.16
+}
