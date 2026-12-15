@@ -62,7 +62,13 @@
 
 <a id="why"></a><a id="examples"></a>
 
-## 看一篇完整的论文
+## 读完整论文
+
+**把排放算到消费地，中美两国的排放量就更接近吗？** [读论文](docs/validation/study/04_drafts/revised.md) · [复算图表](docs/validation/study/annual/README.md)
+
+> 2007 年和 2008 年，按生产地算都是中国排得多，按消费地算都是美国排得多。换成消费口径，两国的差距却在前一年扩大，后一年缩小。论文用 35 年的数据解释了这个变化。
+
+[从选题到返修，看早期短稿改了什么](docs/validation/study/README.md) · [用自己的材料写](docs/study-guide.md)
 
 **华盛顿的共享单车，工作日多出来的租借集中在哪些时段？** [读论文](docs/examples/capital-bikeshare/paper.md) · [查看数据和复算步骤](docs/examples/capital-bikeshare/README.md)
 
@@ -72,8 +78,6 @@
 - **[看分章续写 ↗](https://huh7i5.github.io/AI-prompts-writing/builder/?lang=zh&task=5.1&chapters=sample)**　点「接着核对」，再点「数据变动后」。一个正负号写反了，哪四处得重查？
 
 分章演示为只读预览。[用自己的稿件试](docs/chapter-guide.md) · [查看两章试写记录](docs/validation/chapters/README.md)
-
-**只有一个想法，怎么写到返修稿？** [跟着中美碳排放案例走一遍](docs/validation/study/README.md) · [用自己的材料写](docs/study-guide.md)
 
 <a id="lifecycle"></a>
 

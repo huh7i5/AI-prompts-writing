@@ -31,8 +31,10 @@ class StudyTests(unittest.TestCase):
         self.offline.assert_not_called()
         self.assertEqual(result["status"], "AUTHOR_REVIEW")
         self.assertNotEqual(result["initial_sha256"], result["revised_sha256"])
-        for filename in ("04_drafts/initial.md", "04_drafts/revised.md", "05_audit/response.md"):
+        for filename in ("04_drafts/initial.md", "05_audit/response.md"):
             self.assertEqual(read(self.root / filename), read(DEMO / filename))
+        # The public revised.md now hosts the expanded study. Preserve the original replay.
+        self.assertEqual(read(self.root / "04_drafts/revised.md"), read(DEMO / "04_drafts/short-revision.md"))
         self.assertEqual(sha(read(self.root / "04_drafts/paper.md")), result["selected_sha256"])
         self.assertEqual(outcome(result["revised"]), "BLOCKED")
         self.assertEqual(result["rechecked"]["checked"], result["revised"]["checked"] + 1)

@@ -1,6 +1,6 @@
 # 在本地从想法写到返修稿
 
-如果只想改一段话，回到[首页](../README.md)复制提示词就够了。想试一篇完整短论文，可以从下面任一步开始。命令均在仓库根目录运行，需要 Python 3.10 或更新版本。
+改一段话可以直接用[首页提示词](../README.md)。想从选题写到返修，可以先看[中美排放研究全文](validation/study/04_drafts/revised.md)，也可以从下面任一步开始。命令均在仓库根目录运行，需要 Python 3.10 或更新版本。
 
 ## 我想先看看效果
 
@@ -8,7 +8,7 @@
 python -X utf8 -m harness.study --demo --workspace .scratch/my-first-study
 ```
 
-这条命令不使用账号或模型额度。打开生成的 `.scratch/my-first-study/README.md`，对照初稿、审稿意见和修改结果。也可以直接[在线读完整样例](validation/study/README.md)。
+打开生成的 `.scratch/my-first-study/README.md`，对照初稿、审稿意见和修改结果。这条命令离线回放[三期短稿](validation/study/README.md)，不使用账号或模型额度。完整论文另行补入逐年数据和文献，可单独[复算图表](validation/study/annual/README.md)。
 
 ## 我只有一个想法
 
@@ -42,6 +42,10 @@ python -X utf8 -m harness.study --project project.json --workspace .scratch/my-s
 ```sh
 python -X utf8 -m harness.study --project project.json --workspace .scratch/my-study --live
 ```
+
+默认按常规研究论文起草。材料充足时，正文目标为 5,000 至 7,500 个汉字，不计标题、表格和参考文献。返修时会保留方法细节、文献比较和证据支持的解释。稿件偏短时，报告会提醒你检查论证是否完整。证据有限时允许保留短稿。
+
+**只想试写短稿**，或要接着旧版的短稿写，在命令末尾加 `--short`，目标为 1,500 至 2,000 个汉字。试写和常规论文请分开使用工作目录。从 `--plan-only` 继续时要沿用同一篇幅设置。
 
 **隐私和用量**　只有 `--live` 才调用模型。研究想法、书目信息、选中的材料、计算表、稿件和反馈会按步骤发给指定模型。一次完整试写会多次调用模型。先去掉姓名、保密内容和无权外发的信息。模型仍能看到你留在正文里的身份线索。工作目录保存生成内容和检查记录，请私下保管。
 

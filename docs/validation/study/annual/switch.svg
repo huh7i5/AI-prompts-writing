@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="422" viewBox="0 0 960 422" role="img" aria-labelledby="title desc">
+<title id="title">2005—2009 年改用消费口径后中美排放量绝对差的变化</title>
+<desc id="desc">正值表示差距扩大，负值表示差距缩小。各年的变化量（Mt CO₂）为2005 年 +1772.504，2006 年 +1050.102，2007 年 +125.198，2008 年 -1321.333，2009 年 -1482.464。</desc>
+<rect width="100%" height="100%" fill="white"/>
+<g font-family="Arial, Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="19">
+<text x="25.00" y="36.00" text-anchor="start" fill="#1B3245" font-weight="400">绝对差变化量 A = |C| − |T|（Mt CO₂）</text>
+<text x="328.00" y="76.00" text-anchor="middle" fill="#00756D" font-weight="600">← 差距缩小</text>
+<text x="668.00" y="76.00" text-anchor="middle" fill="#A55013" font-weight="600">差距扩大 →</text>
+<polyline points="158.00,91.00 158.00,372.00" stroke="#D8E1E7" stroke-width="1" stroke-linejoin="round" fill="none"/>
+<text x="158.00" y="400.00" text-anchor="middle" fill="#41596B" font-weight="400">−2000</text>
+<polyline points="328.00,91.00 328.00,372.00" stroke="#D8E1E7" stroke-width="1" stroke-linejoin="round" fill="none"/>
+<text x="328.00" y="400.00" text-anchor="middle" fill="#41596B" font-weight="400">−1000</text>
+<polyline points="498.00,91.00 498.00,372.00" stroke="#41596B" stroke-width="2" stroke-linejoin="round" fill="none"/>
+<text x="498.00" y="400.00" text-anchor="middle" fill="#41596B" font-weight="400">0</text>
+<polyline points="668.00,91.00 668.00,372.00" stroke="#D8E1E7" stroke-width="1" stroke-linejoin="round" fill="none"/>
+<text x="668.00" y="400.00" text-anchor="middle" fill="#41596B" font-weight="400">1000</text>
+<polyline points="838.00,91.00 838.00,372.00" stroke="#D8E1E7" stroke-width="1" stroke-linejoin="round" fill="none"/>
+<text x="838.00" y="400.00" text-anchor="middle" fill="#41596B" font-weight="400">2000</text>
+<text x="85.00" y="126.00" text-anchor="end" fill="#1B3245" font-weight="400">2005</text>
+<rect x="498.00" y="105.00" width="301.33" height="28.00" fill="#A55013"/>
+<rect x="804.33" y="106.00" width="103.00" height="26.00" fill="white"/>
+<text x="810.33" y="126.00" text-anchor="start" fill="#A55013" font-weight="600">+1772.504</text>
+<text x="85.00" y="182.00" text-anchor="end" fill="#1B3245" font-weight="400">2006</text>
+<rect x="498.00" y="161.00" width="178.52" height="28.00" fill="#A55013"/>
+<rect x="681.52" y="162.00" width="103.00" height="26.00" fill="white"/>
+<text x="687.52" y="182.00" text-anchor="start" fill="#A55013" font-weight="600">+1050.102</text>
+<text x="85.00" y="238.00" text-anchor="end" fill="#1B3245" font-weight="400">2007</text>
+<rect x="498.00" y="217.00" width="21.28" height="28.00" fill="#A55013"/>
+<rect x="524.28" y="218.00" width="103.00" height="26.00" fill="white"/>
+<text x="530.28" y="238.00" text-anchor="start" fill="#A55013" font-weight="600">+125.198</text>
+<text x="85.00" y="294.00" text-anchor="end" fill="#1B3245" font-weight="400">2008</text>
+<rect x="273.37" y="273.00" width="224.63" height="28.00" fill="#00756D"/>
+<rect x="165.37" y="274.00" width="103.00" height="26.00" fill="white"/>
+<text x="262.37" y="294.00" text-anchor="end" fill="#00756D" font-weight="600">−1321.333</text>
+<text x="85.00" y="350.00" text-anchor="end" fill="#1B3245" font-weight="400">2009</text>
+<rect x="245.98" y="329.00" width="252.02" height="28.00" fill="#00756D"/>
+<rect x="137.98" y="330.00" width="103.00" height="26.00" fill="white"/>
+<text x="234.98" y="350.00" text-anchor="end" fill="#00756D" font-weight="600">−1482.464</text>
+</g>
+</svg>

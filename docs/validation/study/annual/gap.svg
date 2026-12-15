@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="470" viewBox="0 0 960 470" role="img" aria-labelledby="title desc">
+<title id="title">1990—2024 年中美二氧化碳排放量有向差</title>
+<desc id="desc">中国减美国。领土口径下首次转正的是 2006 年，消费口径下是 2009 年。阴影标出两种口径排序相反的三个年份。</desc>
+<rect width="100%" height="100%" fill="white"/>
+<g font-family="Arial, Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="19">
+<text x="25.00" y="35.00" text-anchor="start" fill="#1B3245" font-weight="400">有向差（中国减美国，Mt CO₂）</text>
+<polyline points="582.00,28.00 629.00,28.00" stroke="#155988" stroke-width="4" stroke-linejoin="round" fill="none"/>
+<text x="639.00" y="35.00" text-anchor="start" fill="#155988" font-weight="600">领土口径 T</text>
+<polyline points="766.00,28.00 813.00,28.00" stroke="#B8491B" stroke-width="4" stroke-linejoin="round" fill="none" stroke-dasharray="11 7"/>
+<text x="823.00" y="35.00" text-anchor="start" fill="#B8491B" font-weight="600">消费口径 C</text>
+<rect x="461.47" y="70.00" width="73.06" height="347.00" fill="#E9EFF4"/>
+<polyline points="84.00,370.00 912.00,370.00" stroke="#D8E1E7" stroke-width="1" stroke-linejoin="round" fill="none"/>
+<text x="70.00" y="376.00" text-anchor="end" fill="#41596B" font-weight="400">−2000</text>
+<polyline points="84.00,310.00 912.00,310.00" stroke="#41596B" stroke-width="2" stroke-linejoin="round" fill="none"/>
+<text x="70.00" y="316.00" text-anchor="end" fill="#41596B" font-weight="400">0</text>
+<polyline points="84.00,250.00 912.00,250.00" stroke="#D8E1E7" stroke-width="1" stroke-linejoin="round" fill="none"/>
+<text x="70.00" y="256.00" text-anchor="end" fill="#41596B" font-weight="400">2000</text>
+<polyline points="84.00,190.00 912.00,190.00" stroke="#D8E1E7" stroke-width="1" stroke-linejoin="round" fill="none"/>
+<text x="70.00" y="196.00" text-anchor="end" fill="#41596B" font-weight="400">4000</text>
+<polyline points="84.00,130.00 912.00,130.00" stroke="#D8E1E7" stroke-width="1" stroke-linejoin="round" fill="none"/>
+<text x="70.00" y="136.00" text-anchor="end" fill="#41596B" font-weight="400">6000</text>
+<polyline points="84.00,70.00 912.00,70.00" stroke="#D8E1E7" stroke-width="1" stroke-linejoin="round" fill="none"/>
+<text x="70.00" y="76.00" text-anchor="end" fill="#41596B" font-weight="400">8000</text>
+<polyline points="84.00,417.00 84.00,424.00" stroke="#41596B" stroke-width="1" stroke-linejoin="round" fill="none"/>
+<text x="84.00" y="448.00" text-anchor="middle" fill="#41596B" font-weight="400">1990</text>
+<polyline points="205.76,417.00 205.76,424.00" stroke="#41596B" stroke-width="1" stroke-linejoin="round" fill="none"/>
+<text x="205.76" y="448.00" text-anchor="middle" fill="#41596B" font-weight="400">1995</text>
+<polyline points="327.53,417.00 327.53,424.00" stroke="#41596B" stroke-width="1" stroke-linejoin="round" fill="none"/>
+<text x="327.53" y="448.00" text-anchor="middle" fill="#41596B" font-weight="400">2000</text>
+<polyline points="449.29,417.00 449.29,424.00" stroke="#41596B" stroke-width="1" stroke-linejoin="round" fill="none"/>
+<text x="449.29" y="448.00" text-anchor="middle" fill="#41596B" font-weight="400">2005</text>
+<polyline points="571.06,417.00 571.06,424.00" stroke="#41596B" stroke-width="1" stroke-linejoin="round" fill="none"/>
+<text x="571.06" y="448.00" text-anchor="middle" fill="#41596B" font-weight="400">2010</text>
+<polyline points="692.82,417.00 692.82,424.00" stroke="#41596B" stroke-width="1" stroke-linejoin="round" fill="none"/>
+<text x="692.82" y="448.00" text-anchor="middle" fill="#41596B" font-weight="400">2015</text>
+<polyline points="814.59,417.00 814.59,424.00" stroke="#41596B" stroke-width="1" stroke-linejoin="round" fill="none"/>
+<text x="814.59" y="448.00" text-anchor="middle" fill="#41596B" font-weight="400">2020</text>
+<polyline points="912.00,417.00 912.00,424.00" stroke="#41596B" stroke-width="1" stroke-linejoin="round" fill="none"/>
+<text x="912.00" y="448.00" text-anchor="middle" fill="#41596B" font-weight="400">2024</text>
+<text x="498.00" y="95.00" text-anchor="middle" fill="#1B3245" font-weight="600">2006—2008 年</text>
+<text x="498.00" y="119.00" text-anchor="middle" fill="#41596B" font-weight="400">两种口径排序相反</text>
+<text x="98.00" y="295.00" text-anchor="start" fill="#41596B" font-weight="400">中国较高</text>
+<text x="98.00" y="337.00" text-anchor="start" fill="#41596B" font-weight="400">美国较高</text>
+<polyline points="84.00,389.25 108.35,383.50 132.71,383.36 157.06,380.87 181.41,377.95 205.76,372.12 230.12,372.74 254.47,374.47 278.82,381.11 303.18,377.21 327.53,380.81 351.88,374.86 376.24,364.72 400.59,344.30 424.94,335.99 449.29,316.34 473.65,295.68 498.00,283.04 522.35,261.47 546.71,236.62 571.06,219.33 595.41,187.97 619.76,174.35 644.12,173.41 668.47,174.40 692.82,172.75 717.18,172.36 741.53,162.91 765.88,157.64 790.24,146.89 814.59,124.64 838.94,121.40 863.29,111.13 887.65,88.63 912.00,85.32" stroke="#155988" stroke-width="3.6" stroke-linejoin="round" fill="none"/>
+<polyline points="473.65,295.68 444.00,262.00 420.00,262.00" stroke="#155988" stroke-width="1.6" stroke-linejoin="round" fill="none"/>
+<text x="411.00" y="268.00" text-anchor="end" fill="#155988" font-weight="600">2006 年 T 首次转正</text>
+<circle cx="473.65" cy="295.68" r="6.5" fill="#155988" stroke="white" stroke-width="2"/>
+<polyline points="84.00,390.55 108.35,385.31 132.71,385.82 157.06,382.41 181.41,385.86 205.76,380.41 230.12,381.33 254.47,385.92 278.82,395.02 303.18,392.14 327.53,399.34 351.88,394.08 376.24,388.98 400.59,381.87 424.94,378.34 449.29,369.51 473.65,355.82 498.00,340.71 522.35,318.89 546.71,281.09 571.06,267.12 595.41,238.43 619.76,224.38 644.12,218.58 668.47,219.74 692.82,215.42 717.18,214.67 741.53,204.84 765.88,195.08 790.24,185.72 814.59,170.09 838.94,171.26 863.29,164.81 887.65,145.79 912.00,146.62" stroke="#B8491B" stroke-width="3.6" stroke-linejoin="round" fill="none" stroke-dasharray="11 7"/>
+<polyline points="546.71,281.09 578.00,346.00 602.00,346.00" stroke="#B8491B" stroke-width="1.6" stroke-linejoin="round" fill="none"/>
+<text x="611.00" y="352.00" text-anchor="start" fill="#B8491B" font-weight="600">2009 年 C 首次转正</text>
+<circle cx="546.71" cy="281.09" r="6.5" fill="#B8491B" stroke="white" stroke-width="2"/>
+</g>
+</svg>

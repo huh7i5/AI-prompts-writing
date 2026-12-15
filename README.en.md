@@ -62,7 +62,13 @@ To generate an edit in the workbench, select **Run AI** and configure your own m
 
 <a id="why"></a><a id="examples"></a>
 
-## Explore a complete paper
+## Read the papers
+
+**Does the gap between Chinese and US emissions narrow when emissions are assigned to consumers?** [Read the paper in Chinese](docs/validation/study/04_drafts/revised.md) · [Reproduce the figures and tables](docs/validation/study/annual/README.md)
+
+> In both 2007 and 2008, China ranked higher by territorial emissions and the US ranked higher by consumption emissions. Switching to consumption accounting widened the gap in 2007 and narrowed it in 2008. The paper traces this change across 35 years of data.
+
+[Follow the earlier short draft through review](docs/validation/study/README.md) · [Write with your own materials](docs/study-guide.md) (Chinese)
 
 **When do the extra workday trips on Washington’s Capital Bikeshare occur?** [Read the paper](docs/examples/capital-bikeshare/paper.md) · [Reproduce the tables](docs/examples/capital-bikeshare/README.md)
 
@@ -72,8 +78,6 @@ To generate an edit in the workbench, select **Run AI** and configure your own m
 - **[Resume a chapter review ↗](https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en&task=5.1&chapters=sample)** · Start with two sections checked. Select **Data changed** to see why one reversed sign sends four sections back for review.
 
 Both demos open without a key. The chapter preview shows saved progress. The paper and guides are in Chinese. [Local setup](docs/chapter-guide.md) · [Two sections drafted from an outline](docs/validation/chapters/README.md)
-
-**From a rough idea to a revised paper.** [Follow the China–US emissions case](docs/validation/study/README.md) · [Run the study with your own materials](docs/study-guide.md) (Chinese)
 
 <a id="lifecycle"></a>
 
