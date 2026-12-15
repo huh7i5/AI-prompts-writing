@@ -50,17 +50,27 @@ def project_inputs(path):
 
 
 class Session:
-    def __init__(self, root, project, csv, author, reviewer, *, archive=None, invoke=ask, online_search=False):
+    def __init__(self, root, project, csv, author, reviewer, *, archive=None, invoke=ask, online_search=False,
+                 short=None):
         distinct(author, reviewer)
         self.author, self.reviewer = author.strip(), reviewer.strip()
         self.root, self.archive = root.resolve(), archive
+        self.short = (archive is not None) if short is None else short
         self.invoke, self.online_search = invoke, online_search
         self.receipts = {}
         self.root.mkdir(parents=True, exist_ok=True)
         manifest = dict(schema_version=1, author=self.author, reviewer=self.reviewer,
                         project_sha256=sha(encode(project).decode()), csv_sha256=sha(csv) if csv else None,
                         online_search=online_search, mode="replay" if archive else "live")
-        if any(self.root.iterdir()) and not (self.root / "study.json").is_file():
+        # Pre-existing short runs, including the demo, have no format field.
+        if not self.short:
+            manifest["paper_format"] = "standard"
+        prior = self.path("study.json")
+        if prior.is_file():
+            saved = parse(read(prior))
+            if not isinstance(saved, dict) or saved.get("paper_format") != manifest.get("paper_format"):
+                raise ValueError("工作目录的论文篇幅模式不同。旧短稿用 --short 继续，切换篇幅请另选目录。")
+        elif any(self.root.iterdir()):
             raise ValueError("请选择新的工作目录，已有文件不会覆盖。")
         self.keep("study.json", manifest)
 

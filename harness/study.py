@@ -6,7 +6,7 @@ import json
 import re
 from pathlib import Path
 
-from harness import independent_review, meaning
+from harness import independent_review, meaning, paper_score
 from harness.claim_flags import warning
 from harness.config import REPO_ROOT
 from harness.evidence import sentences
@@ -19,6 +19,9 @@ from harness.tools import WorkspaceToolRuntime
 
 DEMO = REPO_ROOT / "docs/validation/study"
 AUTHOR, REVIEWER = "gpt-6.3-astra", "gpt-6.2-astra"
+FULL_MIN = 5000
+FULL_LENGTH = (f"材料充足时，正文以 {FULL_MIN} 至 7500 个汉字为目标，不计标题、表格和参考文献。"
+               "证据有限时允许缩短，指出还需哪些材料。不要重复结论、堆砌背景或编造文献来凑字数。")
 
 
 def topic(session, project):
@@ -63,10 +66,13 @@ def retrieve(session, project, plan):
 
 def design(session, project, plan, sources):
     spec = {k: v for k, v in project.get("analysis", {}).items() if k != "csv"}
+    scope = ("控制在 500 字以内。" if session.short else
+             "为常规研究论文安排论证顺序。写清已有研究能回答什么、本文增加哪项比较、如何选材和复核，"
+             "为每项分析标明材料出处和限制。描述性研究不必强设零假设，未实施的分析只写为计划。")
     prompt = (GUARD + build_stage_system_prompt("3.1", "zh") +
               "\n以研究计划的口吻写简短中文 Markdown。明确可检验的问题、方法、可能推翻判断的结果、"
               "适用边界及正文提纲。若有配对指标，程序将逐行计算 left 减 right，请用这个口径。"
-              "没有给出结果，不预告发现。只用下列资料。控制在 500 字以内。\n"
+              "没有给出结果，不预告发现。只用下列资料。" + scope + "\n"
               + json.dumps(dict(question=plan["question"], limits=plan["limits"], analysis=spec),
                            ensure_ascii=False) + "\n\n" + sources)
     outline, _ = session.call("02-design", prompt, session.author)
@@ -85,10 +91,19 @@ def compute(session, project, csv, sources):
 
 
 def write_draft(session, plan, outline, material):
+    scope = ("中文研究短论文，正文约 1500 至 2000 个汉字，" if session.short else
+             "常规中文研究论文。" + FULL_LENGTH)
+    structure = ("摘要与结论各不超过三句话。" if session.short else
+                 "按论证需要在各节下使用三级小标题。摘要写清问题、材料、发现和适用范围。"
+                 "引言结合所给文献说明已有研究、尚未解答的问题和本文的贡献。"
+                 "方法交代材料选择、比较对象、分析步骤及判断依据，让读者可以复核。"
+                 "结果围绕具体问题逐项比较，并检查反例，避免把表格逐行复述。"
+                 "讨论将发现与已有研究对照，说明替代解释、证据能区分什么、哪些判断仍需补证。"
+                 "结论直接回答研究问题，不把描述性比较写成因果关系。")
     prompt = (GUARD + build_stage_system_prompt("5.1", "zh") +
-              "\n根据材料完成一篇能独立阅读的中文研究短论文，正文约 1500 至 2000 个汉字，"
+              "\n根据材料完成一篇能独立阅读的" + scope +
               "用清楚自然的学术中文。自拟一级标题，二级标题依次为摘要、引言、材料与方法、结果、讨论、结论、参考文献。"
-              "摘要与结论各不超过三句话。要回答具体问题，主动检验反例，区分事实、推论和限制。"
+              + structure + "要回答具体问题，主动检验反例，区分事实、推论和限制。"
               "材料有计算结果时，将结果表完整原样保留一次，包括表头、行名和全部数字，解释单位及差额方向。"
               "正文用 [@编号] 引用提供的来源，文末只列引用过的书目，逐行直接复制材料中的书目行。"
               "研究计划仅供参考，不得作为证据。只返回 Markdown 全文。\n\n"
@@ -155,15 +170,23 @@ def examine(session, draft, material, titles, *, label="initial", extra=()):
         receipts.extend(usage)
     session.keep(prefix + "-meaning.json", meaning.report(draft, material, rows, receipts))
     unresolved = [r for r in rows if r["relation"] in ("contradicts", "insufficient")]
-    return dict(local=local, reviewer=result["review"], meaning=unresolved, checked=len(rows))
+    report = dict(local=local, reviewer=result["review"], meaning=unresolved, checked=len(rows))
+    if not session.short:
+        # Use the paper trial's definition of prose. Length is advisory, not a review verdict.
+        _, _, body, _, _ = paper_score._parse(draft)
+        report["han_chars"] = len(paper_score.HAN.findall(body))
+    return report
 
 
 def revise(session, project, draft, material, report):
+    scope = ("摘要和结论各不超过三句话。" if session.short else
+             "保留有依据的文献比较、方法细节、结果分析和替代解释。"
+             "若原稿论证过简，只用已有证据补足缺口。不要把返修变成全文摘要。" + FULL_LENGTH)
     prompt = (GUARD + build_stage_system_prompt("9.1", "zh") +
               "\n作为作者，结合以下原稿、作者反馈与独立审稿建议逐条复核，只采纳材料支持的修改。"
               "保留准确数字、反例和证据边界。若没有支持某一主张的资料就收窄判断，不虚构未做的工作。"
               "保留原稿标题层级和七节结构、完整的核定表及原始书目格式。"
-              "摘要和结论各不超过三句话。输出 Markdown 全文，另起一行写 <!-- RESPONSE -->，"
+              + scope + "输出 Markdown 全文，另起一行写 <!-- RESPONSE -->，"
               "之后输出单独的简短中文修改说明，列出修改位置、理由和未解决的问题。"
               "修改说明中不写已投稿或已获采纳。\n\n"
               + json.dumps(dict(manuscript=draft, evidence=material, review=report,
@@ -214,6 +237,18 @@ def numeric_correction(draft, after, verified):
                 reason=error["reason"])
 
 
+def length_note(result):
+    versions = [("初稿", result["initial"]), ("返修稿", result["revised"])]
+    if result["rechecked"] is not None:
+        versions.append(("局部修正稿", result["rechecked"]))
+    counts = "，".join(f'{name} {data["han_chars"]} 字' for name, data in versions)
+    note = "正文汉字数（不计标题、表格和参考文献）　" + counts + "。"
+    if versions[-1][1]["han_chars"] < FULL_MIN:
+        note += (f"当前稿件未到 {FULL_MIN} 字。请检查比较依据、方法说明和讨论是否完整。"
+                 "材料足以回答问题时可保留较短篇幅。")
+    return note
+
+
 def finish(session, initial, revised, before, after, *, corrected=None, rechecked=None):
     selected = corrected if corrected is not None else revised
     last = rechecked if rechecked is not None else after
@@ -241,6 +276,8 @@ def finish(session, initial, revised, before, after, *, corrected=None, rechecke
             continue
         lines.append(f'| {label} | {len(data["local"])} | {len(data["reviewer"]["findings"])} | '
                      f'{data["checked"]} | {len(data["meaning"])} |')
+    if not session.short:
+        lines.extend(["", length_note(result)])
     if corrected is not None:
         lines.extend(["", "[局部修正稿](04_drafts/corrected.md) · [修正前后](05_audit/correction.json) · "
                       "[再次审读](05_audit/corrected-review.md)"])
@@ -292,6 +329,8 @@ def main():
     p.add_argument("--author-model", default=AUTHOR)
     p.add_argument("--reviewer-model", default=REVIEWER)
     p.add_argument("--plan-only", action="store_true")
+    p.add_argument("--short", action="store_true",
+                   help="Write a 1500–2000 Han character short paper. Live studies default to 5000–7500 when supported.")
     p.add_argument("--live", action="store_true", help="Send supplied materials to your logged-in Codex CLI")
     p.add_argument("--discover", action="store_true", help="Send search terms to OpenAlex and Crossref")
     args = p.parse_args()
@@ -305,7 +344,7 @@ def main():
     else:
         project, csv = project_inputs(DEMO / "project.json" if args.demo else args.project)
     session = Session(args.workspace, project, csv, args.author_model, args.reviewer_model,
-                      archive=DEMO if args.demo else None, online_search=args.discover)
+                      archive=DEMO if args.demo else None, online_search=args.discover, short=args.demo or args.short)
     result = run(session, project, csv, plan_only=args.plan_only)
     status = result["status"]
     if args.discover:
@@ -315,6 +354,8 @@ def main():
     elif status == "DESIGN":
         print("研究设计已保存。去掉 --plan-only 继续。")
     else:
+        if not session.short:
+            print(length_note(result))
         print(status, args.workspace / "README.md")
         if status == "BLOCKED":
             raise SystemExit(2)
