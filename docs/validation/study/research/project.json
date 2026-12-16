@@ -1,0 +1,112 @@
+{
+  "idea": "按排放发生地和最终消费地计算，中美排放差距的变化方向一致吗？哪些排放来源对领土差额的变化贡献较大？",
+  "questions": [
+    {
+      "id": "Q1",
+      "question": "两种核算口径下的排放排序和绝对差距在哪些年份给出不同判断？",
+      "queries": [
+        "领土排放 消费排放",
+        "消费口径 最终需求"
+      ],
+      "counter": [
+        "双边贸易 流向"
+      ],
+      "requires": [
+        "sources",
+        "comparison"
+      ]
+    },
+    {
+      "id": "Q2",
+      "question": "两种口径下绝对差距的大小关系发生变化时，领土差额增量主要由哪些来源构成？",
+      "queries": [
+        "分项 煤炭 石油 工业过程"
+      ],
+      "counter": [
+        "分项缺失",
+        "统计修订"
+      ],
+      "requires": [
+        "sources",
+        "comparison",
+        "components"
+      ]
+    },
+    {
+      "id": "Q3",
+      "question": "换用历史版本后，两国差距的年际增减方向是否一致？",
+      "queries": [
+        "历史版本 修订 共同观察期"
+      ],
+      "counter": [
+        "投入产出 数据库 不确定性"
+      ],
+      "requires": [
+        "sources",
+        "comparison",
+        "versions"
+      ]
+    }
+  ],
+  "materials": {
+    "gcp": {
+      "title": "Global Carbon Project. National Fossil Carbon Emissions 2026. https://doi.org/10.18160/GCP-2026",
+      "text": "领土排放按排放发生地归属，消费排放根据最终需求重新分配。本文比较中国和美国的化石燃料及工业过程二氧化碳排放总量，排除土地利用变化。\n\n消费侧序列的可用年份短于领土序列。国别排放总量变化不能直接用于评估具体项目的避免排放量。"
+    },
+    "owid": {
+      "title": "Our World in Data. CO₂ and Greenhouse Gas Emissions. Data dictionary, snapshot 22d9a01. https://github.com/owid/co2-data/tree/22d9a01321ddec951b36f2bfc66e05dc6ad50ad8",
+      "text": "排放分项包括煤炭、石油、天然气、水泥生产、其他工业过程和火炬燃烧，单位为百万吨二氧化碳。字段依次为 coal_co2、oil_co2、gas_co2、cement_co2、other_industry_co2 和 flaring_co2。国别总量字段为 co2，消费排放字段为 consumption_co2。CHN 为中国，USA 为美国。\n\n本项目逐年对照原始 CSV。分项缺失应保留为空，不能把未报告项目当成零。发布数据的末位舍入可能造成微小加总差异。"
+    },
+    "peters": {
+      "title": "Peters G P et al. Growth in emission transfers via international trade from 1990 to 2008. PNAS, 2011. https://doi.org/10.1073/pnas.1006388108",
+      "text": "消费口径需要将进口和出口的隐含排放纳入考虑。国别总量同时涉及多个贸易伙伴，无法据此单独识别中美双边贸易中的排放流向。"
+    },
+    "editions": {
+      "title": "Our World in Data. CO₂ dataset release history. https://github.com/owid/co2-data/commits/main/owid-co2-data.csv",
+      "text": "本项目分别提取 2024、2025、2026 年 11 月发布的历史版本。历史修订应在共同观察期对比。三个版本共享来源，不能视为相互独立的观测。"
+    },
+    "moran": {
+      "title": "Moran D, Wood R. Convergence between the Eora, WIOD, EXIOBASE, and OpenEU’s consumption-based carbon accounts. Economic Systems Research, 2014. https://doi.org/10.1080/09535314.2014.935298",
+      "text": "多区域投入产出数据库的构建方法和领土排放基础清单会影响消费侧碳足迹的估算。比较同一数据产品的不同版本只能揭示一部分不确定性。"
+    }
+  },
+  "analysis": {
+    "kind": "panel",
+    "credit": "Global Carbon Project，Our World in Data 整理。取 2024、2025、2026 年 11 月国别数据，筛选中国和美国后复算。CC BY 4.0。https://github.com/owid/co2-data",
+    "focus": "switch",
+    "labels": {
+      "CHN": "中国",
+      "USA": "美国",
+      "co2": "领土排放",
+      "consumption_co2": "消费排放",
+      "coal_co2": "煤炭",
+      "oil_co2": "石油",
+      "cement_co2": "水泥生产",
+      "other_industry_co2": "其他工业过程",
+      "gas_co2": "天然气",
+      "flaring_co2": "火炬燃烧"
+    },
+    "csv": "emissions.csv",
+    "group": "iso_code",
+    "groups": [
+      "CHN",
+      "USA"
+    ],
+    "time": "year",
+    "left": "co2",
+    "right": "consumption_co2",
+    "unit": "Mt CO₂",
+    "decimals": 3,
+    "version": "edition",
+    "primary": "2026",
+    "components": [
+      "coal_co2",
+      "oil_co2",
+      "cement_co2",
+      "other_industry_co2",
+      "gas_co2",
+      "flaring_co2"
+    ]
+  },
+  "feedback": "区分同年切换口径与同口径跨年比较。交代哪个变化由哪个国家的哪种排放构成，不把分解解释成因果效应。"
+}

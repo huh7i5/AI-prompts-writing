@@ -17,7 +17,7 @@ from harness.run_record import save_checked_run
 from harness.tools import WorkspaceSandboxError, WorkspaceToolRuntime
 from harness.verified_tables import check_verified_tables
 
-_ASSET = re.compile(r"(!?\[[^\]\n]*\]\()([\w ./-]+\.(?:png|jpe?g|gif|webp|md))\)", re.I)
+_ASSET = re.compile(r"(!?\[[^\]\n]*\]\()([\w ./-]+\.(?:png|jpe?g|gif|webp|svg|md))\)", re.I)
 
 
 class ChapterConflict(ValueError):
@@ -113,13 +113,22 @@ class ChapterFlow:
         return data.decode("utf-8") if digest(data) == record["output_hash"] else None
 
     def _assets(self, section, text, path):
-        """Keep relative links usable in the workspace. Only package chapter-local figures."""
+        """Package local figures, including sibling folders inside the workspace."""
         base = Path(path).parent
         def relocate(match):
             marker, relative = match.groups()
-            if Path(relative).is_absolute() or ".." in Path(relative).parts:
-                return match[0]
-            file = self._path(base / relative)
+            ref = Path(relative)
+            if ref.anchor or ".." in ref.parts:
+                if ref.suffix.lower() == ".md":
+                    return match[0]
+                # Only ascend from the known draft directory. Never normalize
+                # an arbitrary prefix such as 'link/..' across a symlink.
+                if (ref.anchor or ref.parts[0] != ".." or ".." in ref.parts[1:]
+                        or not base.parts):
+                    raise WorkspaceSandboxError("Unsafe chapter image path.")
+                file = self._path(base.parent.joinpath(*ref.parts[1:]))
+            else:
+                file = self._path(base / ref)
             if not file.is_file():
                 if marker.startswith("!"):
                     section["missing"].append("Missing figure: " + relative)
@@ -281,7 +290,7 @@ class ChapterFlow:
                 for name, (source, expected) in section.get("figures", {}).items():
                     figure = self._path(Path("06_submission") / name)
                     figure.parent.mkdir(exist_ok=True)
-                    data = source.read_bytes()
+                    data = self._path(source).read_bytes()
                     if digest(data) != expected or (figure.is_file() and figure.read_bytes() != data):
                         raise ChapterConflict("图片在导出时已改变。 / Figure changed during export.")
                     if not figure.exists():

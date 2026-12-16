@@ -6,7 +6,7 @@ import json
 import re
 from pathlib import Path
 
-from harness import independent_review, meaning, paper_score
+from harness import independent_review, meaning, paper_score, study_assets, study_readiness
 from harness.claim_flags import warning
 from harness.config import REPO_ROOT
 from harness.evidence import sentences
@@ -25,8 +25,15 @@ FULL_LENGTH = (f"材料充足时，正文以 {FULL_MIN} 至 7500 个汉字为目
 
 
 def topic(session, project):
+    if session.prepare:
+        plan = dict(question=project["idea"], query=project["idea"], counter="",
+                    search="", alternative="", limits="只检查已提供的材料和数据。")
+        session.keep("01_literature/topic.json", plan)
+        return plan
     context = dict(idea=project["idea"], library=[m["title"] for m in project["materials"].values()],
                    fields={k: v for k, v in project.get("analysis", {}).items() if k != "csv"})
+    if "questions" in project:
+        context["questions"] = project["questions"]
     prompt = (GUARD + "将模糊想法收窄为可研究的一个问题，在现有资料和可选的给定指标范围内拟定检索方案。"
               "未知结果不要猜测。只输出 JSON 对象，每个值均为非空字符串。"
               "question 写具体研究问题，query 写中文主要检索词，counter 写中文反证或替代解释检索词，"
@@ -43,7 +50,7 @@ def topic(session, project):
     return plan
 
 
-def retrieve(session, project, plan):
+def retrieve(session, project, plan, *, capabilities=None):
     if session.online_search:
         path = "01_literature/leads.json"
         if session.archive:
@@ -53,6 +60,11 @@ def retrieve(session, project, plan):
     library = project["materials"]
     hits = rank_sources({k: v["text"] for k, v in library.items()},
                         [plan["query"], plan["counter"], project["idea"], plan["search"], plan["alternative"]])
+    if not session.short or "questions" in project:
+        report = study_readiness.assess(project, plan, hits, data=capabilities)
+        session.keep("02_evidence/readiness.json", report)
+        session.keep("02_evidence/readiness.md", study_readiness.markdown(report))
+        hits = report["hits"]
     session.keep("01_literature/passages.json", hits)
     if not hits:
         return "", {}
@@ -69,9 +81,12 @@ def design(session, project, plan, sources):
     scope = ("控制在 500 字以内。" if session.short else
              "为常规研究论文安排论证顺序。写清已有研究能回答什么、本文增加哪项比较、如何选材和复核，"
              "为每项分析标明材料出处和限制。描述性研究不必强设零假设，未实施的分析只写为计划。")
+    method = ("两组按 groups 顺序逐年相减。区分两种口径的有向差、绝对差及年际变化。"
+              "分项增量是算术分解，同源数据的版本比较不等于独立验证。"
+              if spec.get("kind") == "panel" else "若有配对指标，程序将逐行计算 left 减 right，请用这个口径。")
     prompt = (GUARD + build_stage_system_prompt("3.1", "zh") +
               "\n以研究计划的口吻写简短中文 Markdown。明确可检验的问题、方法、可能推翻判断的结果、"
-              "适用边界及正文提纲。若有配对指标，程序将逐行计算 left 减 right，请用这个口径。"
+              "适用边界及正文提纲。" + method +
               "没有给出结果，不预告发现。只用下列资料。" + scope + "\n"
               + json.dumps(dict(question=plan["question"], limits=plan["limits"], analysis=spec),
                            ensure_ascii=False) + "\n\n" + sources)
@@ -80,17 +95,40 @@ def design(session, project, plan, sources):
     return outline
 
 
-def compute(session, project, csv, sources):
+def analyze_data(project, csv):
+    if csv is None:
+        return None
+    spec = {k: v for k, v in project["analysis"].items() if k != "csv"}
+    if spec.get("kind") == "panel":
+        from harness.study_panel import analyze_panel
+        return analyze_panel(csv, spec)
+    return analyze(csv, spec)
+
+
+def compute(session, project, csv, sources, *, result=None):
     if csv is not None:
-        result = analyze(csv, {k: v for k, v in project["analysis"].items() if k != "csv"})
+        if result is None:
+            result = analyze_data(project, csv)
         session.keep("02_evidence/verified_tables.json", result["verified_tables"])
         session.keep("02_evidence/analysis.md", result["markdown"])
         sources += "\n\n按项目指定指标计算的结果\n\n" + result["markdown"]
+        if result.get("charts"):
+            figures = study_assets.draw(session, result["charts"])
+            block = study_assets.results(result, figures, include_notes=session.prepare)
+            session.keep("04_drafts/results.md", block)
+            sources += "\n\n本地绘图说明\n" + "\n".join(
+                f"图 {i}　{c['title']}。{c['caption']}" for i, c in enumerate(result["charts"], 1))
     session.keep("02_evidence/material.md", sources)
     return sources
 
 
 def write_draft(session, plan, outline, material):
+    panel = session.path("04_drafts/results.md")
+    tables = ("结果一节用文字解读每项发现，交代比较对象、单位和差额方向。原始材料里的检索记录和检查状态不写入论文。"
+              "题名和讨论要说清分项分解的是哪一项指标的差额增量。区分判断条件与对成因的解释。"
+              "在该节独占一行写 <!-- study-results -->，程序会插入核定表格与图注。不要自行写表格、图片路径或图注。"
+              if panel.is_file() else
+              "材料有计算结果时，将结果表完整原样保留一次，包括表头、行名和全部数字，解释单位及差额方向。")
     scope = ("中文研究短论文，正文约 1500 至 2000 个汉字，" if session.short else
              "常规中文研究论文。" + FULL_LENGTH)
     structure = ("摘要与结论各不超过三句话。" if session.short else
@@ -104,11 +142,13 @@ def write_draft(session, plan, outline, material):
               "\n根据材料完成一篇能独立阅读的" + scope +
               "用清楚自然的学术中文。自拟一级标题，二级标题依次为摘要、引言、材料与方法、结果、讨论、结论、参考文献。"
               + structure + "要回答具体问题，主动检验反例，区分事实、推论和限制。"
-              "材料有计算结果时，将结果表完整原样保留一次，包括表头、行名和全部数字，解释单位及差额方向。"
+              + tables +
               "正文用 [@编号] 引用提供的来源，文末只列引用过的书目，逐行直接复制材料中的书目行。"
               "研究计划仅供参考，不得作为证据。只返回 Markdown 全文。\n\n"
               + plan["question"] + "\n\n" + outline + "\n\n" + material)
     draft, _ = session.call("03-draft", prompt, session.author)
+    if panel.is_file():
+        draft = study_assets.insert(draft, read(panel))
     session.keep("04_drafts/initial.md", draft)
     return draft
 
@@ -127,7 +167,7 @@ def local_checks(root, draft, titles):
     gate = WorkspaceToolRuntime(root).gate_draft_style(draft, mode="draft")
     if gate["status"] == "ERROR":
         raise ValueError("初稿检查失败，稿件已保留。")
-    findings = gate["findings"].copy()
+    findings = gate["findings"].copy() + study_assets.check_figures(root, draft)
 
     def flag(code, message):
         findings.append(dict(severity="BLOCKER", code=code, detail=message))
@@ -182,6 +222,11 @@ def revise(session, project, draft, material, report):
     scope = ("摘要和结论各不超过三句话。" if session.short else
              "保留有依据的文献比较、方法细节、结果分析和替代解释。"
              "若原稿论证过简，只用已有证据补足缺口。不要把返修变成全文摘要。" + FULL_LENGTH)
+    panel = session.path("04_drafts/results.md")
+    if panel.is_file():
+        draft = draft.replace(read(panel), study_assets.MARKER)
+        scope += ("结果部分保留独占一行的 <!-- study-results -->，由程序插入原表与配图，"
+                  "勿在其他位置另写表格、图片链接或图注。")
     prompt = (GUARD + build_stage_system_prompt("9.1", "zh") +
               "\n作为作者，结合以下原稿、作者反馈与独立审稿建议逐条复核，只采纳材料支持的修改。"
               "保留准确数字、反例和证据边界。若没有支持某一主张的资料就收窄判断，不虚构未做的工作。"
@@ -195,6 +240,8 @@ def revise(session, project, draft, material, report):
     parts = [s.strip() for s in raw.split("<!-- RESPONSE -->")]
     if len(parts) != 2 or not all(parts):
         raise ValueError("返修回复需分开保存正文和修改说明，原始回信已保留。")
+    if panel.is_file():
+        parts[0] = study_assets.insert(parts[0], read(panel))
     session.keep("04_drafts/revised.md", parts[0])
     session.keep("05_audit/response.md", parts[1])
     return parts[0]
@@ -261,6 +308,8 @@ def finish(session, initial, revised, before, after, *, corrected=None, rechecke
     session.keep("05_audit/result.json", result)
     if state == "AUTHOR_REVIEW":
         session.keep("04_drafts/paper.md", selected)
+        if session.path(study_assets.INDEX).exists():
+            study_assets.package(session, "paper.md")
     status = ("检测到冲突，请核对后再使用。返修稿留作排查，不写入工作台正文。"
               if state == "BLOCKED" else "已生成返修稿，等待作者复核。")
     lines = ["# 研究记录", "", status, "",
@@ -278,6 +327,12 @@ def finish(session, initial, revised, before, after, *, corrected=None, rechecke
                      f'{data["checked"]} | {len(data["meaning"])} |')
     if not session.short:
         lines.extend(["", length_note(result)])
+    if session.path("02_evidence/readiness.md").exists():
+        lines.extend(["", "[逐题检查材料](02_evidence/readiness.md)"])
+    if session.path(study_assets.INDEX).exists():
+        lines.extend(["", "[复算结果与配图](04_drafts/results.md) · [逐年明细](02_evidence/experiments.json)"])
+        if state == "AUTHOR_REVIEW":
+            lines.extend(["", f"[查看含图全文]({study_assets.PREVIEW}) · [下载论文、图片和绘图数据]({study_assets.PACKAGE})"])
     if corrected is not None:
         lines.extend(["", "[局部修正稿](04_drafts/corrected.md) · [修正前后](05_audit/correction.json) · "
                       "[再次审读](05_audit/corrected-review.md)"])
@@ -294,16 +349,58 @@ def finish(session, initial, revised, before, after, *, corrected=None, rechecke
     return result
 
 
+def prepare_report(session, project, data):
+    lines = ["# 本地研究记录", "", project["idea"], "",
+             "[逐题核对材料](02_evidence/readiness.md) · [文字依据和计算](02_evidence/material.md)"]
+    if data and data.get("charts"):
+        study_assets.package(session, "results.md")
+        lines.extend(["", f"**[浏览器打开图表和计算结果]({study_assets.PREVIEW})** · "
+                      "[Markdown](04_drafts/results.md) · "
+                      f"[下载图文包]({study_assets.PACKAGE})", "",
+                      "[变量与缺失值](02_evidence/profile.json) · [各年度和版本](02_evidence/experiments.json) · "
+                      "[绘图数据](02_evidence/figures.json)"])
+    elif data:
+        lines.extend(["", "[配对差额表](02_evidence/analysis.md)"])
+    lines.extend(["", "这一步只在本地整理材料并复算已指定的分析。没有调用模型或生成论文。"])
+    session.keep("README.md", "\n".join(lines))
+    return dict(status="PREPARED")
+
+
 def run(session, project, csv, *, plan_only=False):
     plan = topic(session, project)
-    sources, titles = retrieve(session, project, plan)
-    if not sources:
+    data = analyze_data(project, csv)
+    if data and "profile" in data:
+        session.keep("02_evidence/profile.json", data["profile"])
+        session.keep("02_evidence/experiments.json", data["experiments"])
+    capabilities = data.get("capabilities", {"comparison": True}) if data else {}
+    sources, titles = retrieve(session, project, plan, capabilities=capabilities)
+    report_path = session.path("02_evidence/readiness.json")
+    report = parse(read(report_path)) if report_path.is_file() else None
+    if report and report["gaps"] and (sources or "questions" in project):
+        session.keep("next-project.json", project)
+        profile = data.get("profile", {}) if data else {}
+        steps = list(report["gaps"])
+        if profile.get("unavailable"):
+            steps.append(profile["unavailable"])
+        for item in profile.get("candidate_components", []):
+            columns = "、".join(item["columns"])
+            steps.append(f"在 {item['matched_rows']} 行中，{columns} 的合计与第一项指标相符。"
+                         "核对单位和口径后再决定是否填入 components。")
+        session.keep("README.md", "# 还需补充材料\n\n[逐题检查](02_evidence/readiness.md)\n\n"
+                     + "\n".join("- " + step for step in steps))
+        return dict(status="NEEDS_EVIDENCE", gaps=steps)
+    if not sources and not (session.prepare and data and report and report["status"] == "READY"):
         session.keep("next-project.json", project)
         return dict(status="NEEDS_SOURCES", question=plan["question"])
+    if project.get("questions"):
+        sources += "\n\n需逐项回答的问题（检索命中不代表观点成立）\n" + study_readiness.markdown(report)
+    if session.prepare:
+        compute(session, project, csv, sources, result=data)
+        return prepare_report(session, project, data)
     outline = design(session, project, plan, sources)
     if plan_only:
         return dict(status="DESIGN", question=plan["question"])
-    material = compute(session, project, csv, sources)
+    material = compute(session, project, csv, sources, result=data)
     initial = write_draft(session, plan, outline, material)
     before = examine(session, initial, material, titles)
     revised = revise(session, project, initial, material, before)
@@ -329,13 +426,17 @@ def main():
     p.add_argument("--author-model", default=AUTHOR)
     p.add_argument("--reviewer-model", default=REVIEWER)
     p.add_argument("--plan-only", action="store_true")
+    p.add_argument("--prepare", action="store_true",
+                   help="Offline evidence check, analysis and figures from a project. No model calls.")
     p.add_argument("--short", action="store_true",
                    help="Write a 1500–2000 Han character short paper. Live studies default to 5000–7500 when supported.")
     p.add_argument("--live", action="store_true", help="Send supplied materials to your logged-in Codex CLI")
     p.add_argument("--discover", action="store_true", help="Send search terms to OpenAlex and Crossref")
     args = p.parse_args()
-    if args.live == args.demo or args.demo and args.discover:
-        p.error("离线试用请单独用 --demo。运行个人项目需显式指定 --live。")
+    if sum((args.demo, args.live, args.prepare)) != 1 or args.discover and not args.live:
+        p.error("请选用离线回放 --demo、本地检查 --prepare 或模型写作 --live。只有 --live 能联网检索。")
+    if args.prepare and (not args.project or args.plan_only or args.short):
+        p.error("本地检查请用 --project 搭配 --prepare，无需 --short 或 --plan-only。")
     if args.demo and (args.author_model, args.reviewer_model) != (AUTHOR, REVIEWER):
         p.error("示例仅回放已有模型记录。")
     if args.idea is not None:
@@ -344,13 +445,26 @@ def main():
     else:
         project, csv = project_inputs(DEMO / "project.json" if args.demo else args.project)
     session = Session(args.workspace, project, csv, args.author_model, args.reviewer_model,
-                      archive=DEMO if args.demo else None, online_search=args.discover, short=args.demo or args.short)
+                      archive=DEMO if args.demo else None, online_search=args.discover, short=args.demo or args.short,
+                      prepare=args.prepare)
     result = run(session, project, csv, plan_only=args.plan_only)
     status = result["status"]
     if args.discover:
         print(parse(read(session.path("01_literature/leads.json")))["reason"])
-    if status == "NEEDS_SOURCES":
-        print("没有可引用的匹配材料，已停在检索。请补充 next-project.json 的 materials，另选目录继续。")
+    if status == "PREPARED":
+        print("已完成本地检查。", args.workspace / "README.md")
+        if session.path(study_assets.PREVIEW).exists():
+            print("用浏览器打开图文预览。", session.path(study_assets.PREVIEW))
+    elif status == "NEEDS_EVIDENCE":
+        print("还需补充材料，暂停写作。", args.workspace / "README.md")
+        print("\n".join(result["gaps"]))
+        print("请在原项目中修改输入，保留 CSV 相对路径，再选新工作目录运行。")
+        raise SystemExit(2)
+    elif status == "NEEDS_SOURCES":
+        target = args.project or (args.workspace / "next-project.json")
+        print("没有可引用的匹配材料，已停在检索。请补充材料后另选目录继续。", target)
+        if args.prepare:
+            raise SystemExit(2)
     elif status == "DESIGN":
         print("研究设计已保存。去掉 --plan-only 继续。")
     else:

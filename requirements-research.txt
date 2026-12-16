@@ -1,0 +1,4 @@
+# Optional extras for panel analysis and figures. The prompt library and --demo remain dependency-free.
+pandas>=2.0,<4
+matplotlib>=3.7,<4
+markdown-it-py>=3,<5
