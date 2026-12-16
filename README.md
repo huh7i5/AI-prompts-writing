@@ -4,13 +4,14 @@
 
 <a href="https://huh7i5.github.io/AI-prompts-writing/builder/?lang=zh&amp;task=6.2"><img src="assets/writing-desk.svg" alt="AI-prompts-writing · 论文写作工作台，43 条提示词、10 个阶段、9 种语言" width="100%"></a>
 
-<p><strong>给学生和研究者的论文写作提示词与 Agent Skills</strong></p>
+<p><strong>自动识别论文写作进度，帮你从选题写到返修稿</strong></p>
 
-<p>选题、读文献、改稿、回复审稿意见，复制提示词就能用。手头有数据，也可以在本地做分析、画图、核对原文。</p>
+<p>把手头的文献、数据或初稿交给 AI，它会指出还缺什么材料。<br>材料齐了，就能自动分析数据、画图、写初稿，再按审稿意见修改。</p>
 
 <p>
-  <a href="https://huh7i5.github.io/AI-prompts-writing/builder/?lang=zh&amp;task=6.2"><strong>工作台 ↗</strong></a> ·
-  <a href="#catalog">提示词</a> ·
+  <a href="docs/study-guide.md"><strong>开始自动写作</strong></a> ·
+  <a href="#catalog">直接复制提示词</a> ·
+  <a href="https://huh7i5.github.io/AI-prompts-writing/builder/?lang=zh&amp;task=6.2">工作台 ↗</a> ·
   <a href="#examples">样稿</a> ·
   <a href="#skill">安装 Skills</a>
 </p>

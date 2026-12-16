@@ -4,13 +4,14 @@
 
 <a href="https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en&amp;task=6.2"><img src="assets/writing-desk.svg" alt="AI-prompts-writing · Academic writing workbench with 43 prompts, 10 stages and 9 languages" width="100%"></a>
 
-<p><strong>Academic writing prompts and Agent Skills for students and researchers</strong></p>
+<p><strong>Automate academic writing from your first research question to your revised paper</strong></p>
 
-<p>Copy a prompt to choose a topic, read a paper, revise a draft or respond to reviewers. Run the local tools to compare data, plot results and check sources.</p>
+<p>Share your sources, data or draft. The agent identifies where you are and what’s missing.<br>It can then analyze data, plot results, draft your paper and revise it in response to reviewers.</p>
 
 <p>
-  <a href="https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en&amp;task=6.2"><strong>Workbench ↗</strong></a> ·
-  <a href="#catalog">Prompts</a> ·
+  <a href="docs/study-guide.md"><strong>Automation guide (in Chinese)</strong></a> ·
+  <a href="#catalog">43 prompts</a> ·
+  <a href="https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en&amp;task=6.2">Workbench ↗</a> ·
   <a href="#examples">Sample</a> ·
   <a href="#skill">Skills</a>
 </p>
