@@ -4,9 +4,9 @@
 
 <a href="https://huh7i5.github.io/AI-prompts-writing/builder/?lang=zh&amp;task=6.2"><img src="assets/writing-desk.svg" alt="AI-prompts-writing · 论文写作工作台，43 条提示词、10 个阶段、9 种语言" width="100%"></a>
 
-<p><strong>给初学者和研究者的开源论文写作工作台</strong></p>
+<p><strong>给学生和研究者的论文写作提示词与 Agent Skills</strong></p>
 
-<p>改一段话，复制提示词就能用。写整篇论文，可以逐章起草、核对引文和数据。</p>
+<p>选题、读文献、改稿、回复审稿意见，复制提示词就能用。手头有数据，也可以在本地做分析、画图、核对原文。</p>
 
 <p>
   <a href="https://huh7i5.github.io/AI-prompts-writing/builder/?lang=zh&amp;task=6.2"><strong>工作台 ↗</strong></a> ·
@@ -68,7 +68,7 @@
 
 > 2007 年和 2008 年，按生产地算都是中国排得多，按消费地算都是美国排得多。换成消费口径，两国的差距却在前一年扩大，后一年缩小。论文用 35 年的数据解释了这个变化。
 
-[从选题到返修，看早期短稿改了什么](docs/validation/study/README.md) · [用自己的材料写](docs/study-guide.md)
+[看数据分析和三张图](docs/validation/study/research/README.md) · [看短稿怎么改](docs/validation/study/README.md) · [用自己的材料写](docs/study-guide.md)
 
 **华盛顿的共享单车，工作日多出来的租借集中在哪些时段？** [读论文](docs/examples/capital-bikeshare/paper.md) · [查看数据和复算步骤](docs/examples/capital-bikeshare/README.md)
 

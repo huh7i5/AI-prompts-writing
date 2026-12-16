@@ -2,7 +2,18 @@
 
 改一段话可以直接用[首页提示词](../README.md)。想从选题写到返修，可以先看[中美排放研究全文](validation/study/04_drafts/revised.md)，也可以从下面任一步开始。命令均在仓库根目录运行，需要 Python 3.10 或更新版本。
 
-## 我想先看看效果
+## 我想先试试分析和画图
+
+先看[中美排放样例的三张图](validation/study/research/README.md)。如果要在本地复算，首次安装分析工具后可以离线运行，不需要模型账号。
+
+```sh
+python -m pip install -r requirements-research.txt
+python -X utf8 -m harness.study --project docs/validation/study/research/project.json --workspace .scratch/my-analysis --prepare
+```
+
+用浏览器打开 `.scratch/my-analysis/06_submission/preview.html`。这一个文件就包含全部配图。要编辑图片，可以解压同目录的 `research.zip`。程序会逐题检查材料，缺少指定的依据时会列出缺口，停在写作前。
+
+## 我想看一次改稿回放
 
 ```sh
 python -X utf8 -m harness.study --demo --workspace .scratch/my-first-study
@@ -29,8 +40,9 @@ python -X utf8 -m harness.study --idea "我想研究中美碳排放和贸易的�
 | 字段 | 怎么填 |
 | --- | --- |
 | `idea` | 用你自己的话写想解决的问题。 |
-| `materials` | 每份材料取一个简短编号，例如 `study1`，其中 `title` 填完整书目，`text` 填核对过的原文摘录或明确标明来源的笔记。段落用空行分隔。程序用正向和反向检索问题从本地选取最多六段。 |
-| `analysis` | 可选。配对指标使用同一行的 `left` 减 `right`。用 `key` 指定唯一行键，`decimals` 指定最后舍入位数，`unit` 指定共同单位。CSV 路径从项目文件所在目录算起。只做文本比较时删掉整个字段。 |
+| `materials` | 每份材料取一个简短编号，例如 `study1`，其中 `title` 填完整书目，`text` 填核对过的原文摘录或明确标明来源的笔记。段落用空行分隔。 |
+| `questions` | 可选。把题目拆成几个可回答的问题，为每题填写要找的原文、其他解释和必须完成的比较。程序会分题检索，记录出处和缺口。见[填表示例](validation/study/research/README.md)。 |
+| `analysis` | 可选。简单比较用 `key` 指定唯一行键，逐行算 `left` 减 `right`。按年比较两个组可用 `kind: panel`。CSV 路径从项目文件所在目录算起。只做文本比较时删掉整个字段。 |
 | `feedback` | 可选。写下你或导师希望怎样修改。流程会把这些意见和独立审稿结果一起交给写作者。 |
 
 ```sh
@@ -57,4 +69,6 @@ python -X utf8 -m harness.study --project project.json --workspace .scratch/my-s
 - **BLOCKED** 表示还有冲突。打开 `05_audit/` 核对意见、原句和计算表。程序保留候选稿，不交给分章工作台。
 - **NEEDS_SOURCES** 表示还需要能回答问题的材料。在线候选题录不会自动变成引文。
 
-这个版本支持有材料的文本分析、配对指标差额和一次整篇返修。出现能按表行核对的单个数字冲突时，最多再局部修正一次并复审。它不会替你选择统计模型、运行任意分析脚本或补造缺失数据。写作时重点逐句检查摘要与结论，另有独立的全文审读。要逐句检查其他章节，见[正文和证据核对](evidence-guide.md)。
+- **NEEDS_EVIDENCE** 表示至少一道题缺少必要依据。打开工作目录的 `README.md` 看缺什么，回到原项目修改材料或研究问题，换个工作目录再试。
+
+用同一份项目文件从本地分析转到模型写作时，请把 `--prepare` 换成 `--live`，并选新的工作目录。年度比较的表和图片由本地程序放入初稿与返修稿。模型负责解释结果。出现能按表行核对的单个数字冲突时，最多再局部修正一次并复审。写作时重点逐句检查摘要与结论，另有独立的全文审读。要逐句检查其他章节，见[正文和证据核对](evidence-guide.md)。

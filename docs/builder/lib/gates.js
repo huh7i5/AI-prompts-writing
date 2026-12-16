@@ -362,13 +362,13 @@
           findings.push({
             severity: "BLOCKER",
             code: "HEDGE_STRIPPING_RISK",
-            message: `原文含 ${srcHedges.length} 处科学限定词（如 ${srcHedges.slice(0, 4).join("、")}），改稿已全部删失；请恢复必要边界与不确定性限定。`
+            message: `原文中有 ${srcHedges.length} 处限定说法（如“${srcHedges.slice(0, 4).join("、")}”），改后都不见了。请对照原文，保留说明适用条件和不确定性的词。`
           });
         } else if (srcHedges.length >= 3 && dstHedges.length / srcHedges.length <= 0.3) {
           findings.push({
             severity: "WARN",
             code: "HEDGE_STRIPPING_RISK",
-            message: `认识论限定词密度大幅下降（${srcHedges.length} -> ${dstHedges.length}），请复核是否误删结论边界。`
+            message: `原文中有 ${srcHedges.length} 处限定说法，改后只剩 ${dstHedges.length} 处。请检查有没有漏掉适用条件，或把可能的解释写成了确定的事实。`
           });
         }
       }

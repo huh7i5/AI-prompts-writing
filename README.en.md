@@ -4,9 +4,9 @@
 
 <a href="https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en&amp;task=6.2"><img src="assets/writing-desk.svg" alt="AI-prompts-writing · Academic writing workbench with 43 prompts, 10 stages and 9 languages" width="100%"></a>
 
-<p><strong>An open-source writing workbench for students and researchers</strong></p>
+<p><strong>Academic writing prompts and Agent Skills for students and researchers</strong></p>
 
-<p>Polish a paragraph in your usual AI chat, draft a paper section by section, or trace a claim back to its source.</p>
+<p>Copy a prompt to choose a topic, read a paper, revise a draft or respond to reviewers. Run the local tools to compare data, plot results and check sources.</p>
 
 <p>
   <a href="https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en&amp;task=6.2"><strong>Workbench ↗</strong></a> ·
@@ -68,7 +68,7 @@ To generate an edit in the workbench, select **Run AI** and configure your own m
 
 > In both 2007 and 2008, China ranked higher by territorial emissions and the US ranked higher by consumption emissions. Switching to consumption accounting widened the gap in 2007 and narrowed it in 2008. The paper traces this change across 35 years of data.
 
-[Follow the earlier short draft through review](docs/validation/study/README.md) · [Write with your own materials](docs/study-guide.md) (Chinese)
+[See the analysis and three plots](docs/validation/study/research/README.md) · [Follow the first draft through review](docs/validation/study/README.md) · [Use your own materials](docs/study-guide.md) (Chinese)
 
 **When do the extra workday trips on Washington’s Capital Bikeshare occur?** [Read the paper](docs/examples/capital-bikeshare/paper.md) · [Reproduce the tables](docs/examples/capital-bikeshare/README.md)
 
