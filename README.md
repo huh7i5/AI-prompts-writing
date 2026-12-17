@@ -10,6 +10,7 @@
 
 <p>
   <a href="docs/study-guide.md"><strong>开始自动写作</strong></a> ·
+  <a href="#harness">Harness 结构图</a> ·
   <a href="#catalog">直接复制提示词</a> ·
   <a href="https://huh7i5.github.io/AI-prompts-writing/builder/?lang=zh&amp;task=6.2">工作台 ↗</a> ·
   <a href="#examples">样稿</a> ·
@@ -58,6 +59,40 @@
 3. 对照原稿看数字、单位和引用有没有变化。涉及结论的改动，回到原始材料核对。
 
 想直接在网页里生成改稿，可以切到「直接运行」，配置自己的模型。材料会发给所选服务，可能产生费用。
+
+</details>
+
+<a id="harness"></a>
+
+## 自动写作框架（Harness）
+
+**a** [整篇写作](docs/study-guide.md) · **b** [分章修改](docs/chapter-guide.md) · **c** [写作技能](#skill) · [查看大图](assets/harness-architecture.png)
+
+<p align="center">
+  <a href="assets/harness-architecture.png"><img src="assets/harness-architecture.png" width="100%" alt="Harness 结构图。整篇写作先核对证据，再起草、独立审读、返修和复审。本地工作台支持单项任务和分章写作。Agent 按写作进度选择技能。"></a>
+</p>
+
+整篇写作时，程序先检查材料，缺少必要依据就暂停。返修后再审一遍。发现数字或引用仍与原文冲突时，程序会保留稿件和问题记录，交给作者核对。
+
+<details>
+<summary>展开看各模块如何配合，附源码</summary>
+
+```mermaid
+flowchart TB
+    S["整篇写作<br/>study.py"] --> R["检索材料、分析数据<br/>起草、审读与返修"]
+    S -->|检查文稿| T["调用本地工具<br/>tools.py"]
+    W["本地工作台<br/>server.py"] -->|分章| C["保存章节进度<br/>chapters.py"]
+    W -->|单项任务| O["调用模型、检查和修正<br/>orchestrator.py"]
+    C -->|写作时| O
+    O --> T
+    A["写作技能<br/>ai-prompt-writing"] --> F["按进度选用技能<br/>文献、设计、写作、审稿"]
+    T --> G["共用的检查脚本<br/>.agents/skills"]
+    F -->|按需调用| G
+```
+
+- [整篇写作](harness/study.py)先[逐题检查材料](harness/study_readiness.py)。只想分析数据和画图，用 `--prepare`。要继续写稿和[独立审读](harness/independent_review.py)，用 `--live`。
+- [本地工作台](harness/server.py)可以处理单项任务，也可以[逐章续写](harness/chapters.py)。两种方式调用模型写作时，都用[同一套生成和检查逻辑](harness/orchestrator.py)。
+- [写作技能](.agents/skills/ai-prompt-writing/SKILL.md)根据现有材料选择下一步。整篇写作和本地工作台通过 [tools.py](harness/tools.py) 复用技能里的检查脚本。
 
 </details>
 

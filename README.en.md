@@ -10,6 +10,7 @@
 
 <p>
   <a href="docs/study-guide.md"><strong>Automation guide (in Chinese)</strong></a> ·
+  <a href="#harness">Harness architecture</a> ·
   <a href="#catalog">43 prompts</a> ·
   <a href="https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en&amp;task=6.2">Workbench ↗</a> ·
   <a href="#examples">Sample</a> ·
@@ -58,6 +59,40 @@
 3. Compare the revision against your draft. Check numbers, units and citations, especially where the conclusion has changed.
 
 To generate an edit in the workbench, select **Run AI** and configure your own model. The provider receives your material and may charge for the request.
+
+</details>
+
+<a id="harness"></a>
+
+## How the writing harness works
+
+**a** [Full study](docs/study-guide.md) · **b** [Workbench](docs/chapter-guide.md) · **c** [Skills](#skill) · [Full size](assets/harness-architecture-en.png)
+
+<p align="center">
+  <a href="assets/harness-architecture-en.png"><img src="assets/harness-architecture-en.png" width="100%" alt="Harness architecture. Full studies check evidence, draft, review, revise and recheck. The local workbench handles single tasks and chapter writing. The agent selects skills based on writing progress."></a>
+</p>
+
+Full studies pause if required evidence is missing. The reviewer checks the revision again. If a number or citation still conflicts with the source, the author gets the draft and a record of the issue.
+
+<details>
+<summary>Explore the modules and source code</summary>
+
+```mermaid
+flowchart TB
+    S["Full study<br/>study.py"] --> R["Source retrieval and analysis<br/>Drafting, review and revision"]
+    S -->|Draft checks| T["Local tools<br/>tools.py"]
+    W["Local workbench<br/>server.py"] -->|Chapters| C["Track progress<br/>chapters.py"]
+    W -->|Single task| O["Generate, check and revise<br/>orchestrator.py"]
+    C -->|When writing| O
+    O --> T
+    A["Agent Skills<br/>ai-prompt-writing"] --> F["Choose a skill<br/>Literature, design, writing or review"]
+    T --> G["Shared checks<br/>.agents/skills"]
+    F -->|As needed| G
+```
+
+- [Full studies](harness/study.py) start by [checking the evidence for each question](harness/study_readiness.py). Use `--prepare` for analysis and figures or `--live` to include drafting and [independent review](harness/independent_review.py).
+- The [local workbench](harness/server.py) handles individual tasks and [tracks chapter progress](harness/chapters.py). Both use the [same code to generate and check text](harness/orchestrator.py).
+- [Agent Skills](.agents/skills/ai-prompt-writing/SKILL.md) select the next task based on the material you provide. Full studies and the workbench call the skills’ checks through [tools.py](harness/tools.py).
 
 </details>
 
