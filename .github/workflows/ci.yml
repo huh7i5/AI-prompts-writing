@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: "requirements-research.txt"
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install optional research extras for full Python test suite
+        run: pip install -r requirements-research.txt
+
+      - name: Run pure-browser Harness test suite (Node.js)
+        run: node tests/test_browser_harness.mjs
+
+      - name: Run browser module integrity and viewer tests (Node.js)
+        run: node --test tests/test_doi_identity.mjs tests/test_browser_run_integrity.mjs tests/test_table_fidelity.mjs tests/chapters_desk.mjs tests/evidence_viewer.mjs
+
+      - name: Run full Python unittest suite (196 tests)
+        run: python -B -m unittest discover -s tests -p "test_*.py"
+
+      - name: Replay T01-T12 deterministic graders against archived outputs
+        run: python -B -m harness.eval_runner --mode replay
+
+      - name: Run 1+4 Agent Skills pipeline selftest
+        run: python -B .agents/skills/ai-prompt-writing/scripts/pipeline_doctor.py selftest
+
+      - name: Verify repository, README, PROMPT_DATA, and OOXML integrity
+        run: python -B scripts/check_repo_integrity.py
