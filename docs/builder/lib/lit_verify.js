@@ -1,5 +1,6 @@
-/* Pure-browser live citation & DOI verifier using CORS-open CrossRef & OpenAlex APIs.
- * Never fabricates citations; marks every entry strictly as VERIFIED, UNVERIFIED, or ERROR.
+/* Pure-browser live citation & DOI verifier using CORS-open CrossRef & OpenAlex APIs,
+ * with deterministic GB/T 7714-2015 and BibTeX formatters.
+ * Never fabricates citations or missing fields; marks every entry strictly as VERIFIED, UNVERIFIED, or ERROR.
  */
 (function (root, factory) {
   const api = factory(root);
@@ -78,6 +79,17 @@
     return String(value || "").trim().replace(/^(?:https?:\/\/(?:dx\.)?doi\.org\/|doi:\s*)/i, "");
   }
 
+  function splitDisplayName(fullName) {
+    const full = String(fullName || "").trim();
+    if (!full) return { family: "", given: "", full: "" };
+    if (/[\u4e00-\u9fff]/.test(full)) {
+      return { family: full, given: "", full };
+    }
+    const parts = full.split(/\s+/);
+    if (parts.length === 1) return { family: parts[0], given: "", full };
+    return { family: parts[parts.length - 1], given: parts.slice(0, -1).join(" "), full };
+  }
+
   function doiPath(doi) {
     return doi.split("/").map(encodeURIComponent).join("/");
   }
@@ -99,7 +111,14 @@
     if (!item || !item.DOI) throw new Error("索引记录缺少 DOI");
     if (bareDoi(item.DOI).toLowerCase() !== doi.toLowerCase()) return null;
     const title = Array.isArray(item.title) ? item.title[0] : (item.title || "");
-    const authors = (item.author || [])
+    const authorsList = (item.author || [])
+      .map((a) => {
+        const family = String(a.family || "").trim();
+        const given = String(a.given || "").trim();
+        return { family, given, full: [given, family].filter(Boolean).join(" ") || family };
+      })
+      .filter((a) => a.full);
+    const authors = authorsList
       .slice(0, 3)
       .map((a) => [a.family, a.given].filter(Boolean).join(" "))
       .join(", ");
@@ -112,8 +131,12 @@
       source: "CrossRef",
       title,
       authors,
+      authorsList,
       year: String(year || ""),
       venue,
+      volume: String(item.volume || "").trim(),
+      issue: String(item.issue || "").trim(),
+      pages: String(item.page || "").trim(),
       doi: bareDoi(item.DOI),
       match_kind: "exact_doi",
       url: `https://doi.org/${doiPath(bareDoi(item.DOI))}`
@@ -121,21 +144,31 @@
   }
 
   function openAlexRecord(item, matchKind) {
-    const authors = (item.authorships || [])
+    const authorsList = (item.authorships || [])
+      .map((a) => splitDisplayName((a.author && a.author.display_name) || ""))
+      .filter((a) => a.full);
+    const authors = authorsList
       .slice(0, 3)
-      .map((a) => (a.author && a.author.display_name) || "")
-      .filter(Boolean)
+      .map((a) => a.full)
       .join(", ");
     const doi = bareDoi(item.doi);
     const venue = (item.primary_location && item.primary_location.source && item.primary_location.source.display_name) || "";
+    const bib = item.biblio || {};
+    const pages = bib.first_page && bib.last_page
+      ? `${bib.first_page}-${bib.last_page}`
+      : String(bib.first_page || "");
     return {
       status: matchKind === "possible_title" ? "UNVERIFIED" : "VERIFIED",
       match_kind: matchKind,
       source: "OpenAlex",
       title: item.display_name || item.title || "",
       authors,
+      authorsList,
       year: String(item.publication_year || ""),
       venue,
+      volume: String(bib.volume || "").trim(),
+      issue: String(bib.issue || "").trim(),
+      pages,
       doi,
       url: doi ? `https://doi.org/${doiPath(doi)}` : item.id || ""
     };
@@ -212,9 +245,97 @@
     return results;
   }
 
+  function formatAuthorGBT(a) {
+    if (!a) return "";
+    if (/[\u4e00-\u9fff]/.test(a.full || a.family)) return a.full || a.family;
+    const fam = String(a.family || "").toUpperCase();
+    const initials = String(a.given || "")
+      .split(/[\s-]+/)
+      .filter(Boolean)
+      .map((p) => p[0].toUpperCase())
+      .join(" ");
+    return [fam, initials].filter(Boolean).join(" ") || a.full;
+  }
+
+  function formatGBT7714(rec) {
+    if (!rec) return "";
+    const list = Array.isArray(rec.authorsList) && rec.authorsList.length
+      ? rec.authorsList
+      : String(rec.authors || "").split(",").map((s) => splitDisplayName(s.trim())).filter((a) => a.full);
+    const isZh = /[\u4e00-\u9fff]/.test(String(rec.title || ""));
+    let authorStr = "";
+    if (list.length) {
+      const shown = list.slice(0, 3).map(formatAuthorGBT).join(", ");
+      authorStr = list.length > 3 ? `${shown}, ${isZh ? "等" : "et al"}` : shown;
+    }
+
+    const title = String(rec.title || "").trim().replace(/\.$/, "");
+    const venue = String(rec.venue || "").trim();
+    const year = String(rec.year || "").trim();
+    const vol = String(rec.volume || "").trim();
+    const iss = String(rec.issue || "").trim();
+    const pages = String(rec.pages || "").trim();
+    const doi = String(rec.doi || "").trim();
+
+    let pub = "";
+    if (venue && year) pub = `${venue}, ${year}`;
+    else if (venue) pub = venue;
+    else if (year) pub = year;
+
+    if (vol) pub += `, ${vol}${iss ? `(${iss})` : ""}`;
+    else if (iss) pub += `(${iss})`;
+    if (pages) pub += `: ${pages}`;
+
+    const segments = [];
+    if (authorStr) segments.push(`${authorStr}.`);
+    if (title) segments.push(`${title}[J].`);
+    if (pub) segments.push(`${pub}.`);
+    if (doi) segments.push(`DOI:${doi}.`);
+    return segments.join(" ").trim();
+  }
+
+  function bibEsc(s) {
+    return String(s || "").replace(/([&%$#_])/g, "\\$1");
+  }
+
+  function formatBibTeX(rec) {
+    if (!rec) return "";
+    const list = Array.isArray(rec.authorsList) && rec.authorsList.length
+      ? rec.authorsList
+      : String(rec.authors || "").split(",").map((s) => splitDisplayName(s.trim())).filter((a) => a.full);
+
+    const firstFam = ((list[0] && (list[0].family || list[0].full)) || "ref")
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, "") || "ref";
+    const yearKey = String(rec.year || "nd").replace(/[^0-9]/g, "") || "nd";
+    const firstWord = (String(rec.title || "").toLowerCase().match(/[a-z]{3,}/) || ["paper"])[0];
+    const citeKey = `${firstFam}${yearKey}${firstWord}`;
+
+    const authorField = list.length
+      ? list
+          .map((a) => (a.family && a.given ? `${a.family}, ${a.given}` : a.full))
+          .join(" and ")
+      : String(rec.authors || "");
+
+    const fields = [];
+    if (authorField) fields.push(`  author = {${bibEsc(authorField)}}`);
+    if (rec.title) fields.push(`  title = {{${bibEsc(rec.title)}}}`);
+    if (rec.venue) fields.push(`  journal = {${bibEsc(rec.venue)}}`);
+    if (rec.year) fields.push(`  year = {${rec.year}}`);
+    if (rec.volume) fields.push(`  volume = {${bibEsc(rec.volume)}}`);
+    if (rec.issue) fields.push(`  number = {${bibEsc(rec.issue)}}`);
+    if (rec.pages) fields.push(`  pages = {${bibEsc(rec.pages)}}`);
+    if (rec.doi) fields.push(`  doi = {${rec.doi}}`);
+    else if (rec.url) fields.push(`  url = {${rec.url}}`);
+
+    return `@article{${citeKey},\n${fields.join(",\n")}\n}`;
+  }
+
   return {
     extractDois,
     extractCitationCandidates,
+    formatGBT7714,
+    formatBibTeX,
     verifyOneCitation,
     verifyCitationsInText
   };

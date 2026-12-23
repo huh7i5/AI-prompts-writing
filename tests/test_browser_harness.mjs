@@ -9,6 +9,7 @@ import http from "node:http";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import zlib from "node:zlib";
 
 const require = createRequire(import.meta.url);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -327,6 +328,114 @@ await test("notebook: detects cross-chapter sample-size conflicts and builds loc
   assert.ok(ctx.summary.includes("288 / 320"));
   const restored = notebook.parseImportedNotebookJson(JSON.stringify(notes));
   assert.equal(restored.length, 2);
+});
+
+await test("notebook: supports moveNote, sortNotesByStage, and merged Word/LaTeX export", () => {
+  let notes = [];
+  notes = notebook.upsertNote(notes, { id: "n58", taskId: "5.8", title: "摘要", content: "这是摘要正文。" });
+  notes = notebook.upsertNote(notes, { id: "n11", taskId: "1.1", title: "引言", content: "# 第一章 引言\n\n这是自带标题的正文。" });
+  notes = notebook.upsertNote(notes, { id: "n52", taskId: "5.2", title: "方法", content: "这是方法正文。" });
+
+  // Move 5.2 up by one slot
+  const moved = notebook.moveNote(notes, "n52", -1);
+  assert.deepEqual(moved.map((n) => n.id), ["n58", "n52", "n11"]);
+
+  // Sort ascending by stage/task order
+  const sorted = notebook.sortNotesByStage(moved);
+  assert.deepEqual(sorted.map((n) => n.taskId), ["1.1", "5.2", "5.8"]);
+
+  // Build merged manuscript without duplicating existing '#' heading
+  const merged = notebook.buildMergedManuscript(sorted, { title: "完整论文合稿" });
+  assert.equal(merged.sectionCount, 3);
+  assert.ok(merged.markdown.includes("# 第一章 引言"));
+  assert.ok(!merged.markdown.includes("## 1.1 引言"));
+  assert.ok(merged.markdown.includes("## 5.2 方法"));
+  assert.ok(merged.markdown.includes("## 5.8 摘要"));
+
+  const docx = exporter.buildDocxBytes({ title: merged.title, markdown: merged.markdown });
+  assert.equal(docx[0], 0x50);
+  assert.equal(docx[1], 0x4b);
+  const tex = exporter.buildLatexString({ title: merged.title, markdown: merged.markdown, template: "ctexbook" });
+  assert.ok(tex.includes("\\chapter{第一章 引言}"));
+  assert.ok(tex.includes("\\section{5.2 方法}"));
+});
+
+await test("lit_verify: formats GB/T 7714-2015 and BibTeX without fabricating missing fields", () => {
+  const fullRec = {
+    title: "Attention & Scaling in Transformers",
+    authorsList: [
+      { family: "Vaswani", given: "Ashish", full: "Ashish Vaswani" },
+      { family: "Shazeer", given: "Noam", full: "Noam Shazeer" },
+      { family: "Parmar", given: "Niki", full: "Niki Parmar" },
+      { family: "Uszkoreit", given: "Jakob", full: "Jakob Uszkoreit" }
+    ],
+    year: "2017",
+    venue: "NeurIPS",
+    volume: "30",
+    issue: "1",
+    pages: "5998-6008",
+    doi: "10.48550/arXiv.1706.03762"
+  };
+  const gbt = litVerify.formatGBT7714(fullRec);
+  assert.ok(gbt.includes("VASWANI A, SHAZEER N, PARMAR N, et al."));
+  assert.ok(gbt.includes("Attention & Scaling in Transformers[J]."));
+  assert.ok(gbt.includes("NeurIPS, 2017, 30(1): 5998-6008."));
+  assert.ok(gbt.includes("DOI:10.48550/arXiv.1706.03762."));
+
+  const bib = litVerify.formatBibTeX(fullRec);
+  assert.ok(bib.startsWith("@article{vaswani2017attention,"));
+  assert.ok(bib.includes("Vaswani, Ashish and Shazeer, Noam"));
+  assert.ok(bib.includes("Attention \\& Scaling in Transformers"));
+  assert.ok(bib.includes("volume = {30}"));
+  assert.ok(bib.includes("number = {1}"));
+  assert.ok(bib.includes("pages = {5998-6008}"));
+
+  // Graceful omission when volume/issue/pages/doi are missing (Chinese >3 authors -> 等)
+  const sparseZh = {
+    title: "高校生成式人工智能辅助写作实证研究",
+    authorsList: [
+      { family: "张三", given: "", full: "张三" },
+      { family: "李四", given: "", full: "李四" },
+      { family: "王五", given: "", full: "王五" },
+      { family: "赵六", given: "", full: "赵六" }
+    ],
+    year: "2025",
+    venue: "高等教育研究"
+  };
+  const gbtZh = litVerify.formatGBT7714(sparseZh);
+  assert.equal(gbtZh, "张三, 李四, 王五, 等. 高校生成式人工智能辅助写作实证研究[J]. 高等教育研究, 2025.");
+  const bibZh = litVerify.formatBibTeX(sparseZh);
+  assert.ok(!bibZh.includes("volume ="));
+  assert.ok(!bibZh.includes("doi ="));
+});
+
+await test("file_ingest: extracts per-page [file.pdf, p.X] text from uncompressed & FlateDecode PDF streams", async () => {
+  const page1Stream = Buffer.from("BT /F1 12 Tf (Page one study N=120) Tj ET", "latin1");
+  const page2Plain = Buffer.from("BT /F1 12 Tf [(Page two result ) -10 (82%)] TJ ET", "latin1");
+  const page2Compressed = zlib.deflateSync(page2Plain);
+
+  const pdfBuf = Buffer.concat([
+    Buffer.from("%PDF-1.4\n1 0 obj\n<< /Length " + page1Stream.length + " >>\nstream\n", "latin1"),
+    page1Stream,
+    Buffer.from("\nendstream\nendobj\n2 0 obj\n<< /Filter /FlateDecode /Length " + page2Compressed.length + " >>\nstream\n", "latin1"),
+    page2Compressed,
+    Buffer.from("\nendstream\nendobj\n%%EOF", "latin1")
+  ]);
+
+  const res = await fileIngest.extractPdfText(pdfBuf, { filename: "sample.pdf", forceFallback: true });
+  assert.equal(res.pageCount, 2);
+  assert.equal(res.engine, "builtin-fallback");
+  assert.ok(res.text.includes("[sample.pdf, p.1]"));
+  assert.ok(res.text.includes("Page one study N=120"));
+  assert.ok(res.text.includes("[sample.pdf, p.2]"));
+  assert.ok(res.text.includes("Page two result 82%"));
+
+  // Scanned / empty PDF with no text stream throws an honest Chinese guidance message
+  const scannedPdf = Buffer.from("%PDF-1.4\n1 0 obj\n<< /Length 4 >>\nstream\n1234\nendstream\nendobj\n%%EOF", "latin1");
+  await assert.rejects(
+    () => fileIngest.extractPdfText(scannedPdf, { filename: "scan.pdf", forceFallback: true }),
+    /未能从该 PDF 提取到可选中文本/
+  );
 });
 
 console.log(`\nALL_BROWSER_HARNESS_TESTS_PASSED (${passed}/${passed})`);

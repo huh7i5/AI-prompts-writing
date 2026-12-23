@@ -1034,6 +1034,7 @@
       padding-top: 14px;
       border-top: 1px solid var(--rule);
     }
+    .modal-actions[hidden] { display: none; }
     .modal-status {
       margin-top: 10px;
       min-height: 18px;
@@ -1205,7 +1206,7 @@
           <div class="preset-tabs" id="presetBar" role="group" aria-label="论文类型"></div>
           <div class="composer-tools">
             <button type="button" class="quiet-btn" id="importFileBtn">导入</button>
-            <input type="file" id="localFileInput" accept=".txt,.md,.csv,.docx" hidden />
+            <input type="file" id="localFileInput" accept=".txt,.md,.csv,.docx,.pdf" hidden />
             <button type="button" class="quiet-btn" id="loadSampleBtn">示例</button>
             <button type="button" class="quiet-btn" id="resetBtn">清空</button>
           </div>
@@ -1327,6 +1328,7 @@
             <div class="run-foot-group">
               <button type="button" class="quiet-btn" id="viewResultBtn">正文</button>
               <button type="button" class="quiet-btn" id="viewDiffBtn">对照</button>
+              <button type="button" class="quiet-btn" id="chainBackBtn">回填</button>
               <button type="button" class="quiet-btn" id="saveNoteBtn">存笔记</button>
               <button type="button" class="quiet-btn" id="exportDocxBtn">导出 Word</button>
               <button type="button" class="quiet-btn" id="exportTexBtn">导出 LaTeX</button>
@@ -1354,8 +1356,11 @@
       <div class="notice-card" id="notebookAuditBox" hidden></div>
       <div class="lit-result-list" id="notebookList"></div>
       <div class="modal-actions">
-        <div style="display:flex;align-items:center;gap:14px;">
+        <div style="display:flex;align-items:center;flex-wrap:wrap;gap:12px;">
           <button type="button" class="quiet-btn" id="notebookAuditBtn">跨章数字自查</button>
+          <button type="button" class="quiet-btn" id="notebookSortBtn">按阶段排序</button>
+          <button type="button" class="quiet-btn" id="notebookMergeDocxBtn">合稿 Word</button>
+          <button type="button" class="quiet-btn" id="notebookMergeTexBtn">合稿 LaTeX</button>
           <button type="button" class="quiet-btn" id="notebookExportBtn">导出备份</button>
           <button type="button" class="quiet-btn" id="notebookImportBtn">恢复备份</button>
           <input type="file" id="notebookImportInput" accept=".json" hidden />
@@ -1383,6 +1388,13 @@
         <button type="button" class="press-btn" style="width:auto;height:36px;margin:0;padding:0 18px;font-size:0.85rem" id="runLitVerifyBtn">开始核验</button>
       </div>
       <div class="lit-result-list" id="litResultList"></div>
+      <div class="modal-actions" id="litBatchActions" hidden>
+        <div style="display:flex;align-items:center;gap:14px;">
+          <button type="button" class="quiet-btn" id="copyAllGbtBtn">全部复制 GB/T 7714</button>
+          <button type="button" class="quiet-btn" id="copyAllBibBtn">全部复制 BibTeX</button>
+        </div>
+        <span class="usage-mono" id="litBatchStatus"></span>
+      </div>
     </div>
   </div>
 
@@ -1691,6 +1703,8 @@
         timePre: "开题无结果",
         viewText: "正文",
         viewDiff: "对照",
+        chainBack: "回填",
+        saveNote: "存笔记",
         exportDocx: "导出 Word",
         exportTex: "导出 LaTeX",
         copyRes: "复制",
@@ -1741,6 +1755,8 @@
         timePre: "Pre-Study",
         viewText: "Output",
         viewDiff: "Diff",
+        chainBack: "Use as Draft",
+        saveNote: "Save Note",
         exportDocx: "Word (.docx)",
         exportTex: "LaTeX (.tex)",
         copyRes: "Copy",
@@ -1863,6 +1879,8 @@
       el("saveWorkspaceLabel").textContent = u.saveWsChk;
       el("viewResultBtn").textContent = u.viewText;
       el("viewDiffBtn").textContent = u.viewDiff;
+      el("chainBackBtn").textContent = u.chainBack;
+      el("saveNoteBtn").textContent = u.saveNote;
       el("exportDocxBtn").textContent = u.exportDocx;
       el("exportTexBtn").textContent = u.exportTex;
       el("copyResultBtn").textContent = u.copyRes;
@@ -1936,7 +1954,7 @@
             state.selectedId = t.id;
             state.expandedStages.add(t.stage);
             state.fieldValues = {};
-            state.rawPasteText = "";
+            if (!state.rawPasteMode) state.rawPasteText = "";
             el("liveStatus").textContent = "";
             syncUrl();
             renderAccordion();
@@ -1978,7 +1996,7 @@
           state.selectedId = item.primary;
           state.expandedStages = new Set([item.stage]);
           state.fieldValues = {};
-          state.rawPasteText = "";
+          if (!state.rawPasteMode) state.rawPasteText = "";
           syncUrl();
           renderDiagnosticPanel();
           renderAccordion();
@@ -2276,8 +2294,12 @@
       const file = e.target.files && e.target.files[0];
       if (!file || !window.APW || !window.APW.ingestLocalFile) return;
       try {
+        if (file.name.toLowerCase().endsWith(".pdf")) {
+          el("liveStatus").textContent = state.lang === "zh" ? "正在本机提取 PDF 按页文本…" : "Extracting PDF pages locally…";
+        }
         const res = await window.APW.ingestLocalFile(file);
-        insertImportedText(res.text, res.name);
+        const label = res.kind === "pdf" && res.pageCount ? `${res.name}（${res.pageCount} 页）` : res.name;
+        insertImportedText(res.text, label);
       } catch (err) {
         el("liveStatus").textContent = `导入失败：${err.message || err}`;
       }
@@ -2330,12 +2352,19 @@
       const cands = window.APW.extractCitationCandidates(seed);
       el("litQueryInput").value = cands.length ? citationInput(cands) : seed.slice(0, 240);
     };
+    let lastVerifiedCitations = [];
+
     el("runLitVerifyBtn").onclick = async () => {
       const txt = el("litQueryInput").value.trim();
       const listEl = el("litResultList");
+      const batchBar = el("litBatchActions");
+      const batchStatus = el("litBatchStatus");
       if (!txt) return;
+      batchBar.hidden = true;
+      batchStatus.textContent = "";
       listEl.innerHTML = '<div class="output-empty">正在查询 CrossRef 与 OpenAlex 开放索引…</div>';
       const results = await window.APW.verifyCitationsInText(txt);
+      lastVerifiedCitations = results.filter((r) => r.status === "VERIFIED");
       listEl.innerHTML = "";
       if (!results.length) {
         listEl.innerHTML = '<div class="output-empty">未识别出可核验的 DOI 或文献标题。</div>';
@@ -2367,12 +2396,52 @@
             a.textContent = `DOI: ${r.doi}`;
             meta.appendChild(a);
           }
+          const actRow = document.createElement("div");
+          actRow.style.display = "flex";
+          actRow.style.gap = "14px";
+          actRow.style.marginTop = "6px";
+          const gbtBtn = document.createElement("button");
+          gbtBtn.type = "button";
+          gbtBtn.className = "quiet-btn";
+          gbtBtn.textContent = "复制 GB/T 7714";
+          gbtBtn.onclick = async () => {
+            await writeClipboard(window.APW.formatGBT7714(r));
+            gbtBtn.textContent = "已复制 GB/T";
+            setTimeout(() => { gbtBtn.textContent = "复制 GB/T 7714"; }, 1400);
+          };
+          const bibBtn = document.createElement("button");
+          bibBtn.type = "button";
+          bibBtn.className = "quiet-btn";
+          bibBtn.textContent = "复制 BibTeX";
+          bibBtn.onclick = async () => {
+            await writeClipboard(window.APW.formatBibTeX(r));
+            bibBtn.textContent = "已复制 BibTeX";
+            setTimeout(() => { bibBtn.textContent = "复制 BibTeX"; }, 1400);
+          };
+          actRow.append(gbtBtn, bibBtn);
+          card.append(meta, actRow);
         } else {
           meta.textContent = r.message || "未在开放索引中找到匹配项，请人工核查原文。";
+          card.appendChild(meta);
         }
-        card.appendChild(meta);
         listEl.appendChild(card);
       });
+      if (lastVerifiedCitations.length > 0) {
+        batchBar.hidden = false;
+        batchStatus.textContent = `已匹配 ${lastVerifiedCitations.length} 条`;
+      }
+    };
+    el("copyAllGbtBtn").onclick = async () => {
+      if (!lastVerifiedCitations.length) return;
+      const txt = lastVerifiedCitations.map((r, i) => `[${i + 1}] ${window.APW.formatGBT7714(r)}`).join("\n");
+      await writeClipboard(txt);
+      el("litBatchStatus").textContent = "已复制全部 GB/T 7714";
+    };
+    el("copyAllBibBtn").onclick = async () => {
+      if (!lastVerifiedCitations.length) return;
+      const txt = lastVerifiedCitations.map((r) => window.APW.formatBibTeX(r)).join("\n\n");
+      await writeClipboard(txt);
+      el("litBatchStatus").textContent = "已复制全部 BibTeX";
     };
 
     el("kraftThemeBtn").onclick = () => {
@@ -3044,6 +3113,13 @@
       el("liveStatus").textContent = state.lang === "zh" ? "已生成并下载 Word (.docx)" : "Downloaded Word (.docx)";
     }
 
+    function pickLatexTemplate() {
+      if (state.preset === "thesis") return "ctexbook";
+      if (state.lang === "en" && state.preset === "journal") return "IEEEtran";
+      if (state.lang === "en") return "article";
+      return "ctexart";
+    }
+
     function exportBrowserLatex() {
       const task = currentTask();
       const content = (byokState.outputText || currentSourceText() || "").trim();
@@ -3051,13 +3127,25 @@
         el("liveStatus").textContent = state.lang === "zh" ? "暂无可导出的正文内容" : "No content to export yet";
         return;
       }
-      let tpl = "ctexart";
-      if (state.preset === "thesis") tpl = "ctexbook";
-      else if (state.lang === "en" && state.preset === "journal") tpl = "IEEEtran";
-      else if (state.lang === "en") tpl = "article";
+      const tpl = pickLatexTemplate();
       const tex = window.APW.buildLatexString({ title: `${task.id} ${task.title}`, markdown: content, template: tpl });
       window.APW.downloadBlob(tex, `manuscript_${task.id.replace(".", "_")}.tex`, "application/x-tex;charset=utf-8");
       el("liveStatus").textContent = state.lang === "zh" ? `已生成并下载 LaTeX (${tpl})` : `Downloaded LaTeX (${tpl})`;
+    }
+
+    function chainOutputToComposer() {
+      const content = (byokState.outputText || currentSourceText() || "").trim();
+      if (!content) {
+        el("liveStatus").textContent = state.lang === "zh" ? "暂无可回填的正文" : "No output to use yet";
+        return;
+      }
+      state.rawPasteMode = true;
+      state.rawPasteText = content;
+      el("rawPasteModeChk").checked = true;
+      renderWorkspace();
+      el("liveStatus").textContent = state.lang === "zh"
+        ? "已回填至左侧草稿，切换任意任务将保留此稿继续处理"
+        : "Loaded into draft box — switch to any next task to chain edits";
     }
 
     el("sheetTabPrompt").onclick = () => switchSheetTab("prompt");
@@ -3104,6 +3192,7 @@
     el("stopByokBtn").onclick = () => { if (byokState.abortCtrl) byokState.abortCtrl.abort(); };
     el("viewResultBtn").onclick = () => setResultView("text");
     el("viewDiffBtn").onclick = () => setResultView("diff");
+    el("chainBackBtn").onclick = chainOutputToComposer;
     /* ================= Cross-Chapter Browser Paper Notebook ================= */
     function renderNotebookModal() {
       const notes = window.APW.loadNotebook();
@@ -3111,10 +3200,10 @@
       listEl.innerHTML = "";
       el("notebookAuditBox").hidden = true;
       if (!notes.length) {
-        listEl.innerHTML = '<div class="output-empty">暂无已存章节。在「直接运行」生成满意正文后点击“存笔记”，即可跨章累计并自动扫描数字冲突。</div>';
+        listEl.innerHTML = '<div class="output-empty">暂无已存章节。在「直接运行」生成满意正文后点击“存笔记”，即可跨章累计、扫描数字冲突并一键合稿导出。</div>';
         return;
       }
-      notes.forEach((n) => {
+      notes.forEach((n, idx) => {
         const card = document.createElement("div");
         card.className = "lit-item";
         const head = document.createElement("div");
@@ -3123,19 +3212,46 @@
         strong.textContent = `${n.taskId} ${n.title}`;
         const right = document.createElement("div");
         right.style.display = "flex";
+        right.style.flexWrap = "wrap";
         right.style.gap = "10px";
         const ts = document.createElement("span");
         ts.className = "lit-badge";
         ts.textContent = n.savedAt || "";
-        const del = document.createElement("button");
-        del.type = "button";
-        del.className = "quiet-btn";
-        del.textContent = "删除";
-        del.onclick = () => {
-          window.APW.saveNotebook(window.APW.removeNote(window.APW.loadNotebook(), n.id));
-          renderNotebookModal();
+        const mkBtn = (label, fn) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "quiet-btn";
+          b.textContent = label;
+          b.onclick = fn;
+          return b;
         };
-        right.append(ts, del);
+        right.append(ts);
+        if (idx > 0) {
+          right.append(mkBtn("上移", () => {
+            window.APW.saveNotebook(window.APW.moveNote(window.APW.loadNotebook(), n.id, -1));
+            renderNotebookModal();
+          }));
+        }
+        if (idx < notes.length - 1) {
+          right.append(mkBtn("下移", () => {
+            window.APW.saveNotebook(window.APW.moveNote(window.APW.loadNotebook(), n.id, 1));
+            renderNotebookModal();
+          }));
+        }
+        right.append(
+          mkBtn("载入", () => {
+            state.rawPasteMode = true;
+            state.rawPasteText = n.content;
+            el("rawPasteModeChk").checked = true;
+            el("notebookModal").hidden = true;
+            renderWorkspace();
+            el("liveStatus").textContent = `已载入笔记：${n.taskId} ${n.title}`;
+          }),
+          mkBtn("删除", () => {
+            window.APW.saveNotebook(window.APW.removeNote(window.APW.loadNotebook(), n.id));
+            renderNotebookModal();
+          })
+        );
         head.append(strong, right);
         const body = document.createElement("div");
         body.className = "lit-meta";
@@ -3143,6 +3259,22 @@
         card.append(head, body);
         listEl.appendChild(card);
       });
+    }
+
+    function runNotebookAuditUI() {
+      const audit = window.APW.auditCrossChapterNumbers(window.APW.loadNotebook(), window.APW);
+      const box = el("notebookAuditBox");
+      box.hidden = false;
+      box.className = "notice-card" + (audit.status === "CONSISTENT" ? " pass" : "");
+      if (audit.status === "EMPTY") {
+        box.textContent = "暂无可核查章节。";
+      } else if (audit.status === "CONSISTENT") {
+        box.textContent = `跨章核查通过：已存章节未发现样本量冲突${audit.distinct_sample_sizes.length ? "（统一口径 " + audit.distinct_sample_sizes.join(" / ") + "）" : ""}。`;
+      } else {
+        const locs = audit.per_section.filter((s) => s.sample_sizes.length).map((s) => `${s.taskId} ${s.title}: ${s.sample_sizes.join(",")}`).join("；");
+        box.textContent = `发现跨章样本量冲突 (${audit.distinct_sample_sizes.join(" vs ")})。各节口径：${locs}`;
+      }
+      return audit;
     }
 
     el("notebookNavBtn").onclick = () => { renderNotebookModal(); el("notebookModal").hidden = false; };
@@ -3156,19 +3288,29 @@
       window.APW.saveNotebook(updated);
       el("liveStatus").textContent = `已存入纸笺笔记（共 ${updated.length} 节）`;
     };
-    el("notebookAuditBtn").onclick = () => {
-      const audit = window.APW.auditCrossChapterNumbers(window.APW.loadNotebook(), window.APW);
-      const box = el("notebookAuditBox");
-      box.hidden = false;
-      box.className = "notice-card" + (audit.status === "CONSISTENT" ? " pass" : "");
-      if (audit.status === "EMPTY") {
-        box.textContent = "暂无可核查章节。";
-      } else if (audit.status === "CONSISTENT") {
-        box.textContent = `跨章核查通过：已存章节未发现样本量冲突${audit.distinct_sample_sizes.length ? "（统一口径 " + audit.distinct_sample_sizes.join(" / ") + "）" : ""}。`;
-      } else {
-        const locs = audit.per_section.filter((s) => s.sample_sizes.length).map((s) => `${s.taskId} ${s.title}: ${s.sample_sizes.join(",")}`).join("；");
-        box.textContent = `发现跨章样本量冲突 (${audit.distinct_sample_sizes.join(" vs ")})。各节口径：${locs}`;
-      }
+    el("notebookAuditBtn").onclick = runNotebookAuditUI;
+    el("notebookSortBtn").onclick = () => {
+      window.APW.saveNotebook(window.APW.sortNotesByStage(window.APW.loadNotebook()));
+      renderNotebookModal();
+    };
+    el("notebookMergeDocxBtn").onclick = () => {
+      const notes = window.APW.loadNotebook();
+      if (!notes.length) { runNotebookAuditUI(); return; }
+      const audit = runNotebookAuditUI();
+      const merged = window.APW.buildMergedManuscript(notes, { title: state.lang === "zh" ? "学术论文合稿" : "Merged Academic Manuscript" });
+      const bytes = window.APW.buildDocxBytes({ title: merged.title, markdown: merged.markdown, preset: state.preset });
+      window.APW.downloadBlob(bytes, "full_manuscript.docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+      el("liveStatus").textContent = `已合稿导出 Word（共 ${merged.sectionCount} 节${audit.status === "CONFLICT" ? "，请注意样本量冲突提示" : ""}）`;
+    };
+    el("notebookMergeTexBtn").onclick = () => {
+      const notes = window.APW.loadNotebook();
+      if (!notes.length) { runNotebookAuditUI(); return; }
+      const audit = runNotebookAuditUI();
+      const merged = window.APW.buildMergedManuscript(notes, { title: state.lang === "zh" ? "学术论文合稿" : "Merged Academic Manuscript" });
+      const tpl = pickLatexTemplate();
+      const tex = window.APW.buildLatexString({ title: merged.title, markdown: merged.markdown, template: tpl });
+      window.APW.downloadBlob(tex, "full_manuscript.tex", "application/x-tex;charset=utf-8");
+      el("liveStatus").textContent = `已合稿导出 LaTeX（${tpl} · 共 ${merged.sectionCount} 节${audit.status === "CONFLICT" ? "，请注意冲突提示" : ""}）`;
     };
     el("notebookExportBtn").onclick = () => {
       const data = JSON.stringify(window.APW.loadNotebook(), null, 2);
