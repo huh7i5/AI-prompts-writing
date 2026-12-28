@@ -1784,6 +1784,7 @@ WorkBuddy 用户可将 `.agents/skills/` 下 5 个技能目录分别压缩，在
 - [多语言版本说明](docs/translations.md)：当前语言文件、同步方式和翻译验证边界。
 - [插图说明与生成提示词](assets/research-writing-lifecycle-prompt.md)：图示表达的范围与绘制方法。
 - [从改稿经验补入的检查项](docs/editorial-lessons.md)：标题、段落、读者视角、统计口径与关联修改的处理。
+- 反防御直陈默认原则与门禁灵感参考自开源项目 [Kiterlin/anti-defensive-writing](https://github.com/Kiterlin/anti-defensive-writing) 与 [Adkid-Zephyr/anti-defensive-writing-Skill](https://github.com/Adkid-Zephyr/anti-defensive-writing-Skill)（MIT License），并按本项目科研诚信底线保留不利指标权衡与单层必要限定词。
 
 </details>
 

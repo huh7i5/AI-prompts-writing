@@ -34,8 +34,18 @@
     },
     {
       code: "DEFENSIVE_HOLLOW_APOLOGY",
-      re: /(粗浅的尝试|恳请读者包涵|请读者批评指正|由于(?:作者|笔者|本人)水平有限|抛砖引玉|humbly attempts? to explore)/gi,
-      msg: "删去无信息量的空洞自谦，仅保留实质性方法局限。"
+      re: /(粗浅的尝试|恳请读者包涵|请读者批评指正|由于(?:作者|笔者|本人)水平有限|抛砖引玉|仅(?:仅)?做了初步尝试|只能提供有限参考|仍有很大提升空间|遗憾的是[^。；！？!?\n]{0,18}(?:落后|有限|不足)|\bhumbly attempts? to explore\b|\bstill has much room for improvement\b)/gi,
+      msg: "删去无信息量的空洞自谦或习惯性谦辞，直接陈述研究工作与发现。"
+    },
+    {
+      code: "OVERT_DEFENSIVE_DISAVOWAL",
+      re: /(本文(?:并不?|无意)(?:声称|试图|宣称|提供|旨在)|我们(?:并不?|无意)(?:认为|声称|试图|宣称)|这并不是说|这不应被理解为|这并不意味着[^。；！？!?\n]{0,12}(?:能够|可以|单独)|需要说明的是[，,]本文并无意|\bthis paper (?:does not|is not intended to) (?:claim|attempt|provide)\b|\bwe (?:do not (?:claim|attempt)|are not (?:claiming|arguing))\b|\bthis is not to say\b|\bthis should not be taken to mean\b|\bwe make no claim\b|\bwhile no study is perfect\b)/gi,
+      msg: "将预判否定免责（“本文并不声称 / 这并不是说”）改为正向范围陈述，直接交代研究对象与发现。"
+    },
+    {
+      code: "STACKED_HEDGE_SLOP",
+      re: /(或许[^。；！？!?\n]{0,6}可能|可能[^。；！？!?\n]{0,6}或许|可能[^。；！？!?\n]{0,10}在一定程度上|在一定程度上[^。；！？!?\n]{0,10}(?:可能|或许|潜在)|在某种程度上[^。；！？!?\n]{0,8}(?:可能|或许|暗示)|或许[^。；！？!?\n]{0,12}潜在|\b(?:may|might|could)\s+(?:potentially|possibly)\b|\bpotentially\s+(?:suggests?|indicates?|implies?)\b|\bpossibly\s+(?:suggests?|indicates?)\b|\bmay\s+suggest\s+that\b[^.;!?\n]{0,45}\bcould\s+possibly\b)/gi,
+      msg: "删去叠甲式多重保留词（如“或许可能在一定程度上 / may potentially”），只保留一层与证据匹配的精准限定。"
     },
     {
       code: "UNSUPPORTED_ABSOLUTE_OVERCLAIM",
@@ -59,8 +69,21 @@
       code: "RIGID_FIRST_SECOND_FINALLY",
       re: /首先[，,].{4,120}其次[，,].{4,120}(?:最后|再次)[，,]/g,
       msg: "避免单段机械套用“首先—其次—最后”，按真实因果或递进衔接。"
+    },
+    {
+      code: "REFLEXIVE_NOT_X_BUT_Y",
+      re: /(目标不是[^。；！？!?\n]{1,28}而是|本文并非论证[^。；！？!?\n]{1,28}而是|与其说[^。；！？!?\n]{1,24}不如说|需要澄清的是|必须指出的是|\bthe goal is not\b[^.;!?\n]{1,40}\bbut\b|\brather than arguing\b|\bto be clear,\s|\bit should be noted that\b)/gi,
+      msg: "直接说清主张，去掉反射性“不是 X 而是 Y”或“需要澄清的是”等防御清嗓子句式。"
+    },
+    {
+      code: "BUREAUCRATIC_VERB_OR_ADMONITION",
+      re: /(进行[\u4e00-\u9fff]{2,8}的(?:测量|分析|评估|表征|检验|比较)|切记)/g,
+      msg: "改用直接技术动词（如“测量……”替代“进行……的测量”），去掉说教语气。"
     }
   ];
+
+  const DISAVOWAL_SENTENCE_RE =
+    /(并不(?:等于|意味着|代表|保证|能证明)|不足以(?:证明|说明|断定)|不能(?:证明|断定|保证|代表)|无法(?:证明|保证|涵盖所有)|并非[^。；！？!?\n]{0,8}(?:万能|完整|全面)|\bcannot (?:prove|guarantee|capture every)\b|\bdoes not (?:prove|necessarily (?:mean|imply)|guarantee|fully capture)\b|\binsufficient to (?:prove|establish)\b|\bmerely suggests?\b)/i;
 
   const EPISTEMIC_HEDGE_RE =
     /(仅(?:在|限|针对|适用于|代表|覆盖|反映|为)?|可能|初步|尚未|有限|局限于|在一定条件下|尚不能|未能|不一定|\b(?:only|may|might|could|preliminary|tentative|limited to|within this|appears to|suggests? that|not yet)\b)/gi;
@@ -101,10 +124,12 @@
       if (p1 >= 0 && start > p1 && start < p2) return true;
     }
     if (/^\s*[-*]?\s*\**(?:原句|原文|问题|Original)\**[:：]/i.test(line)) return true;
-    const clauses = line.slice(0, start).split(/[。；！？!?\n]/);
-    const sameClause = clauses[clauses.length - 1] || "";
-    if (NEGATION_WINDOW_RE.test(sameClause.slice(-30))) return true;
-    if (isInsideQuotesOrCode(line, start, end) && NEGATION_ANYWHERE_RE.test(sameClause)) return true;
+    const sentences = line.slice(0, start).split(/[。；！？!?\n]/);
+    const sameSentence = sentences[sentences.length - 1] || "";
+    const subclauses = sameSentence.split(/[，,]/);
+    const sameSubclause = subclauses[subclauses.length - 1] || "";
+    if (NEGATION_WINDOW_RE.test(sameSubclause.slice(-24))) return true;
+    if (isInsideQuotesOrCode(line, start, end) && NEGATION_ANYWHERE_RE.test(sameSentence)) return true;
     return false;
   }
 
@@ -332,6 +357,47 @@
             line: lineNo,
             match: m[0],
             message: `${rule.msg}（命中：“${m[0]}”）`
+          });
+        }
+      }
+    }
+
+    // Paragraph-level negative disavowal cluster check (2+ separate disavowal sentences in one paragraph)
+    if (["draft", "structure", "polish", "anti-slop", "anti-defensive", "translate"].includes(mode)) {
+      const paragraphs = [];
+      let buf = [];
+      let pStart = 1;
+      for (const { lineNo, text } of zone) {
+        const trimmed = text.trim();
+        if (!trimmed || /^(?:#|\||```|~~~)/.test(trimmed)) {
+          if (buf.length) {
+            paragraphs.push({ lineNo: pStart, text: buf.join(" ") });
+            buf = [];
+          }
+          continue;
+        }
+        if (!buf.length) pStart = lineNo;
+        buf.push(trimmed);
+      }
+      if (buf.length) paragraphs.push({ lineNo: pStart, text: buf.join(" ") });
+
+      for (const p of paragraphs) {
+        if (p.text.includes("[待补") || p.text.includes("[TBD")) continue;
+        const sents = p.text.split(/[。！？!?]+|(?<!\d)\.(?!\d)\s+/).map((s) => s.trim()).filter(Boolean);
+        const hits = [];
+        for (const sent of sents) {
+          const m = DISAVOWAL_SENTENCE_RE.exec(sent);
+          if (m && !isNegatedOrMeta(sent, m.index, m.index + m[0].length)) {
+            hits.push(m[0]);
+          }
+        }
+        if (hits.length >= 2) {
+          const sev = ["polish", "anti-slop", "anti-defensive"].includes(mode) ? "BLOCKER" : "WARN";
+          findings.push({
+            severity: sev,
+            code: "NEGATIVE_DISAVOWAL_CLUSTER",
+            line: p.lineNo,
+            message: `同一自然段叠用 ${hits.length} 句否定退缩表达（${hits.slice(0, 4).join("、")}）；请改为一次正向范围陈述，仅在必要位置保留单一研究边界。`
           });
         }
       }

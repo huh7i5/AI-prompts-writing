@@ -464,6 +464,46 @@ class TestByokHarness(unittest.TestCase):
         self.assertIn("Raw vs Harness A/B Eval Report", md)
         self.assertIn("YES", md)
 
+    def test_default_anti_defensive_prompt_and_autofix_rescue(self) -> None:
+        p53 = build_stage_system_prompt("5.3", "zh")
+        self.assertIn("反防御直陈", p53)
+        p64 = build_stage_system_prompt("6.4", "zh")
+        self.assertIn("严禁改写文风或套用反防御改写", p64)
+
+        rt = WorkspaceToolRuntime(self.workspace)
+        rt.init_workspace(preset="general", time_state="POST_RESULTS", title="反防御默认测试")
+        self.mock_state.scripted_replies = [
+            {
+                "content": "本文并不声称结论具有普适性，在 288 份样本中结果可能在一定程度上具有潜在提升。",
+                "prompt_tokens": 110,
+                "completion_tokens": 35,
+            },
+            {
+                "content": "在 288 份有效样本中，该方法将延迟从 100 ms 降至 60 ms，准确率为 89%（基线 90%），受限于单次测量尚不能判断长期稳定性。",
+                "prompt_tokens": 150,
+                "completion_tokens": 45,
+            },
+        ]
+        orch = WritingHarnessOrchestrator(self.workspace, max_auto_fix_rounds=2)
+        src = "在 288 份样本中延迟从 100 ms 降至 60 ms，准确率 89%（基线 90%），受限于单次测量。"
+        evs = list(
+            orch.run_stream(
+                provider_cfg=self._cfg(),
+                assembled_prompt="请修改该段落。",
+                task_id="6.2",
+                lang="zh",
+                source_text=src,
+                enable_gates=True,
+            )
+        )
+        gates = [e["data"] for e in evs if e["event"] == "gate_report"]
+        self.assertEqual(len(gates), 2, f"Expected BLOCKED -> PASS rescue, got: {gates}")
+        self.assertEqual(gates[0]["status"], "BLOCKED")
+        self.assertEqual(gates[1]["status"], "PASS")
+        codes = {f["code"] for f in gates[0]["findings"]}
+        self.assertIn("OVERT_DEFENSIVE_DISAVOWAL", codes)
+        self.assertIn("STACKED_HEDGE_SLOP", codes)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -1644,6 +1644,26 @@
       }
     };
 
+    const ANTI_DEFENSIVE_TASKS = new Set([
+      "2.3", "3.4",
+      "5.1", "5.2", "5.3", "5.4", "5.5", "5.6", "5.7", "5.8",
+      "6.1", "6.2", "6.3", "6.5", "6.6",
+      "9.2", "9.3"
+    ]);
+
+    const ANTI_DEFENSIVE_DEFAULT = {
+      zh: "【默认反防御直陈原则（去叠甲、守底线）】\n" +
+        "1. 先立论并正向界定范围：直接说明本文研究了什么、证明了什么、在什么条件下成立；删去预判否定免责（如“本文并不声称 / 我们并不试图 / 这并不是说 / 这不应被理解为 / 本文无意提供”）。\n" +
+        "2. 合并叠加保留词、保留单层准确限定：把“或许可能在一定程度上产生潜在影响”压缩为单层准确限定；绝不删去符合证据的“仅 / 可能 / 初步 / 尚未”。\n" +
+        "3. 去除空洞谦辞、反射性对照与冗余动宾：删去“仅做了初步尝试 / 只能提供有限参考 / 遗憾的是效果有限 / 需要澄清的是 / 切记”及反射性“不是 X，而是 Y”，把“进行……的测量”简化为“测量……”。\n" +
+        "4. 一段只讲清一件事，不写过程流水账：必要限制在方法或讨论中准确写一次，不散落重复塞进摘要、段首或结论末段；不利指标如实陈述权衡，不隐匿也不粉饰数字。",
+      en: "[Default Anti-Defensive Directness (No Defensive Padding, Keep Rigor)]\n" +
+        "1. Advance the claim with positive scope: state what the study examines, shows, or achieves; remove pre-emptive disclaimers ('this paper does not claim', 'we do not attempt to', 'this is not to say', 'should not be taken to mean').\n" +
+        "2. Collapse stacked hedges into precision: replace 'may potentially suggest ... could possibly' with one accurate qualifier; preserve warranted single hedges ('only', 'may', 'preliminary', 'within these conditions').\n" +
+        "3. Drop empty apologies and reflexive framing: cut 'humbly attempts', 'to be clear', 'it should be noted that', and reflexive 'not X, but Y' unless the contrast is part of the argument.\n" +
+        "4. One paragraph, one job; no chronological work logs: state necessary methodological limits once in the right place rather than scattering them across abstracts, topic sentences, or closing lines; report unfavorable tradeoffs plainly without altering numbers."
+    };
+
     const PAPER_PRESETS = {
       zh: [
         { id: "general", label: "通用", prefix: "" },
@@ -1688,6 +1708,7 @@
         emptyFallback: "未提供",
         emptyList: "无匹配任务",
         secPreset: "文体约束",
+        secDirect: "反防御直陈（默认）",
         secExtra: "补充规则",
         secTask: "写作任务",
         secRules: "核查要求",
@@ -1740,6 +1761,7 @@
         emptyFallback: "not provided",
         emptyList: "No matching tasks",
         secPreset: "Paper Constraint",
+        secDirect: "Direct Claim (Default)",
         secExtra: "Extra Rules",
         secTask: "Task",
         secRules: "Rules",
@@ -2141,7 +2163,7 @@
       });
     }
 
-    function renderProof(presetPrefix, extraText, body) {
+    function renderProof(presetPrefix, directText, extraText, body) {
       const u = UI_TEXT[state.lang];
       const box = el("proofBody");
       box.innerHTML = "";
@@ -2161,6 +2183,7 @@
       };
 
       if (presetPrefix) add(u.secPreset, presetPrefix);
+      if (directText) add(u.secDirect, directText);
       if (extraText) add(u.secExtra, extraText);
 
       const matMarker = state.lang === "zh" ? "我的材料：" : "My materials:";
@@ -2208,16 +2231,18 @@
 
       const presetObj = PAPER_PRESETS[state.lang].find((p) => p.id === state.preset);
       const presetPrefix = presetObj && presetObj.prefix ? presetObj.prefix : "";
+      const directText = ANTI_DEFENSIVE_TASKS.has(task.id) ? ANTI_DEFENSIVE_DEFAULT[state.lang] : "";
       const extraText = state.includeExtra ? ds.extra : "";
       const parts = [];
       if (extraText) parts.push(extraText);
       if (presetPrefix) parts.push(presetPrefix);
+      if (directText) parts.push(directText);
       parts.push(body);
       const finalOut = parts.join("\n\n---\n\n");
 
       state.lastFinalPrompt = finalOut;
       el("previewOutput").value = finalOut;
-      renderProof(presetPrefix, extraText, body);
+      renderProof(presetPrefix, directText, extraText, body);
       el("proofBody").hidden = state.rawPreviewMode;
       el("previewOutput").hidden = !state.rawPreviewMode;
       el("charStamp").textContent = `${finalOut.length} ${u.charUnit}`;

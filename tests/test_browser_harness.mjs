@@ -438,4 +438,68 @@ await test("file_ingest: extracts per-page [file.pdf, p.X] text from uncompresse
   );
 });
 
+await test("gates + orchestrator: default anti-defensive checks block stacked hedges/disavowals, pass single bounds, and auto-fix", async () => {
+  const badZh =
+    "本文并不声称这些案例能代表全部情境，只能提供有限参考。这或许说明策略可能在一定程度上产生潜在影响。" +
+    "需要澄清的是，目标不是替换系统，而是进行响应时间的测量。现有数据不能证明长期效果。同时，样本量也不足以断定外推性。";
+  const gBad = gates.gateDraftStyle(badZh, { mode: "polish" });
+  assert.equal(gBad.status, "BLOCKED");
+  const codes = new Set(gBad.findings.map((f) => f.code));
+  assert.ok(codes.has("OVERT_DEFENSIVE_DISAVOWAL"));
+  assert.ok(codes.has("DEFENSIVE_HOLLOW_APOLOGY"));
+  assert.ok(codes.has("STACKED_HEDGE_SLOP"));
+  assert.ok(codes.has("NEGATIVE_DISAVOWAL_CLUSTER"));
+  assert.ok(codes.has("REFLEXIVE_NOT_X_BUT_Y"));
+  assert.ok(codes.has("BUREAUCRATIC_VERB_OR_ADMONITION"));
+
+  const cleanZhEn =
+    "本文分析 2015 至 2023 年的城市治理案例。证据表明，在这些案例中 X 与 Y 相关，但尚不能据此估计总体效应。\n\n" +
+    "Only outgoing letters survive, so these records cannot establish how much the recipients actually paid.";
+  const gClean = gates.gateDraftStyle(cleanZhEn, { mode: "anti-defensive" });
+  assert.equal(gClean.status, "PASS", JSON.stringify(gClean));
+
+  // Verify default system prompt includes anti-defensive directness for 6.3 and stays grammar-only for 6.4
+  const sys63 = orch.buildStageSystemPrompt("6.3", "zh");
+  assert.ok(sys63.includes("反防御直陈"));
+  const sys64 = orch.buildStageSystemPrompt("6.4", "zh");
+  assert.ok(sys64.includes("严禁改写文风或套用反防御改写"));
+
+  // Mock SSE auto-fix loop: Round 1 emits defensive disavowal + stacked hedge -> BLOCKED -> Round 2 fixes -> PASS
+  const replies = [
+    "本文并不声称方法在所有场景都有效，在 288 份样本中结果可能在一定程度上带来潜在改善。",
+    "在 288 份有效样本中，该方法将延迟从 100 ms 降至 60 ms，准确率为 89%（基线 90%），受限于单次测量尚不能估计长期效应。"
+  ];
+  const srv = http.createServer((req, res) => {
+    let raw = "";
+    req.on("data", (c) => (raw += c));
+    req.on("end", () => {
+      const content = replies.shift();
+      res.writeHead(200, { "Content-Type": "text/event-stream; charset=utf-8" });
+      res.write(`data: ${JSON.stringify({ choices: [{ delta: { content }, finish_reason: "stop" }] })}\n\n`);
+      res.write("data: [DONE]\n\n");
+      res.end();
+    });
+  });
+  await new Promise((resolve) => srv.listen(0, "127.0.0.1", resolve));
+  const { port } = srv.address();
+  try {
+    const done = await orch.runBrowserHarness({
+      gates,
+      providerConfig: { provider: "deepseek", base_url: `http://127.0.0.1:${port}/v1`, api_key: "sk-mock", model: "deepseek-chat" },
+      assembledPrompt: "请润色该段落。",
+      taskId: "6.2",
+      lang: "zh",
+      sourceText: "在 288 份样本中延迟从 100 ms 降至 60 ms，准确率 89%（基线 90%），受限于单次测量。",
+      enableGates: true,
+      enableAutoDoi: false,
+      maxAutoFixRounds: 2
+    });
+    assert.equal(done.gate_status, "PASS");
+    assert.equal(done.best_round, 2);
+    assert.ok(done.final_text.includes("60 ms"));
+  } finally {
+    srv.close();
+  }
+});
+
 console.log(`\nALL_BROWSER_HARNESS_TESTS_PASSED (${passed}/${passed})`);

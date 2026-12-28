@@ -84,7 +84,7 @@ def design(session, project, plan, sources):
     method = ("两组按 groups 顺序逐年相减。区分两种口径的有向差、绝对差及年际变化。"
               "分项增量是算术分解，同源数据的版本比较不等于独立验证。"
               if spec.get("kind") == "panel" else "若有配对指标，程序将逐行计算 left 减 right，请用这个口径。")
-    prompt = (GUARD + build_stage_system_prompt("3.1", "zh") +
+    prompt = (GUARD + build_stage_system_prompt("3.1", "zh", anti_defensive=not bool(session.archive)) +
               "\n以研究计划的口吻写简短中文 Markdown。明确可检验的问题、方法、可能推翻判断的结果、"
               "适用边界及正文提纲。" + method +
               "没有给出结果，不预告发现。只用下列资料。" + scope + "\n"
@@ -138,7 +138,7 @@ def write_draft(session, plan, outline, material):
                  "结果围绕具体问题逐项比较，并检查反例，避免把表格逐行复述。"
                  "讨论将发现与已有研究对照，说明替代解释、证据能区分什么、哪些判断仍需补证。"
                  "结论直接回答研究问题，不把描述性比较写成因果关系。")
-    prompt = (GUARD + build_stage_system_prompt("5.1", "zh") +
+    prompt = (GUARD + build_stage_system_prompt("5.1", "zh", anti_defensive=not bool(session.archive)) +
               "\n根据材料完成一篇能独立阅读的" + scope +
               "用清楚自然的学术中文。自拟一级标题，二级标题依次为摘要、引言、材料与方法、结果、讨论、结论、参考文献。"
               + structure + "要回答具体问题，主动检验反例，区分事实、推论和限制。"
@@ -227,7 +227,7 @@ def revise(session, project, draft, material, report):
         draft = draft.replace(read(panel), study_assets.MARKER)
         scope += ("结果部分保留独占一行的 <!-- study-results -->，由程序插入原表与配图，"
                   "勿在其他位置另写表格、图片链接或图注。")
-    prompt = (GUARD + build_stage_system_prompt("9.1", "zh") +
+    prompt = (GUARD + build_stage_system_prompt("9.1", "zh", anti_defensive=not bool(session.archive)) +
               "\n作为作者，结合以下原稿、作者反馈与独立审稿建议逐条复核，只采纳材料支持的修改。"
               "保留准确数字、反例和证据边界。若没有支持某一主张的资料就收窄判断，不虚构未做的工作。"
               "保留原稿标题层级和七节结构、完整的核定表及原始书目格式。"

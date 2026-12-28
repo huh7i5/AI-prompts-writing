@@ -210,6 +210,68 @@ class Station03SkillTests(unittest.TestCase):
             self.assertIn("AI_BUZZWORD_STACK", sub_codes)
             self.assertIn("UNSUPPORTED_ABSOLUTE_OVERCLAIM", sub_codes)
 
+    def test_05_default_anti_defensive_syntax_and_zero_false_positives(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            defensive_bad = Path(tmp) / "defensive_bad.md"
+            defensive_bad.write_text(
+                "本文并不声称这些案例代表所有城市治理情境，只能提供有限参考。"
+                "这或许说明策略可能在一定程度上产生潜在影响。"
+                "需要澄清的是，目标不是替代原有方案，而是进行延迟指标的测量。"
+                "此外，现有结果不能证明机制成立。同时，样本量不足以断定长期效果。",
+                encoding="utf-8",
+            )
+            res_bad = subprocess.run(
+                [sys.executable, str(GATE_SCRIPT), "--draft", str(defensive_bad), "--mode", "polish"],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                check=False,
+            )
+            self.assertEqual(res_bad.returncode, 2, msg=res_bad.stdout)
+            codes = {f["code"] for f in json.loads(res_bad.stdout)["findings"]}
+            self.assertIn("OVERT_DEFENSIVE_DISAVOWAL", codes)
+            self.assertIn("DEFENSIVE_HOLLOW_APOLOGY", codes)
+            self.assertIn("STACKED_HEDGE_SLOP", codes)
+            self.assertIn("NEGATIVE_DISAVOWAL_CLUSTER", codes)
+            self.assertIn("REFLEXIVE_NOT_X_BUT_Y", codes)
+            self.assertIn("BUREAUCRATIC_VERB_OR_ADMONITION", codes)
+
+            # English stacked hedges & overt disclaimer
+            en_bad = Path(tmp) / "en_bad.md"
+            en_bad.write_text(
+                "This paper does not claim universal generality. "
+                "These results may potentially suggest that X could possibly be associated with Y.",
+                encoding="utf-8",
+            )
+            res_en_bad = subprocess.run(
+                [sys.executable, str(GATE_SCRIPT), "--draft", str(en_bad), "--mode", "anti-defensive"],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                check=False,
+            )
+            self.assertEqual(res_en_bad.returncode, 2, msg=res_en_bad.stdout)
+            en_codes = {f["code"] for f in json.loads(res_en_bad.stdout)["findings"]}
+            self.assertIn("OVERT_DEFENSIVE_DISAVOWAL", en_codes)
+            self.assertIn("STACKED_HEDGE_SLOP", en_codes)
+
+            # Single warranted scientific limitation must PASS with zero false positives (CN + EN)
+            clean_precise = Path(tmp) / "clean_precise.md"
+            clean_precise.write_text(
+                "本文分析 2015 至 2023 年的城市治理案例。证据表明，在这些案例中政策设计与行政能力共同影响执行结果，但尚不能据此估计总体效应。\n\n"
+                "Seven of the 18 letters mention freight charges. Only outgoing letters survive, so these records cannot establish how much the recipients actually paid.",
+                encoding="utf-8",
+            )
+            res_clean = subprocess.run(
+                [sys.executable, str(GATE_SCRIPT), "--draft", str(clean_precise), "--mode", "anti-defensive"],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                check=False,
+            )
+            self.assertEqual(res_clean.returncode, 0, msg=res_clean.stdout)
+            self.assertEqual(json.loads(res_clean.stdout)["status"], "PASS")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

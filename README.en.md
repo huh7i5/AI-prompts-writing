@@ -1785,6 +1785,7 @@ This library supports common research preparation, academic writing, and revisio
 - [Language versions](docs/translations.md) lists the supported languages, synchronization policy, and translation-evaluation limits.
 - [Lifecycle illustration and generation prompt (Chinese)](assets/research-writing-lifecycle-prompt.md) records the figure's purpose and production.
 - [Checks drawn from editing experience (Chinese)](docs/editorial-lessons.md) covers headings, paragraph flow, readers' needs, measurement definitions, and related revisions.
+- Default anti-defensive directness rules and syntax gates draw inspiration from [Kiterlin/anti-defensive-writing](https://github.com/Kiterlin/anti-defensive-writing) and [Adkid-Zephyr/anti-defensive-writing-Skill](https://github.com/Adkid-Zephyr/anti-defensive-writing-Skill) (MIT License), calibrated to this repository's integrity guardrails (retaining unfavorable tradeoffs and warranted single hedges).
 
 Five of the 43 English task prompts have direct behavior trials in the default Codex session environment. The initial run produced five passes and one partial completion. A targeted retry addressed the omitted fact in that case. Other tasks, repeated sampling, cross-model comparisons, and full manuscripts still need testing.
 

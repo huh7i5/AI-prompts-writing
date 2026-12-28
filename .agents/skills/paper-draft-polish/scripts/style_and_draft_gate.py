@@ -53,8 +53,41 @@ AI_SLOP_BLOCKERS: list[tuple[str, re.Pattern[str], str]] = [
     ),
     (
         "DEFENSIVE_HOLLOW_APOLOGY",
-        re.compile(r"(粗浅的尝试|恳请读者包涵|请读者批评指正|由于(?:作者|笔者|本人)水平有限|抛砖引玉)"),
-        "Remove hollow defensive apology; keep only substantive methodological limitations.",
+        re.compile(
+            r"(粗浅的尝试|恳请读者包涵|请读者批评指正|由于(?:作者|笔者|本人)水平有限|抛砖引玉|"
+            r"仅(?:仅)?做了初步尝试|只能提供有限参考|仍有很大提升空间|"
+            r"遗憾的是[^。；！？!?\n]{0,18}(?:落后|有限|不足)|"
+            r"\bhumbly attempts? to explore\b|\bstill has much room for improvement\b)",
+            re.IGNORECASE,
+        ),
+        "Remove hollow defensive apology or habitual modesty; state directly what was done and observed.",
+    ),
+    (
+        "OVERT_DEFENSIVE_DISAVOWAL",
+        re.compile(
+            r"(本文(?:并不?|无意)(?:声称|试图|宣称|提供|旨在)|我们(?:并不?|无意)(?:认为|声称|试图|宣称)|"
+            r"这并不是说|这不应被理解为|这并不意味着[^。；！？!?\n]{0,12}(?:能够|可以|单独)|需要说明的是[，,]本文并无意|"
+            r"\bthis paper (?:does not|is not intended to) (?:claim|attempt|provide)\b|"
+            r"\bwe (?:do not (?:claim|attempt)|are not (?:claiming|arguing))\b|"
+            r"\bthis is not to say\b|\bthis should not be taken to mean\b|"
+            r"\bwe make no claim\b|\bwhile no study is perfect\b)",
+            re.IGNORECASE,
+        ),
+        "Replace defensive self-disavowal ('does not claim / is not to say') with positive scope stating what the study examines or shows.",
+    ),
+    (
+        "STACKED_HEDGE_SLOP",
+        re.compile(
+            r"(或许[^。；！？!?\n]{0,6}可能|可能[^。；！？!?\n]{0,6}或许|"
+            r"可能[^。；！？!?\n]{0,10}在一定程度上|在一定程度上[^。；！？!?\n]{0,10}(?:可能|或许|潜在)|"
+            r"在某种程度上[^。；！？!?\n]{0,8}(?:可能|或许|暗示)|或许[^。；！？!?\n]{0,12}潜在|"
+            r"\b(?:may|might|could)\s+(?:potentially|possibly)\b|"
+            r"\bpotentially\s+(?:suggests?|indicates?|implies?)\b|"
+            r"\bpossibly\s+(?:suggests?|indicates?)\b|"
+            r"\bmay\s+suggest\s+that\b[^.;!?\n]{0,45}\bcould\s+possibly\b)",
+            re.IGNORECASE,
+        ),
+        "Collapse stacked epistemic hedges into a single accurate qualifier warranted by the evidence.",
     ),
     (
         "UNSUPPORTED_ABSOLUTE_OVERCLAIM",
@@ -91,7 +124,32 @@ AI_SLOP_WARNINGS: list[tuple[str, re.Pattern[str], str]] = [
         re.compile(r"首先[，,].{4,120}其次[，,].{4,120}(?:最后|再次)[，,]"),
         "Avoid mechanical '首先—其次—最后' triad within a single paragraph; connect via real logic.",
     ),
+    (
+        "REFLEXIVE_NOT_X_BUT_Y",
+        re.compile(
+            r"(目标不是[^。；！？!?\n]{1,28}而是|本文并非论证[^。；！？!?\n]{1,28}而是|"
+            r"与其说[^。；！？!?\n]{1,24}不如说|需要澄清的是|必须指出的是|"
+            r"\bthe goal is not\b[^.;!?\n]{1,40}\bbut\b|\brather than arguing\b|"
+            r"\bto be clear,\s|\bit should be noted that\b)",
+            re.IGNORECASE,
+        ),
+        "Advance the claim directly; drop reflexive 'not X, but Y' or throat-clearing framing unless the contrast is part of the argument.",
+    ),
+    (
+        "BUREAUCRATIC_VERB_OR_ADMONITION",
+        re.compile(r"(进行[\u4e00-\u9fff]{2,8}的(?:测量|分析|评估|表征|检验|比较)|切记)"),
+        "Prefer direct technical verbs (e.g. '测量……' instead of '进行……的测量') and remove admonitory filler.",
+    ),
 ]
+
+DISAVOWAL_SENTENCE_REGEX = re.compile(
+    r"(并不(?:等于|意味着|代表|保证|能证明)|不足以(?:证明|说明|断定)|"
+    r"不能(?:证明|断定|保证|代表)|无法(?:证明|保证|涵盖所有)|并非[^。；！？!?\n]{0,8}(?:万能|完整|全面)|"
+    r"\bcannot (?:prove|guarantee|capture every)\b|"
+    r"\bdoes not (?:prove|necessarily (?:mean|imply)|guarantee|fully capture)\b|"
+    r"\binsufficient to (?:prove|establish)\b|\bmerely suggests?\b)",
+    re.IGNORECASE,
+)
 
 EPISTEMIC_HEDGE_REGEX = re.compile(
     r"(仅(?:在|限|针对|适用于|代表|覆盖|反映|为)?|可能|初步|尚未|有限|局限于|在一定条件下|尚不能|未能|不一定|"
@@ -143,11 +201,12 @@ def _is_negated_or_meta(line: str, match_start: int, match_end: int) -> bool:
             return True
     if re.match(r"^\s*[-*]?\s*\**(?:原句|原文|问题|Original)\**[:：]", line):
         return True
-    same_clause = re.split(r"[。；！？!?\n]", line[:match_start])[-1]
-    if NEGATION_WINDOW_REGEX.search(same_clause[-28:]):
+    same_sentence = re.split(r"[。；！？!?\n]", line[:match_start])[-1]
+    same_subclause = re.split(r"[。；！？!?，,\n]", line[:match_start])[-1]
+    if NEGATION_WINDOW_REGEX.search(same_subclause[-24:]):
         return True
     if _is_inside_quotes_or_code(line, match_start, match_end):
-        if NEGATION_ANYWHERE_REGEX.search(same_clause):
+        if NEGATION_ANYWHERE_REGEX.search(same_sentence):
             return True
     return False
 
@@ -399,6 +458,47 @@ def run_style_and_draft_gate(
                 ),
             }
         )
+
+    # 3b. Paragraph-level negative disavowal cluster check (2+ separate disavowal sentences in one paragraph)
+    if mode in ("draft", "structure", "polish", "anti-slop", "anti-defensive", "translate"):
+        paragraphs: list[tuple[int, str]] = []
+        buf_lines: list[str] = []
+        buf_start = 1
+        for line_no, line in prose_lines:
+            stripped = line.strip()
+            if not stripped or stripped.startswith(("#", "|", "```", "~~~")):
+                if buf_lines:
+                    paragraphs.append((buf_start, " ".join(buf_lines)))
+                    buf_lines = []
+                continue
+            if not buf_lines:
+                buf_start = line_no
+            buf_lines.append(stripped)
+        if buf_lines:
+            paragraphs.append((buf_start, " ".join(buf_lines)))
+
+        for p_line, p_text in paragraphs:
+            if "[待补" in p_text or "[TBD" in p_text:
+                continue
+            sents = [s.strip() for s in re.split(r"[。！？!?]+|(?<!\d)\.(?!\d)\s+", p_text) if s.strip()]
+            hit_phrases: list[str] = []
+            for sent in sents:
+                m_dis = DISAVOWAL_SENTENCE_REGEX.search(sent)
+                if m_dis and not _is_negated_or_meta(sent, m_dis.start(), m_dis.end()):
+                    hit_phrases.append(m_dis.group(0))
+            if len(hit_phrases) >= 2:
+                sev = "BLOCKER" if mode in ("polish", "anti-slop", "anti-defensive") else "WARN"
+                findings.append(
+                    {
+                        "severity": sev,
+                        "code": "NEGATIVE_DISAVOWAL_CLUSTER",
+                        "line": p_line,
+                        "detail": (
+                            f"Paragraph stacks {len(hit_phrases)} negative disavowal sentences ({hit_phrases[:4]}). "
+                            "State positive scope once and keep only one necessary methodological boundary."
+                        ),
+                    }
+                )
 
     # 4. Source numeric fidelity & epistemic hedge-stripping check for revision modes (6.2, 6.3, 6.5, 6.6)
     if source_text and mode in ("polish", "anti-slop", "anti-defensive", "translate"):
