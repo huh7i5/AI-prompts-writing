@@ -148,6 +148,26 @@ def cmd_diagnose(workspace: Path) -> int:
     if paper_preset in preset_hints:
         reason += preset_hints[paper_preset]
 
+    takeover_meta: dict[str, Any] = {}
+    takeover_path = ws / ".harness" / "takeover.json"
+    if takeover_path.exists():
+        try:
+            tk = json.loads(takeover_path.read_text(encoding="utf-8"))
+            takeover_meta = {
+                "execution_mode": tk.get("mode", "hitl"),
+                "gap_policy": tk.get("gap_policy", "narrow_to_existing"),
+                "steps_total": len(tk.get("steps") or []),
+                "steps_completed": len(tk.get("completed_step_ids") or []),
+            }
+        except Exception:
+            takeover_meta = {}
+
+    recommended_gap_policies = [
+        {"id": "expand_experiment", "when": "Need new control/robustness experiments before drafting results"},
+        {"id": "narrow_to_existing", "when": "Freeze current data, narrow claims cleanly, finish without fabricating data"},
+        {"id": "placeholder_draft", "when": "Need a complete draft skeleton now with explicit [待补] slots"},
+    ]
+
     print(
         json.dumps(
             {
@@ -157,6 +177,8 @@ def cmd_diagnose(workspace: Path) -> int:
                 "workspace": str(ws),
                 "paper_preset": paper_preset,
                 "study_time_state": time_state,
+                "takeover_state": takeover_meta,
+                "recommended_gap_policies": recommended_gap_policies,
                 "state_summary": {
                     "topic_spec_found": topic_yaml,
                     "literature_ledger_found": lit_json_path.exists(),

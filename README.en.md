@@ -4,16 +4,16 @@
 
 <a href="https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en&amp;task=6.2"><img src="assets/writing-desk.svg" alt="AI-prompts-writing · Academic writing workbench with 43 prompts, 10 stages and 9 languages" width="100%"></a>
 
-<p><strong>Automate academic writing from your first research question to your revised paper</strong></p>
+<p><strong>Built to take over half-finished papers: triage gaps first, then choose “run missing experiments” or “finish cleanly within current data”</strong></p>
 
-<p>Share your sources, data or draft. The agent identifies where you are and what’s missing.<br>It can then analyze data, plot results, draft your paper and revise it in response to reviewers.</p>
+<p>Drop in your rough draft, CSV data, PDFs, or reviewer comments for a zero-token local triage.<br>Use <strong>HITL mode</strong> for journal/thesis checkpoints, or <strong>Fast-Track mode</strong> for one-click completion to Word/LaTeX with a 3-minute author checklist—always with default anti-defensive directness and zero fabricated data.</p>
 
 <p>
-  <a href="docs/study-guide.md"><strong>Automation guide (in Chinese)</strong></a> ·
-  <a href="#harness">Harness architecture</a> ·
-  <a href="#catalog">43 prompts</a> ·
-  <a href="https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en&amp;task=6.2">Workbench ↗</a> ·
-  <a href="#examples">Sample</a> ·
+  <a href="https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en&amp;takeover=1"><strong>Take Over a Draft ↗</strong></a> ·
+  <a href="docs/takeover-guide.md">Takeover Guide (ZH)</a> ·
+  <a href="docs/study-guide.md">Local Automation</a> ·
+  <a href="#harness">Harness Architecture</a> ·
+  <a href="#catalog">43 Prompts</a> ·
   <a href="#skill">Skills</a>
 </p>
 

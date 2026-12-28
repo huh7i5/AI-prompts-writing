@@ -1093,6 +1093,108 @@
     .lit-meta { color: var(--ink-soft); font-size: 0.78rem; }
     .lit-meta a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--rule-strong); }
 
+    /* ================= Mid-Flight Takeover Folio ================= */
+    .modal-sheet.wide { max-width: 740px; }
+    .takeover-subbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .takeover-files {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .takeover-files:empty { display: none; }
+    .takeover-section-label {
+      margin: 14px 0 7px;
+      font-family: var(--font-serif);
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .takeover-policy-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .takeover-policy-grid[hidden] { display: none; }
+    .policy-card {
+      text-align: left;
+      padding: 10px 11px;
+      border: 1px solid var(--rule-strong);
+      border-radius: var(--radius);
+      background: var(--kraft-inset);
+      color: var(--ink);
+      font-family: inherit;
+      cursor: pointer;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+    .policy-card:hover { border-color: var(--ink); }
+    .policy-card.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .policy-card-title {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+    .policy-card-desc {
+      display: block;
+      font-size: 0.74rem;
+      line-height: 1.5;
+      color: var(--ink-soft);
+    }
+    .takeover-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .takeover-step-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 10px;
+      border-left: 2px solid var(--rule-strong);
+      background: var(--kraft-inset);
+      font-size: 0.8rem;
+    }
+    .takeover-step-row.done { border-left-color: var(--ok); }
+    .takeover-step-row.active { border-left-color: var(--accent); }
+    .takeover-hitl-bar {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border: 1px dashed var(--kraft-line);
+      background: var(--kraft-inset);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .takeover-hitl-bar[hidden] { display: none; }
+    .takeover-hitl-bar input {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid var(--rule-strong);
+      border-radius: var(--radius);
+      background: var(--kraft-sheet);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.82rem;
+    }
+    @media (max-width: 820px) {
+      .takeover-policy-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+
     /* ================= Mobile Drawer ================= */
     .scrim {
       display: none;
@@ -1177,7 +1279,10 @@
       </div>
       <div class="diag-recs">
         <div class="diag-rec-links" id="diagRecLinks"></div>
-        <button type="button" class="quiet-btn" style="align-self:flex-start" id="copyAgentBtn">复制 Agent 指令</button>
+        <div style="display:flex;align-items:center;flex-wrap:wrap;gap:12px;">
+          <button type="button" class="quiet-btn" id="diagOpenTakeoverBtn">接手半成品（体检与完稿）</button>
+          <button type="button" class="quiet-btn" id="copyAgentBtn">复制 Agent 指令</button>
+        </div>
       </div>
     </div>
   </section>
@@ -1205,6 +1310,7 @@
         <div class="composer-bar">
           <div class="preset-tabs" id="presetBar" role="group" aria-label="论文类型"></div>
           <div class="composer-tools">
+            <button type="button" class="quiet-btn" id="openTakeoverBtn">接手半成品</button>
             <button type="button" class="quiet-btn" id="importFileBtn">导入</button>
             <input type="file" id="localFileInput" accept=".txt,.md,.csv,.docx,.pdf" hidden />
             <button type="button" class="quiet-btn" id="loadSampleBtn">示例</button>
@@ -1344,6 +1450,99 @@
     </main>
   </div>
 
+  <!-- Mid-Flight Paper Takeover Modal (Triage + 3-Way Gap Policy + HITL / Fast-Track) -->
+  <div class="modal-bg" id="takeoverModal" hidden role="dialog" aria-modal="true" aria-labelledby="takeoverModalTitle">
+    <div class="modal-sheet wide">
+      <span class="kraft-tape" aria-hidden="true"></span>
+      <div class="modal-head">
+        <h3 class="modal-title" id="takeoverModalTitle">接手半成品论文 · 体检与双模式完稿</h3>
+        <button type="button" class="quiet-btn" id="takeoverModalClose">关闭</button>
+      </div>
+      <p class="modal-note" id="takeoverModalIntro">放入你写到一半的草稿、CSV 数据、PDF 文献或审稿意见。本机先免费体检进度与缺口，再由你决定“补实验”还是“就现有材料收窄完稿”，支持 HITL 逐关确认或一键速成导出 Word。</p>
+
+      <div class="takeover-subbar">
+        <label for="takeoverDraftInput" id="takeoverInputLabel" style="font-size:0.82rem;font-weight:600;color:var(--ink-soft);">1. 放入半成品材料（文件仅在本地浏览器读取）</label>
+        <div style="display:flex;align-items:center;flex-wrap:wrap;gap:12px;">
+          <button type="button" class="quiet-btn" id="takeoverImportBtn">导入多文件</button>
+          <input type="file" id="takeoverFilesInput" multiple accept=".txt,.md,.csv,.docx,.pdf" hidden />
+          <button type="button" class="quiet-btn" id="takeoverSampleBtn">载入半成品样例</button>
+          <button type="button" class="quiet-btn" id="takeoverClearBtn">清空</button>
+        </div>
+      </div>
+
+      <div class="takeover-files" id="takeoverFileList"></div>
+
+      <div class="field-block" style="margin-bottom:10px;">
+        <textarea id="takeoverDraftInput" style="min-height:115px" placeholder="粘贴你写到一半的章节、提纲、实验数据摘要或导师/审稿人意见…"></textarea>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+        <span class="usage-mono" id="takeoverIntakeHint">支持 .docx / .pdf / .csv / .md / .txt，0 Token 本机体检</span>
+        <button type="button" class="press-btn" style="width:auto;height:35px;margin:0;padding:0 16px;font-size:0.84rem" id="runTriageBtn">开始本机体检</button>
+      </div>
+
+      <div id="takeoverPlanWrap" hidden>
+        <div class="takeover-section-label" id="takeoverTriageHeading">2. 体检结果与路线选择</div>
+        <div class="notice-card" id="takeoverTriageBox">
+          <div id="takeoverTriageSummary" style="font-weight:600"></div>
+          <ul class="notice-list" id="takeoverGapsList"></ul>
+        </div>
+
+        <div class="takeover-section-label" id="takeoverModeHeading">执行模式</div>
+        <div class="pill-strip" id="takeoverModeTabs" role="group" aria-label="执行模式">
+          <button type="button" class="pill-opt active" data-mode="hitl" id="takeoverModeHitlBtn">HITL 人机协同（逐关确认 · 期刊/学位论文）</button>
+          <button type="button" class="pill-opt" data-mode="fast" id="takeoverModeFastBtn">一键速成（零打断直出 Word · 课程论文/快速初稿）</button>
+        </div>
+
+        <div class="takeover-section-label" id="takeoverPolicyHeading">遇到实验或材料缺口时怎么处理？</div>
+        <div class="takeover-policy-grid" id="takeoverPolicyList" role="group" aria-label="缺口处理策略"></div>
+
+        <div class="takeover-section-label" id="takeoverStepsHeading">自动规划的完稿步骤（可按需勾选）</div>
+        <div class="takeover-steps" id="takeoverStepsList"></div>
+
+        <div class="modal-actions">
+          <button type="button" class="quiet-btn" id="takeoverCopyPackBtn">免 Key 复制接手提示词包</button>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <button type="button" class="stop-btn" style="height:35px;" id="takeoverStopBtn" hidden>停止</button>
+            <button type="button" class="press-btn" style="width:auto;height:36px;margin:0;padding:0 18px;font-size:0.85rem" id="takeoverRunBtn">开始接手完稿</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="takeoverRunWrap" hidden>
+        <div class="takeover-section-label" id="takeoverRunHeading">3. 执行进度与交付</div>
+        <div class="trace-line" id="takeoverRunTrace"></div>
+        <div class="output-paper" id="takeoverOutputBox" style="min-height:150px;max-height:260px;"></div>
+
+        <div class="takeover-hitl-bar" id="takeoverHitlBar" hidden>
+          <div style="font-size:0.8rem;font-weight:600;color:var(--ink);" id="takeoverHitlPrompt">HITL 关卡暂停：请确认本步产出，或输入补充意见重跑</div>
+          <input type="text" id="takeoverHitlNote" placeholder="可选：补充要求（如“保留表格第2行口径”或“引言再压缩100字”）" />
+          <div style="display:flex;align-items:center;flex-wrap:wrap;gap:12px;">
+            <button type="button" class="press-btn" style="width:auto;height:33px;margin:0;padding:0 14px;font-size:0.82rem" id="takeoverNextBtn">接受并继续下一步</button>
+            <button type="button" class="quiet-btn" id="takeoverRetryBtn">按意见重跑本步</button>
+            <button type="button" class="quiet-btn" id="takeoverFinishNowBtn">结束并立即合稿导出</button>
+          </div>
+        </div>
+
+        <div class="notice-card pass" id="takeoverChecklistBox" hidden style="margin-top:12px;">
+          <div id="takeoverChecklistTitle" style="font-weight:600"></div>
+          <ul class="notice-list" id="takeoverChecklistList"></ul>
+        </div>
+
+        <div class="modal-actions" id="takeoverExportBar" hidden>
+          <div style="display:flex;align-items:center;flex-wrap:wrap;gap:14px;">
+            <button type="button" class="press-btn" style="width:auto;height:34px;margin:0;padding:0 16px;font-size:0.83rem" id="takeoverExportDocxBtn">导出合稿 Word</button>
+            <button type="button" class="quiet-btn" id="takeoverExportTexBtn">导出合稿 LaTeX</button>
+            <button type="button" class="quiet-btn" id="takeoverCopyChecklistBtn">复制 3 分钟必核清单</button>
+          </div>
+          <span class="usage-mono" id="takeoverExportMeta"></span>
+        </div>
+      </div>
+
+      <div class="modal-status" id="takeoverStatus" aria-live="polite"></div>
+    </div>
+  </div>
+
   <!-- Cross-Chapter Paper Notebook Modal -->
   <div class="modal-bg" id="notebookModal" hidden role="dialog" aria-modal="true" aria-labelledby="notebookModalTitle">
     <div class="modal-sheet">
@@ -1454,6 +1653,7 @@
   <script src="./lib/orchestrator.js"></script>
   <script src="./lib/export_docx_tex.js"></script>
   <script src="./lib/file_ingest.js"></script>
+  <script src="./lib/takeover.js"></script>
   <script src="./lib/evidence.js"></script>
   <script src="./lib/chapters.js"></script>
   <script>
@@ -1689,6 +1889,7 @@
         apiBtn: "API",
         langBtn: "EN",
         searchPh: "搜索 43 项任务…",
+        takeoverBtn: "接手半成品",
         importBtn: "导入",
         sampleBtn: "示例",
         resetBtn: "清空",
@@ -1742,6 +1943,7 @@
         apiBtn: "API",
         langBtn: "中文",
         searchPh: "Search 43 tasks…",
+        takeoverBtn: "Takeover",
         importBtn: "Import",
         sampleBtn: "Sample",
         resetBtn: "Clear",
@@ -1879,6 +2081,7 @@
       el("kraftThemeBtn").textContent = state.lang === "zh" ? (isNight ? "日纸" : "夜览") : (isNight ? "Paper" : "Night");
       el("langBtn").textContent = u.langBtn;
       el("searchInput").placeholder = u.searchPh;
+      el("openTakeoverBtn").textContent = u.takeoverBtn;
       el("importFileBtn").textContent = u.importBtn;
       el("loadSampleBtn").textContent = u.sampleBtn;
       el("resetBtn").textContent = u.resetBtn;
@@ -1889,6 +2092,7 @@
       el("previewModeBtn").textContent = state.rawPreviewMode ? u.modeProof : u.modeRaw;
       el("copyBtnText").textContent = u.copyPrompt;
       el("diagCloseBtn").textContent = u.close;
+      el("takeoverModalClose").textContent = u.close;
       el("notebookModalClose").textContent = u.close;
       el("litModalClose").textContent = u.close;
       el("apiModalClose").textContent = u.close;
@@ -3368,9 +3572,425 @@
       el("liveStatus").textContent = "已复制正文";
     };
 
+    /* ================= Mid-Flight Paper Takeover UI & Dual-Mode Runner ================= */
+    const takeoverState = {
+      files: [],
+      triage: null,
+      mode: "hitl",
+      gapPolicy: "narrow_to_existing",
+      steps: [],
+      running: false,
+      abortCtrl: null,
+      nextIndex: 0,
+      results: [],
+      mergedManuscript: null,
+      checklist: null
+    };
+
+    function renderTakeoverFiles() {
+      const box = el("takeoverFileList");
+      box.innerHTML = "";
+      takeoverState.files.forEach((f, idx) => {
+        const chip = document.createElement("span");
+        chip.className = "trace-tag";
+        chip.textContent = `${f.name} (${f.text.length}字) `;
+        const rm = document.createElement("button");
+        rm.type = "button";
+        rm.className = "quiet-btn";
+        rm.style.fontSize = "0.7rem";
+        rm.textContent = "移除";
+        rm.onclick = () => {
+          takeoverState.files.splice(idx, 1);
+          renderTakeoverFiles();
+        };
+        chip.appendChild(rm);
+        box.appendChild(chip);
+      });
+    }
+
+    function renderTakeoverModeAndPolicy() {
+      el("takeoverModeHitlBtn").classList.toggle("active", takeoverState.mode === "hitl");
+      el("takeoverModeFastBtn").classList.toggle("active", takeoverState.mode === "fast");
+      const policyBox = el("takeoverPolicyList");
+      policyBox.innerHTML = "";
+      const options = (takeoverState.triage && takeoverState.triage.gapPolicyOptions) || [];
+      options.forEach((opt) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "policy-card" + (takeoverState.gapPolicy === opt.id ? " active" : "");
+        btn.setAttribute("data-policy", opt.id);
+        const t = document.createElement("span");
+        t.className = "policy-card-title";
+        t.textContent = opt.recommended ? `${opt.label}（推荐）` : opt.label;
+        const d = document.createElement("span");
+        d.className = "policy-card-desc";
+        d.textContent = opt.summary;
+        btn.append(t, d);
+        btn.onclick = () => {
+          takeoverState.gapPolicy = opt.id;
+          renderTakeoverModeAndPolicy();
+          syncTakeoverRunLabel();
+        };
+        policyBox.appendChild(btn);
+      });
+      syncTakeoverRunLabel();
+    }
+
+    function syncTakeoverRunLabel() {
+      const isZh = state.lang !== "en";
+      if (takeoverState.running) {
+        el("takeoverRunBtn").textContent = isZh ? "执行中…" : "Running…";
+        return;
+      }
+      if (takeoverState.gapPolicy === "expand_experiment") {
+        el("takeoverRunBtn").textContent = isZh ? "生成补实验清单" : "Generate Experiment Plan";
+      } else if (takeoverState.mode === "fast") {
+        el("takeoverRunBtn").textContent = isZh ? "一键速成完稿" : "One-Click Complete";
+      } else {
+        el("takeoverRunBtn").textContent = isZh ? "开始 HITL 逐关完稿" : "Start HITL Takeover";
+      }
+    }
+
+    function renderTakeoverSteps() {
+      const box = el("takeoverStepsList");
+      box.innerHTML = "";
+      takeoverState.steps.forEach((s, idx) => {
+        const done = takeoverState.results.some((r) => r.stepId === s.id);
+        const row = document.createElement("div");
+        row.className = "takeover-step-row" + (done ? " done" : (idx === takeoverState.nextIndex && takeoverState.results.length ? " active" : ""));
+        const lbl = document.createElement("label");
+        lbl.className = "ink-check";
+        const chk = document.createElement("input");
+        chk.type = "checkbox";
+        chk.checked = s.enabled !== false;
+        chk.onchange = () => { s.enabled = chk.checked; };
+        const span = document.createElement("span");
+        span.textContent = `${s.taskId} ${state.lang === "en" ? s.labelEn : s.labelZh}`;
+        lbl.append(chk, span);
+        const note = document.createElement("span");
+        note.className = "usage-mono";
+        note.textContent = done ? "已完成" : s.reason;
+        row.append(lbl, note);
+        box.appendChild(row);
+      });
+    }
+
+    function runLocalTakeoverTriage() {
+      if (!window.APW || !window.APW.analyzeMidflightProject) return;
+      const pasted = el("takeoverDraftInput").value.trim();
+      const notes = window.APW.loadNotebook ? window.APW.loadNotebook() : [];
+      if (!pasted && !takeoverState.files.length && !notes.length) {
+        el("takeoverStatus").className = "modal-status err";
+        el("takeoverStatus").textContent = state.lang === "en" ? "Import files or paste your half-finished draft first." : "请先导入半成品文件、粘贴草稿或点「载入半成品样例」。";
+        return;
+      }
+      const triage = window.APW.analyzeMidflightProject({
+        files: takeoverState.files,
+        pastedText: pasted,
+        notes,
+        gatesLib: window.APW,
+        lang: state.lang
+      });
+      takeoverState.triage = triage;
+      takeoverState.gapPolicy = triage.recommendedGapPolicy || "narrow_to_existing";
+      takeoverState.steps = triage.recommendedSteps.map((s) => Object.assign({}, s));
+      takeoverState.nextIndex = 0;
+      takeoverState.results = [];
+      takeoverState.mergedManuscript = null;
+      takeoverState.checklist = null;
+
+      el("takeoverPlanWrap").hidden = false;
+      el("takeoverRunWrap").hidden = true;
+      el("takeoverHitlBar").hidden = true;
+      el("takeoverChecklistBox").hidden = true;
+      el("takeoverExportBar").hidden = true;
+
+      const present = triage.sectionsPresent.map((s) => state.lang === "en" ? s.labelEn : s.labelZh).join(" / ") || "无";
+      const missing = triage.sectionsMissing.map((s) => state.lang === "en" ? s.labelEn : s.labelZh).join(" / ") || "无";
+      el("takeoverTriageBox").className = "notice-card" + (triage.gaps.length ? "" : " pass");
+      el("takeoverTriageSummary").textContent =
+        `阶段：${triage.studyTimeState} · 核心章节完成度 ${triage.completionPct}% · 已有 [${present}] · 缺失 [${missing}]`;
+      const ul = el("takeoverGapsList");
+      ul.innerHTML = "";
+      (triage.gaps || []).forEach((g) => {
+        const li = document.createElement("li");
+        li.textContent = `${g.code}: ${g.message}`;
+        ul.appendChild(li);
+      });
+      if (!triage.gaps.length) {
+        const li = document.createElement("li");
+        li.textContent = "未发现明显缺口，可直接精修或导出。";
+        ul.appendChild(li);
+      }
+
+      renderTakeoverModeAndPolicy();
+      renderTakeoverSteps();
+      el("takeoverStatus").className = "modal-status ok";
+      el("takeoverStatus").textContent = `体检完成：已生成 ${takeoverState.steps.length} 步完稿计划（可免 Key 复制提示词包，或配好 API Key 直接运行）。`;
+    }
+
+    function renderTakeoverChecklist(checklist, merged) {
+      if (!checklist) return;
+      takeoverState.checklist = checklist;
+      takeoverState.mergedManuscript = merged || takeoverState.mergedManuscript;
+      el("takeoverChecklistBox").hidden = false;
+      el("takeoverChecklistTitle").textContent = `${checklist.title}（${checklist.meta}）`;
+      const ul = el("takeoverChecklistList");
+      ul.innerHTML = "";
+      (checklist.items || []).forEach((it) => {
+        const li = document.createElement("li");
+        li.textContent = it;
+        ul.appendChild(li);
+      });
+      el("takeoverExportBar").hidden = false;
+      el("takeoverExportMeta").textContent = merged ? `共 ${merged.sectionCount} 节已入纸笺笔记` : "";
+    }
+
+    async function executeTakeoverRun(startIndex, extraInstruction) {
+      if (takeoverState.running) return;
+      if (!takeoverState.triage) runLocalTakeoverTriage();
+      if (!takeoverState.triage) return;
+
+      if (takeoverState.gapPolicy === "expand_experiment") {
+        const res = await window.APW.runTakeoverPipeline({
+          triage: takeoverState.triage,
+          steps: takeoverState.steps,
+          mode: takeoverState.mode,
+          gapPolicy: "expand_experiment",
+          lang: state.lang
+        });
+        el("takeoverRunWrap").hidden = false;
+        el("takeoverHitlBar").hidden = true;
+        el("takeoverRunTrace").innerHTML = '<span class="trace-tag warn">已按「补实验」策略暂停强写</span>';
+        el("takeoverOutputBox").textContent = res.supplementalPlan;
+        renderTakeoverChecklist(res.checklist, { title: "补实验行动清单", sectionCount: 1, markdown: res.supplementalPlan });
+        el("takeoverStatus").className = "modal-status ok";
+        el("takeoverStatus").textContent = "已生成最小补实验清单；补回真实数据后再导入续写，或改选「仅据现有材料收窄完稿」。";
+        return;
+      }
+
+      if (!canUseProvider(byokState)) {
+        openApiModal();
+        el("apiTestStatus").className = "modal-status err";
+        el("apiTestStatus").textContent = state.lang === "en" ? "Enter API key to run automatically, or use Copy Prompt Pack for free." : "自动运行需先填 API Key；不想填 Key 也可直接点「免 Key 复制接手提示词包」。";
+        return;
+      }
+
+      takeoverState.running = true;
+      const ctrl = new AbortController();
+      takeoverState.abortCtrl = ctrl;
+      el("takeoverRunWrap").hidden = false;
+      el("takeoverHitlBar").hidden = true;
+      el("takeoverStopBtn").hidden = false;
+      if (startIndex === 0) {
+        el("takeoverRunTrace").innerHTML = "";
+        takeoverState.results = [];
+      }
+      syncTakeoverRunLabel();
+
+      const presetObj = PAPER_PRESETS[state.lang].find((p) => p.id === state.preset);
+      const presetPrefix = presetObj && presetObj.prefix ? presetObj.prefix : "";
+      const activeSteps = takeoverState.steps.filter((s) => s.enabled !== false);
+
+      try {
+        const res = await window.APW.runTakeoverPipeline({
+          triage: takeoverState.triage,
+          steps: activeSteps,
+          sourceText: takeoverState.triage.combinedSourceText,
+          mode: takeoverState.mode,
+          gapPolicy: takeoverState.gapPolicy,
+          providerConfig: {
+            provider: byokState.provider,
+            base_url: byokState.base_url,
+            model: byokState.model,
+            api_key: byokState.api_key,
+            temperature: byokState.temperature
+          },
+          lang: state.lang,
+          presetPrefix,
+          existingNotes: window.APW.loadNotebook(),
+          priorResults: takeoverState.results,
+          startIndex,
+          extraInstruction: extraInstruction || "",
+          enableGates: el("enableGatesChk").checked,
+          signal: ctrl.signal,
+          onStepStart: ({ index, total, step }) => {
+            const tag = document.createElement("span");
+            tag.className = "trace-tag";
+            tag.textContent = `[${index + 1}/${total}] ${step.taskId} ${state.lang === "en" ? step.labelEn : step.labelZh}`;
+            el("takeoverRunTrace").appendChild(tag);
+            el("takeoverOutputBox").textContent = "";
+          },
+          onStepEvent: ({ event, data }) => {
+            if (event === "token") {
+              if (data.reset) el("takeoverOutputBox").textContent = "";
+              else el("takeoverOutputBox").textContent += data.delta || "";
+              el("takeoverOutputBox").scrollTop = el("takeoverOutputBox").scrollHeight;
+            }
+          },
+          onStepDone: ({ result, notes }) => {
+            window.APW.saveNotebook(notes);
+            const tag = document.createElement("span");
+            tag.className = "trace-tag " + (result.gateStatus === "PASS" ? "pass" : "warn");
+            tag.textContent = `${result.taskId} ${result.gateStatus}`;
+            el("takeoverRunTrace").appendChild(tag);
+          }
+        });
+
+        takeoverState.results = res.results;
+        takeoverState.nextIndex = res.nextIndex;
+        window.APW.saveNotebook(res.notes);
+        if (window.APW.saveTakeoverSession) {
+          window.APW.saveTakeoverSession({
+            mode: takeoverState.mode,
+            gapPolicy: takeoverState.gapPolicy,
+            nextIndex: takeoverState.nextIndex,
+            completedCount: takeoverState.results.length
+          });
+        }
+        renderTakeoverSteps();
+        renderTakeoverChecklist(res.checklist, res.mergedManuscript);
+
+        if (res.status === "AWAITING_CONFIRMATION") {
+          el("takeoverHitlBar").hidden = false;
+          el("takeoverHitlNote").value = "";
+          el("takeoverHitlPrompt").textContent = `HITL 关卡暂停（已完成 ${res.nextIndex}/${res.totalSteps} 步）：请检查本步正文，再决定继续或按意见重跑`;
+          el("takeoverStatus").className = "modal-status ok";
+          el("takeoverStatus").textContent = `第 ${res.nextIndex} 步已自动存入纸笺笔记，等待你的确认。`;
+        } else {
+          el("takeoverHitlBar").hidden = true;
+          el("takeoverStatus").className = "modal-status ok";
+          el("takeoverStatus").textContent = "全部规划步骤已完稿并存入纸笺笔记，可直接导出 Word / LaTeX。";
+        }
+      } catch (err) {
+        el("takeoverStatus").className = "modal-status err";
+        el("takeoverStatus").textContent = err && err.name === "AbortError" ? "已停止接手运行（已完成步骤已保存在纸笺笔记）。" : `执行中断：${err.message || err}`;
+      } finally {
+        takeoverState.running = false;
+        takeoverState.abortCtrl = null;
+        el("takeoverStopBtn").hidden = true;
+        syncTakeoverRunLabel();
+      }
+    }
+
+    function openTakeoverModal() {
+      if (!el("takeoverDraftInput").value.trim()) {
+        const seed = (currentSourceText() || byokState.outputText || "").trim();
+        if (seed) el("takeoverDraftInput").value = seed;
+      }
+      el("takeoverModal").hidden = false;
+    }
+
+    el("openTakeoverBtn").onclick = openTakeoverModal;
+    el("diagOpenTakeoverBtn").onclick = () => {
+      state.diagOpen = false;
+      renderDiagnosticPanel();
+      openTakeoverModal();
+    };
+    el("takeoverModalClose").onclick = () => { el("takeoverModal").hidden = true; };
+    el("takeoverModal").onclick = (e) => { if (e.target === el("takeoverModal")) el("takeoverModal").hidden = true; };
+    el("takeoverImportBtn").onclick = () => { el("takeoverFilesInput").value = ""; el("takeoverFilesInput").click(); };
+    el("takeoverFilesInput").onchange = async (e) => {
+      const list = Array.from(e.target.files || []);
+      if (!list.length || !window.APW || !window.APW.ingestLocalFile) return;
+      el("takeoverStatus").className = "modal-status";
+      el("takeoverStatus").textContent = `正在本机读取 ${list.length} 个文件…`;
+      for (const file of list) {
+        try {
+          const res = await window.APW.ingestLocalFile(file);
+          takeoverState.files.push({ name: res.name, kind: res.kind, text: res.text });
+        } catch (err) {
+          el("takeoverStatus").className = "modal-status err";
+          el("takeoverStatus").textContent = `读取 ${file.name} 失败：${err.message || err}`;
+        }
+      }
+      renderTakeoverFiles();
+      runLocalTakeoverTriage();
+    };
+    el("takeoverSampleBtn").onclick = () => {
+      takeoverState.files = [];
+      renderTakeoverFiles();
+      el("takeoverDraftInput").value = window.APW.SAMPLE_MIDFLIGHT[state.lang] || window.APW.SAMPLE_MIDFLIGHT.zh;
+      runLocalTakeoverTriage();
+    };
+    el("takeoverClearBtn").onclick = () => {
+      takeoverState.files = [];
+      takeoverState.triage = null;
+      takeoverState.results = [];
+      takeoverState.nextIndex = 0;
+      renderTakeoverFiles();
+      el("takeoverDraftInput").value = "";
+      el("takeoverPlanWrap").hidden = true;
+      el("takeoverRunWrap").hidden = true;
+      el("takeoverStatus").textContent = "";
+    };
+    el("runTriageBtn").onclick = runLocalTakeoverTriage;
+    el("takeoverModeHitlBtn").onclick = () => {
+      takeoverState.mode = "hitl";
+      renderTakeoverModeAndPolicy();
+    };
+    el("takeoverModeFastBtn").onclick = () => {
+      takeoverState.mode = "fast";
+      if (takeoverState.gapPolicy === "expand_experiment") takeoverState.gapPolicy = "narrow_to_existing";
+      renderTakeoverModeAndPolicy();
+    };
+    el("takeoverCopyPackBtn").onclick = async () => {
+      if (!takeoverState.triage) runLocalTakeoverTriage();
+      if (!takeoverState.triage) return;
+      const presetObj = PAPER_PRESETS[state.lang].find((p) => p.id === state.preset);
+      const pack = window.APW.buildZeroKeyPromptPack({
+        triage: takeoverState.triage,
+        steps: takeoverState.steps,
+        gapPolicy: takeoverState.gapPolicy,
+        mode: takeoverState.mode,
+        lang: state.lang,
+        presetPrefix: presetObj && presetObj.prefix ? presetObj.prefix : ""
+      });
+      await writeClipboard(pack);
+      el("takeoverStatus").className = "modal-status ok";
+      el("takeoverStatus").textContent = "已复制完整接手提示词包，直接粘贴到 DeepSeek / ChatGPT / Claude 即可按所选策略完稿。";
+    };
+    el("takeoverRunBtn").onclick = () => executeTakeoverRun(0, "");
+    el("takeoverStopBtn").onclick = () => { if (takeoverState.abortCtrl) takeoverState.abortCtrl.abort(); };
+    el("takeoverNextBtn").onclick = () => executeTakeoverRun(takeoverState.nextIndex, el("takeoverHitlNote").value.trim());
+    el("takeoverRetryBtn").onclick = () => {
+      const retryIdx = Math.max(0, takeoverState.nextIndex - 1);
+      takeoverState.results = takeoverState.results.slice(0, retryIdx);
+      executeTakeoverRun(retryIdx, el("takeoverHitlNote").value.trim());
+    };
+    el("takeoverFinishNowBtn").onclick = () => {
+      el("takeoverHitlBar").hidden = true;
+      el("takeoverStatus").className = "modal-status ok";
+      el("takeoverStatus").textContent = "已停在当前进度，可直接点击下方导出当前合稿。";
+    };
+    el("takeoverExportDocxBtn").onclick = () => {
+      const merged = takeoverState.mergedManuscript || window.APW.buildMergedManuscript(window.APW.loadNotebook(), { title: "半成品接手完稿" });
+      if (!merged || !merged.markdown.trim()) return;
+      const bytes = window.APW.buildDocxBytes({ title: merged.title, markdown: merged.markdown, preset: state.preset });
+      window.APW.downloadBlob(bytes, "takeover_manuscript.docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+      el("takeoverStatus").className = "modal-status ok";
+      el("takeoverStatus").textContent = "已导出合稿 Word (takeover_manuscript.docx)。";
+    };
+    el("takeoverExportTexBtn").onclick = () => {
+      const merged = takeoverState.mergedManuscript || window.APW.buildMergedManuscript(window.APW.loadNotebook(), { title: "半成品接手完稿" });
+      if (!merged || !merged.markdown.trim()) return;
+      const tpl = pickLatexTemplate();
+      const tex = window.APW.buildLatexString({ title: merged.title, markdown: merged.markdown, template: tpl });
+      window.APW.downloadBlob(tex, "takeover_manuscript.tex", "application/x-tex;charset=utf-8");
+      el("takeoverStatus").className = "modal-status ok";
+      el("takeoverStatus").textContent = `已导出合稿 LaTeX (${tpl})。`;
+    };
+    el("takeoverCopyChecklistBtn").onclick = async () => {
+      if (!takeoverState.checklist) return;
+      await writeClipboard(takeoverState.checklist.markdown);
+      el("takeoverStatus").className = "modal-status ok";
+      el("takeoverStatus").textContent = "已复制《交稿前 3 分钟必核清单》。";
+    };
+
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         if (!el("apiModal").hidden) { closeApiModal(); return; }
+        if (!el("takeoverModal").hidden) { el("takeoverModal").hidden = true; return; }
         if (!el("litModal").hidden) { el("litModal").hidden = true; return; }
         if (!el("notebookModal").hidden) { el("notebookModal").hidden = true; return; }
         if (state.diagOpen) { state.diagOpen = false; syncUrl(); renderDiagnosticPanel(); return; }
@@ -3395,6 +4015,9 @@
     if (new URLSearchParams(location.search).get("evidence") === "sample" && !el("evidencePanel").hidden) {
       switchSheetTab("run");
       evidence.showSample();
+    }
+    if (new URLSearchParams(location.search).get("takeover") === "1") {
+      openTakeoverModal();
     }
     syncUrl();
   </script>

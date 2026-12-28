@@ -6,7 +6,7 @@ import json
 import re
 from pathlib import Path
 
-from harness import independent_review, meaning, paper_score, study_assets, study_readiness
+from harness import independent_review, meaning, paper_score, study_assets, study_readiness, takeover
 from harness.claim_flags import warning
 from harness.config import REPO_ROOT
 from harness.evidence import sentences
@@ -163,14 +163,14 @@ def key_statements(draft, material, extra=()):
     return result
 
 
-def local_checks(root, draft, titles):
+def local_checks(root, draft, titles, *, allow_placeholders=False):
     gate = WorkspaceToolRuntime(root).gate_draft_style(draft, mode="draft")
     if gate["status"] == "ERROR":
         raise ValueError("初稿检查失败，稿件已保留。")
     findings = gate["findings"].copy() + study_assets.check_figures(root, draft)
 
-    def flag(code, message):
-        findings.append(dict(severity="BLOCKER", code=code, detail=message))
+    def flag(code, message, severity="BLOCKER"):
+        findings.append(dict(severity=severity, code=code, detail=message))
 
     headings = re.findall(r"(?m)^##[ \t]+([^\n]+)$", draft)
     if (not re.match(r"^#\s+\S", draft)
@@ -183,7 +183,7 @@ def local_checks(root, draft, titles):
             f"[@{k}] {titles[k]}" for k in cited if k in titles):
         flag("REFERENCES", "逐条核对正文引用和文末书目，保留材料提供的完整书目信息。")
     if re.search(r"\[(待补|待作者确认|TBD|AUTHOR CONFIRMATION REQUIRED)", draft):
-        flag("MISSING", "稿件中仍有待补信息。")
+        flag("MISSING", "稿件中仍有待补信息。", severity="WARN" if allow_placeholders else "BLOCKER")
     for sentence, _ in sentences(draft):
         hint = warning(sentence)
         if hint:
@@ -191,9 +191,9 @@ def local_checks(root, draft, titles):
     return findings
 
 
-def examine(session, draft, material, titles, *, label="initial", extra=()):
+def examine(session, draft, material, titles, *, label="initial", extra=(), allow_placeholders=False):
     prefix = "05_audit/" + label
-    local = local_checks(session.root, draft, titles)
+    local = local_checks(session.root, draft, titles, allow_placeholders=allow_placeholders)
     session.keep(prefix + "-local.json", local)
     result = independent_review.review(draft, material, session.author, session.reviewer,
                                         invoke=session.reader(label + "-reader"))
@@ -366,7 +366,11 @@ def prepare_report(session, project, data):
     return dict(status="PREPARED")
 
 
-def run(session, project, csv, *, plan_only=False):
+def run(session, project, csv, *, plan_only=False, mode="hitl", gap_policy="require_evidence"):
+    if mode not in takeover.EXECUTION_MODES:
+        raise ValueError(f"不支持的执行模式：{mode}（可选 hitl / fast）。")
+    if gap_policy not in ("require_evidence", "narrow_to_existing", "placeholder_draft"):
+        raise ValueError(f"不支持的缺口策略：{gap_policy}。")
     plan = topic(session, project)
     data = analyze_data(project, csv)
     if data and "profile" in data:
@@ -376,19 +380,27 @@ def run(session, project, csv, *, plan_only=False):
     sources, titles = retrieve(session, project, plan, capabilities=capabilities)
     report_path = session.path("02_evidence/readiness.json")
     report = parse(read(report_path)) if report_path.is_file() else None
+    gap_steps: list[str] = []
     if report and report["gaps"] and (sources or "questions" in project):
-        session.keep("next-project.json", project)
         profile = data.get("profile", {}) if data else {}
-        steps = list(report["gaps"])
+        gap_steps = list(report["gaps"])
         if profile.get("unavailable"):
-            steps.append(profile["unavailable"])
+            gap_steps.append(profile["unavailable"])
         for item in profile.get("candidate_components", []):
             columns = "、".join(item["columns"])
-            steps.append(f"在 {item['matched_rows']} 行中，{columns} 的合计与第一项指标相符。"
-                         "核对单位和口径后再决定是否填入 components。")
-        session.keep("README.md", "# 还需补充材料\n\n[逐题检查](02_evidence/readiness.md)\n\n"
-                     + "\n".join("- " + step for step in steps))
-        return dict(status="NEEDS_EVIDENCE", gaps=steps)
+            gap_steps.append(f"在 {item['matched_rows']} 行中，{columns} 的合计与第一项指标相符。"
+                             "核对单位和口径后再决定是否填入 components。")
+        if gap_policy == "require_evidence":
+            session.keep("next-project.json", project)
+            session.keep("README.md", "# 还需补充材料\n\n[逐题检查](02_evidence/readiness.md)\n\n"
+                         + "\n".join("- " + step for step in gap_steps))
+            return dict(status="NEEDS_EVIDENCE", gaps=gap_steps,
+                        gap_policy_choices=["require_evidence", "narrow_to_existing", "placeholder_draft"])
+        session.keep("02_evidence/scope_policy.json", dict(mode=mode, gap_policy=gap_policy, gaps=gap_steps))
+        sources += "\n\n" + takeover.build_policy_directive(gap_policy, mode=mode, gaps=gap_steps)
+    elif mode == "fast" or gap_policy != "require_evidence":
+        session.keep("02_evidence/scope_policy.json", dict(mode=mode, gap_policy=gap_policy, gaps=[]))
+        sources += "\n\n" + takeover.build_policy_directive(gap_policy, mode=mode)
     if not sources and not (session.prepare and data and report and report["status"] == "READY"):
         session.keep("next-project.json", project)
         return dict(status="NEEDS_SOURCES", question=plan["question"])
@@ -401,19 +413,28 @@ def run(session, project, csv, *, plan_only=False):
     if plan_only:
         return dict(status="DESIGN", question=plan["question"])
     material = compute(session, project, csv, sources, result=data)
+    allow_placeholders = gap_policy == "placeholder_draft"
     initial = write_draft(session, plan, outline, material)
-    before = examine(session, initial, material, titles)
+    before = examine(session, initial, material, titles, allow_placeholders=allow_placeholders)
     revised = revise(session, project, initial, material, before)
-    after = examine(session, revised, material, titles, label="final")
+    after = examine(session, revised, material, titles, label="final", allow_placeholders=allow_placeholders)
     verified = parse(read(session.path("02_evidence/verified_tables.json"))) if csv is not None else None
     change = numeric_correction(revised, after, verified)
     if change:
         corrected = revised.replace(change["before"], change["after"], 1)
         session.keep("05_audit/correction.json", change)
         session.keep("04_drafts/corrected.md", corrected)
-        rechecked = examine(session, corrected, material, titles, label="corrected", extra=[change["after"]])
-        return finish(session, initial, revised, before, after, corrected=corrected, rechecked=rechecked)
-    return finish(session, initial, revised, before, after)
+        rechecked = examine(session, corrected, material, titles, label="corrected", extra=[change["after"]],
+                            allow_placeholders=allow_placeholders)
+        result = finish(session, initial, revised, before, after, corrected=corrected, rechecked=rechecked)
+    else:
+        result = finish(session, initial, revised, before, after)
+    if mode == "fast" or gap_policy != "require_evidence":
+        final_text = read(session.path("04_drafts/corrected.md")) if change else revised
+        triage_stub = dict(sample_sizes=[], dois_detected=[])
+        session.keep("05_audit/3min_checklist.md", takeover.build_3min_checklist(
+            triage_stub, final_text=final_text, gap_policy=gap_policy, mode=mode, extra_items=gap_steps))
+    return result
 
 
 def main():
@@ -430,6 +451,11 @@ def main():
                    help="Offline evidence check, analysis and figures from a project. No model calls.")
     p.add_argument("--short", action="store_true",
                    help="Write a 1500–2000 Han character short paper. Live studies default to 5000–7500 when supported.")
+    p.add_argument("--mode", default="hitl", choices=("hitl", "fast"),
+                   help="Execution mode: hitl (author checkpoints) or fast (one-click completion + 3-min checklist).")
+    p.add_argument("--gap-policy", default="require_evidence",
+                   choices=("require_evidence", "narrow_to_existing", "placeholder_draft"),
+                   help="How to handle evidence gaps: require_evidence (stop & plan) | narrow_to_existing | placeholder_draft.")
     p.add_argument("--live", action="store_true", help="Send supplied materials to your logged-in Codex CLI")
     p.add_argument("--discover", action="store_true", help="Send search terms to OpenAlex and Crossref")
     args = p.parse_args()
@@ -447,7 +473,7 @@ def main():
     session = Session(args.workspace, project, csv, args.author_model, args.reviewer_model,
                       archive=DEMO if args.demo else None, online_search=args.discover, short=args.demo or args.short,
                       prepare=args.prepare)
-    result = run(session, project, csv, plan_only=args.plan_only)
+    result = run(session, project, csv, plan_only=args.plan_only, mode=args.mode, gap_policy=args.gap_policy)
     status = result["status"]
     if args.discover:
         print(parse(read(session.path("01_literature/leads.json")))["reason"])
@@ -458,7 +484,9 @@ def main():
     elif status == "NEEDS_EVIDENCE":
         print("还需补充材料，暂停写作。", args.workspace / "README.md")
         print("\n".join(result["gaps"]))
-        print("请在原项目中修改输入，保留 CSV 相对路径，再选新工作目录运行。")
+        print("可选下一步：1) 补齐材料/实验后选新目录重跑；"
+              "2) 加 --gap-policy narrow_to_existing 仅据现有材料收窄完稿；"
+              "3) 加 --gap-policy placeholder_draft 留 [待补] 槽位先出完整初稿。")
         raise SystemExit(2)
     elif status == "NEEDS_SOURCES":
         target = args.project or (args.workspace / "next-project.json")

@@ -47,6 +47,7 @@ def main() -> int:
 
     for extra_doc in (
         REPO_ROOT / "docs" / "agent-guide.md",
+        REPO_ROOT / "docs" / "takeover-guide.md",
         REPO_ROOT / "docs" / "validation" / "harness-benchmark.md",
     ):
         if extra_doc.exists():

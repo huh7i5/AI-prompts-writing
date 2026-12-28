@@ -4,16 +4,16 @@
 
 <a href="https://huh7i5.github.io/AI-prompts-writing/builder/?lang=zh&amp;task=6.2"><img src="assets/writing-desk.svg" alt="AI-prompts-writing · 论文写作工作台，43 条提示词、10 个阶段、9 种语言" width="100%"></a>
 
-<p><strong>自动识别论文写作进度，帮你从选题写到返修稿</strong></p>
+<p><strong>专接写到一半的论文项目：先体检进度与缺口，再由你选择“补实验”或“就现有材料收窄完稿”</strong></p>
 
-<p>把手头的文献、数据或初稿交给 AI，它会指出还缺什么材料。<br>材料齐了，就能自动分析数据、画图、写初稿，再按审稿意见修改。</p>
+<p>丢入手头的半截草稿、数据表、PDF 文献或审稿意见——本机先免费查缺口与数字冲突。<br>严肃期刊/学位论文用 <strong>HITL 人机协同</strong>逐关确认；课程论文/赶初稿用 <strong>一键速成模式</strong>零打断直出三线表 Word，默认内置反防御直陈去 AI 味。</p>
 
 <p>
-  <a href="docs/study-guide.md"><strong>开始自动写作</strong></a> ·
+  <a href="https://huh7i5.github.io/AI-prompts-writing/builder/?lang=zh&amp;takeover=1"><strong>立即接手半成品 ↗</strong></a> ·
+  <a href="docs/takeover-guide.md">接手指南（HITL / 一键速成）</a> ·
+  <a href="docs/study-guide.md">本地全自动写作</a> ·
   <a href="#harness">Harness 结构图</a> ·
-  <a href="#catalog">直接复制提示词</a> ·
-  <a href="https://huh7i5.github.io/AI-prompts-writing/builder/?lang=zh&amp;task=6.2">工作台 ↗</a> ·
-  <a href="#examples">样稿</a> ·
+  <a href="#catalog">43 条提示词</a> ·
   <a href="#skill">安装 Skills</a>
 </p>
 

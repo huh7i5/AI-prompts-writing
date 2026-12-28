@@ -23,7 +23,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
-from harness import __version__, evidence_store
+from harness import __version__, evidence_store, takeover
 from harness.chapters import ChapterConflict, ChapterFlow
 from harness.config import PROVIDER_PRESETS, REPO_ROOT, ProviderConfig
 from harness.orchestrator import WritingHarnessOrchestrator
@@ -248,6 +248,15 @@ class HarnessRequestHandler(BaseHTTPRequestHandler):
             )
             return
 
+        if path == "/api/takeover/state":
+            if not self._valid_token():
+                self._send_json(HTTPStatus.FORBIDDEN, {"error": "Missing or invalid X-Harness-Token"})
+                return
+            state_file = self.srv.runtime.safe_path(".harness/takeover.json")
+            saved = json.loads(state_file.read_text(encoding="utf-8")) if state_file.is_file() else None
+            self._send_json(HTTPStatus.OK, {"ok": True, "state": saved})
+            return
+
         if path.startswith("/api/artifacts/"):
             if not self._valid_token():
                 # Allow token in query string for direct <a download> links on localhost
@@ -299,6 +308,31 @@ class HarnessRequestHandler(BaseHTTPRequestHandler):
 
         if path == "/api/chapters":
             return self._chapters(body.get("mode", "paper"), body)
+
+        if path == "/api/takeover/inspect":
+            lang = "en" if str(body.get("lang") or "zh") == "en" else "zh"
+            files = body.get("files") if isinstance(body.get("files"), list) else None
+            pasted = str(body.get("pasted_text") or "")
+            feedback = str(body.get("feedback") or "")
+            if files or pasted.strip() or feedback.strip():
+                report = takeover.inspect_text_bundle(files, pasted_text=pasted, feedback=feedback, lang=lang)
+            elif self.srv.workspace.exists():
+                report = takeover.inspect_path(self.srv.workspace, lang=lang)
+            else:
+                report = takeover.inspect_text_bundle([], lang=lang)
+            self._send_json(HTTPStatus.OK, {"ok": True, "triage": report})
+            return
+
+        if path == "/api/takeover/state":
+            state_obj = body.get("state")
+            if not isinstance(state_obj, dict):
+                self._send_json(HTTPStatus.BAD_REQUEST, {"error": "state must be a JSON object."})
+                return
+            state_file = self.srv.runtime.safe_path(".harness/takeover.json")
+            state_file.parent.mkdir(parents=True, exist_ok=True)
+            state_file.write_text(json.dumps(state_obj, ensure_ascii=False, indent=2), encoding="utf-8")
+            self._send_json(HTTPStatus.OK, {"ok": True})
+            return
 
         if path.startswith("/api/evidence"):
             return self._evidence(path, body)

@@ -21,6 +21,7 @@ const exporter = require(path.join(LIB_DIR, "export_docx_tex.js"));
 const litVerify = require(path.join(LIB_DIR, "lit_verify.js"));
 const fileIngest = require(path.join(LIB_DIR, "file_ingest.js"));
 const notebook = require(path.join(LIB_DIR, "notebook.js"));
+const takeover = require(path.join(LIB_DIR, "takeover.js"));
 
 let passed = 0;
 async function test(name, fn) {
@@ -497,6 +498,136 @@ await test("gates + orchestrator: default anti-defensive checks block stacked he
     assert.equal(done.gate_status, "PASS");
     assert.equal(done.best_round, 2);
     assert.ok(done.final_text.includes("60 ms"));
+  } finally {
+    srv.close();
+  }
+});
+
+await test("takeover: offline triage, 3 gap policies, zero-key pack, HITL pause/resume, and Fast-Track completion", async () => {
+  const triage = takeover.analyzeMidflightProject({
+    pastedText: takeover.SAMPLE_MIDFLIGHT.zh,
+    gatesLib: gates,
+    lang: "zh"
+  });
+  assert.ok(triage.sectionsPresent.some((s) => s.key === "introduction"));
+  assert.ok(triage.sectionsPresent.some((s) => s.key === "methods"));
+  assert.ok(triage.sectionsMissing.some((s) => s.key === "results"));
+  assert.ok(triage.sectionsMissing.some((s) => s.key === "conclusion"));
+  assert.equal(triage.hasSampleConflict, true);
+  assert.deepEqual(triage.sampleSizes, ["288", "320"]);
+  assert.equal(triage.hasUnrunExperiment, true);
+  assert.ok(triage.defensiveCount >= 2);
+
+  // Zero-key prompt pack works completely offline without any API key
+  const pack = takeover.buildZeroKeyPromptPack({
+    triage,
+    gapPolicy: "narrow_to_existing",
+    mode: "fast",
+    lang: "zh"
+  });
+  assert.ok(pack.includes("仅据现有材料收窄完稿"));
+  assert.ok(pack.includes("一键速成"));
+  assert.ok(pack.includes("3 分钟必核清单"));
+
+  // Policy 1: expand_experiment pauses and returns supplemental plan (zero model calls)
+  const expRes = await takeover.runTakeoverPipeline({
+    triage,
+    mode: "hitl",
+    gapPolicy: "expand_experiment",
+    lang: "zh",
+    gatesLib: gates
+  });
+  assert.equal(expRes.status, "PAUSED_FOR_EXPERIMENT");
+  assert.ok(expRes.supplementalPlan.includes("最小补实验"));
+
+  // Mock SSE endpoint for HITL (2 steps) and Fast-Track (2 steps)
+  const twoSteps = triage.recommendedSteps.slice(0, 2);
+  const sseReplies = [
+    // HITL step 1
+    "## 结果\n\n在 288 份有效样本中（另有初筛 N=320 见方法），实验组均分 81.7（SD=7.9），对照组 75.2（SD=8.4），差值 6.5 个百分点（p=0.008），准备耗时增加 6 分钟，数值误改率从 18.4% 降至 3.1%（实验组 144、对照组 144，4 所高校）。",
+    // HITL step 2
+    "## 讨论\n\n在 4 所高校 288 份有效样本中（初筛 N=320，两组各 144），实验组均分 81.7（SD=7.9）高于对照组 75.2（SD=8.4，差值 6.5 个百分点，p=0.008），误改率由 18.4% 降至 3.1%，但首次准备耗时增加 6 分钟；受限于尚未开展跨学科稳健性检验，该结论仅适用于当前 4 所高校样本。",
+    // Fast-Track step 1
+    "## 结果\n\n在 4 所高校 288 份有效样本中（初筛 N=320，实验组 144、对照组 144），实验组均分 81.7（SD=7.9）高于对照组 75.2（SD=8.4），差值 6.5 个百分点（p=0.008），误改率从 18.4% 降至 3.1%，准备耗时增加 6 分钟。",
+    // Fast-Track step 2
+    "## 讨论\n\n基于 4 所高校 288 份有效样本（初筛 N=320，每组 144），实验组均分 81.7（SD=7.9）高于对照组 75.2（SD=8.4，+6.5 个百分点，p=0.008），误改率由 18.4% 降至 3.1%，准备耗时增加 6 分钟；跨学科稳健性检验尚未开展，结论仅限于当前样本边界。"
+  ];
+  const srv = http.createServer((req, res) => {
+    let raw = "";
+    req.on("data", (c) => (raw += c));
+    req.on("end", () => {
+      const content = sseReplies.shift();
+      res.writeHead(200, { "Content-Type": "text/event-stream; charset=utf-8" });
+      res.write(`data: ${JSON.stringify({ choices: [{ delta: { content }, finish_reason: "stop" }] })}\n\n`);
+      res.write("data: [DONE]\n\n");
+      res.end();
+    });
+  });
+  await new Promise((resolve) => srv.listen(0, "127.0.0.1", resolve));
+  const { port } = srv.address();
+  const cfg = { provider: "deepseek", base_url: `http://127.0.0.1:${port}/v1`, api_key: "sk-mock", model: "deepseek-chat" };
+  try {
+    // HITL Step 1 -> pauses for author confirmation
+    const hitl1 = await takeover.runTakeoverPipeline({
+      triage,
+      steps: twoSteps,
+      mode: "hitl",
+      gapPolicy: "narrow_to_existing",
+      providerConfig: cfg,
+      lang: "zh",
+      gatesLib: gates,
+      notebookLib: notebook,
+      orchestratorLib: orch,
+      litVerifyLib: litVerify,
+      enableAutoDoi: false,
+      startIndex: 0
+    });
+    assert.equal(hitl1.status, "AWAITING_CONFIRMATION");
+    assert.equal(hitl1.nextIndex, 1);
+    assert.equal(hitl1.notes.length, 1);
+
+    // HITL Step 2 -> resumes cleanly to COMPLETED
+    const hitl2 = await takeover.runTakeoverPipeline({
+      triage,
+      steps: twoSteps,
+      mode: "hitl",
+      gapPolicy: "narrow_to_existing",
+      providerConfig: cfg,
+      lang: "zh",
+      gatesLib: gates,
+      notebookLib: notebook,
+      orchestratorLib: orch,
+      litVerifyLib: litVerify,
+      enableAutoDoi: false,
+      startIndex: hitl1.nextIndex,
+      existingNotes: hitl1.notes,
+      priorResults: hitl1.results,
+      extraInstruction: "请保留不利耗时数据"
+    });
+    assert.equal(hitl2.status, "COMPLETED");
+    assert.equal(hitl2.notes.length, 2);
+
+    // Fast-Track one-click completes both steps in one call + builds 3-min checklist & valid DOCX/LaTeX
+    const fast = await takeover.runTakeoverPipeline({
+      triage,
+      steps: twoSteps,
+      mode: "fast",
+      gapPolicy: "narrow_to_existing",
+      providerConfig: cfg,
+      lang: "zh",
+      gatesLib: gates,
+      notebookLib: notebook,
+      orchestratorLib: orch,
+      litVerifyLib: litVerify,
+      enableAutoDoi: false,
+      startIndex: 0
+    });
+    assert.equal(fast.status, "COMPLETED");
+    assert.equal(fast.results.length, 2);
+    assert.ok(fast.checklist.items.length >= 3);
+    const docxBytes = exporter.buildDocxBytes({ title: fast.mergedManuscript.title, markdown: fast.mergedManuscript.markdown });
+    assert.equal(docxBytes[0], 0x50);
+    assert.equal(docxBytes[1], 0x4b);
   } finally {
     srv.close();
   }
