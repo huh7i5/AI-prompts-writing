@@ -66,33 +66,39 @@
 
 ## 自动写作框架（Harness）
 
-**a** [整篇写作](docs/study-guide.md) · **b** [分章修改](docs/chapter-guide.md) · **c** [写作技能](#skill) · [查看大图](assets/harness-architecture.png)
+**a** [半成品接手](docs/takeover-guide.md) · [整篇写作](docs/study-guide.md) · **b** [在线工作台 ↗](https://huh7i5.github.io/AI-prompts-writing/builder/?lang=zh&amp;takeover=1) · [分章修改](docs/chapter-guide.md) · **c** [写作技能](#skill) · [查看大图](assets/harness-architecture.png)
 
 <p align="center">
-  <a href="assets/harness-architecture.png"><img src="assets/harness-architecture.png" width="100%" alt="Harness 结构图。整篇写作先核对证据，再起草、独立审读、返修和复审。本地工作台支持单项任务和分章写作。Agent 按写作进度选择技能。"></a>
+  <a href="assets/harness-architecture.png"><img src="assets/harness-architecture.png" width="100%" alt="Harness 结构图。半成品或整篇研究先本机体检与核对证据，遇到缺口由作者三选一（补实验暂停 / 收窄完稿 / 留待补槽位），支持 HITL 逐关确认与一键速成双模式、默认反防御直陈精修、独立审读与返修复审，最终导出 Word/LaTeX 与 3 分钟必核清单。"></a>
 </p>
 
-整篇写作时，程序先检查材料，缺少必要依据就暂停。返修后再审一遍。发现数字或引用仍与原文冲突时，程序会保留稿件和问题记录，交给作者核对。
+接手半成品或运行整篇研究时，程序先做 **0 Token 本机体检**，标出缺失章节、样本量冲突与防御性叠甲；遇到实验或材料缺口时由作者三选一：**补实验暂停**、**仅据现有材料收窄完稿** 或 **留 `[待补]` 槽位先出完整初稿**。写作与精修默认开启**反防御直陈**与数字/表格门禁，支持 **HITL 人机协同** 与 **一键速成（Fast-Track）** 双模式，完稿后附带《交稿前 3 分钟必核清单》并可一键导出三线表 Word / LaTeX。
 
 <details>
 <summary>展开看各模块如何配合，附源码</summary>
 
 ```mermaid
 flowchart TB
-    S["整篇写作<br/>study.py"] --> R["检索材料、分析数据<br/>起草、审读与返修"]
-    S -->|检查文稿| T["调用本地工具<br/>tools.py"]
-    W["本地工作台<br/>server.py"] -->|分章| C["保存章节进度<br/>chapters.py"]
-    W -->|单项任务| O["调用模型、检查和修正<br/>orchestrator.py"]
+    IN["半成品草稿 / 文献 PDF / CSV 数据"] --> TK["本机体检与策略分岔<br/>takeover.py · takeover.js"]
+    TK -->|补实验| EXP["生成最小补实验清单并暂停"]
+    TK -->|收窄完稿 / 待补槽位| MODE["HITL 逐关确认 / 一键速成"]
+    MODE --> S["整篇研究流<br/>study.py"]
+    MODE --> W["纯网页 / 本地工作台<br/>index.html · server.py"]
+    W -->|分章续写| C["章节进度与波及重查<br/>chapters.py"]
+    W -->|单项或接手步骤| O["流式生成、反防御回修与回滚<br/>orchestrator.py · orchestrator.js"]
     C -->|写作时| O
+    S -->|检查文稿| T["本地确定性工具<br/>tools.py"]
     O --> T
-    A["写作技能<br/>ai-prompt-writing"] --> F["按进度选用技能<br/>文献、设计、写作、审稿"]
-    T --> G["共用的检查脚本<br/>.agents/skills"]
+    O --> GJS["纯网页门禁、笔记与导出<br/>gates.js · notebook.js · export_docx_tex.js"]
+    A["写作技能总控<br/>ai-prompt-writing"] --> F["按进度路由 4 大工位<br/>文献 · 设计 · 起草反防御 · 审稿"]
+    T --> G["共用的门禁与核验脚本<br/>.agents/skills"]
     F -->|按需调用| G
 ```
 
-- [整篇写作](harness/study.py)先[逐题检查材料](harness/study_readiness.py)。只想分析数据和画图，用 `--prepare`。要继续写稿和[独立审读](harness/independent_review.py)，用 `--live`。
-- [本地工作台](harness/server.py)可以处理单项任务，也可以[逐章续写](harness/chapters.py)。两种方式调用模型写作时，都用[同一套生成和检查逻辑](harness/orchestrator.py)。
-- [写作技能](.agents/skills/ai-prompt-writing/SKILL.md)根据现有材料选择下一步。整篇写作和本地工作台通过 [tools.py](harness/tools.py) 复用技能里的检查脚本。
+- [半成品接手引擎](harness/takeover.py)（纯网页同构版 [takeover.js](docs/builder/lib/takeover.js)，CLI 入口 [takeover_paper.py](scripts/takeover_paper.py)）先做离线体检，提供 `expand_experiment` / `narrow_to_existing` / `placeholder_draft` 三选一缺口策略与 `hitl` / `fast` 双模式，完稿自动产出《3 分钟必核清单》。
+- [整篇写作](harness/study.py)先[逐题检查材料](harness/study_readiness.py)，支持 `--prepare` 仅分析画图、`--live` 完整起草与[独立审读](harness/independent_review.py)，以及 `--mode` / `--gap-policy` 策略切换。
+- [网页与本地工作台](docs/builder/index.html)（后端 [server.py](harness/server.py)）贯通半成品接手、单项任务与[逐章续写](harness/chapters.py)，共享[双端编排与自动回修引擎](harness/orchestrator.py)（浏览器端 [orchestrator.js](docs/builder/lib/orchestrator.js)），默认内置反防御直陈、数字与三线表保真门禁（[style_and_draft_gate.py](.agents/skills/paper-draft-polish/scripts/style_and_draft_gate.py) / [gates.js](docs/builder/lib/gates.js)）。
+- [写作技能](.agents/skills/ai-prompt-writing/SKILL.md)按手头材料自动判断进度并路由至四大专职工位；全流程通过 [tools.py](harness/tools.py) 复用同一套确定性核查脚本。
 
 </details>
 

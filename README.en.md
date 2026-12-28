@@ -66,33 +66,39 @@ To generate an edit in the workbench, select **Run AI** and configure your own m
 
 ## How the writing harness works
 
-**a** [Full study](docs/study-guide.md) · **b** [Workbench](docs/chapter-guide.md) · **c** [Skills](#skill) · [Full size](assets/harness-architecture-en.png)
+**a** [Takeover Guide (ZH)](docs/takeover-guide.md) · [Full study](docs/study-guide.md) · **b** [Online Workbench ↗](https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en&amp;takeover=1) · [Chapters](docs/chapter-guide.md) · **c** [Skills](#skill) · [Full size](assets/harness-architecture-en.png)
 
 <p align="center">
-  <a href="assets/harness-architecture-en.png"><img src="assets/harness-architecture-en.png" width="100%" alt="Harness architecture. Full studies check evidence, draft, review, revise and recheck. The local workbench handles single tasks and chapter writing. The agent selects skills based on writing progress."></a>
+  <a href="assets/harness-architecture-en.png"><img src="assets/harness-architecture-en.png" width="100%" alt="Harness architecture. Mid-flight drafts and full studies run zero-token local triage first, branch across 3 author-chosen gap policies (expand experiments, narrow scope, or [TBD] slots), support HITL and Fast-track modes with default anti-defensive directness, independent review and recheck, and export Word/LaTeX with a 3-minute author checklist."></a>
 </p>
 
-Full studies pause if required evidence is missing. The reviewer checks the revision again. If a number or citation still conflicts with the source, the author gets the draft and a record of the issue.
+Whether taking over a half-finished paper or running a full study, the harness starts with a **zero-token local triage** to surface missing sections, sample-size conflicts, and defensive padding. When evidence is missing, the author chooses among three explicit policies: **expand experiments (pause)**, **narrow claims to current data**, or **draft with `[TBD]` slots**. Drafting and polishing apply **anti-defensive directness** and numeric/table gates by default across both **HITL** (checkpointed) and **Fast-track** (one-click) modes, delivering Word/LaTeX plus a 3-minute author checklist.
 
 <details>
 <summary>Explore the modules and source code</summary>
 
 ```mermaid
 flowchart TB
-    S["Full study<br/>study.py"] --> R["Source retrieval and analysis<br/>Drafting, review and revision"]
-    S -->|Draft checks| T["Local tools<br/>tools.py"]
-    W["Local workbench<br/>server.py"] -->|Chapters| C["Track progress<br/>chapters.py"]
-    W -->|Single task| O["Generate, check and revise<br/>orchestrator.py"]
+    IN["Half draft / Sources & PDFs / CSV Data"] --> TK["Local triage & 3-way gap policy<br/>takeover.py · takeover.js"]
+    TK -->|Expand experiments| EXP["Minimal experiment checklist & pause"]
+    TK -->|Narrow scope / TBD slots| MODE["HITL checkpoints / Fast-track"]
+    MODE --> S["Full study pipeline<br/>study.py"]
+    MODE --> W["Web & local workbench<br/>index.html · server.py"]
+    W -->|Chapters| C["Chapter checkpoints & recheck<br/>chapters.py"]
+    W -->|Single or takeover step| O["Stream, anti-defensive auto-fix & rollback<br/>orchestrator.py · orchestrator.js"]
     C -->|When writing| O
+    S -->|Draft checks| T["Local deterministic tools<br/>tools.py"]
     O --> T
-    A["Agent Skills<br/>ai-prompt-writing"] --> F["Choose a skill<br/>Literature, design, writing or review"]
-    T --> G["Shared checks<br/>.agents/skills"]
+    O --> GJS["Browser gates, notebook & Word/LaTeX<br/>gates.js · notebook.js · export_docx_tex.js"]
+    A["Agent Skills router<br/>ai-prompt-writing"] --> F["Route to 4 specialized stations<br/>Literature · Design · Draft & Polish · Audit"]
+    T --> G["Shared verification scripts<br/>.agents/skills"]
     F -->|As needed| G
 ```
 
-- [Full studies](harness/study.py) start by [checking the evidence for each question](harness/study_readiness.py). Use `--prepare` for analysis and figures or `--live` to include drafting and [independent review](harness/independent_review.py).
-- The [local workbench](harness/server.py) handles individual tasks and [tracks chapter progress](harness/chapters.py). Both use the [same code to generate and check text](harness/orchestrator.py).
-- [Agent Skills](.agents/skills/ai-prompt-writing/SKILL.md) select the next task based on the material you provide. Full studies and the workbench call the skills’ checks through [tools.py](harness/tools.py).
+- The [Mid-Flight Takeover Engine](harness/takeover.py) (browser parity in [takeover.js](docs/builder/lib/takeover.js), CLI in [takeover_paper.py](scripts/takeover_paper.py)) runs offline triage, routes `expand_experiment` / `narrow_to_existing` / `placeholder_draft` policies and `hitl` / `fast` modes, and builds the 3-minute author checklist.
+- [Full studies](harness/study.py) start by [checking evidence per question](harness/study_readiness.py), supporting `--prepare` for offline analysis/figures, `--live` for drafting plus [independent review](harness/independent_review.py), and `--mode` / `--gap-policy` controls.
+- The [web & local workbench](docs/builder/index.html) (backend [server.py](harness/server.py)) unifies mid-flight takeover, single tasks, and [resumable chapter writing](harness/chapters.py) on the same [orchestration & auto-fix loop](harness/orchestrator.py) ([orchestrator.js](docs/builder/lib/orchestrator.js)) with default anti-defensive and numeric/table gates ([style_and_draft_gate.py](.agents/skills/paper-draft-polish/scripts/style_and_draft_gate.py) / [gates.js](docs/builder/lib/gates.js)).
+- [Agent Skills](.agents/skills/ai-prompt-writing/SKILL.md) diagnose writing progress and route across the 4 station skills, sharing the exact same deterministic checks through [tools.py](harness/tools.py).
 
 </details>
 
