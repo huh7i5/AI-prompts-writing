@@ -107,6 +107,132 @@
       .replace(/&amp;/g, "&");
   }
 
+  function parseDocxStylesHeadingMap(stylesXml) {
+    const map = {};
+    if (!stylesXml) return map;
+    const styleRe = /<w:style\b([^>]*)>([\s\S]*?)<\/w:style>/g;
+    let m;
+    while ((m = styleRe.exec(stylesXml)) !== null) {
+      const attrs = m[1] || "";
+      const body = m[2] || "";
+      const idM = /w:styleId="([^"]+)"/.exec(attrs);
+      if (!idM) continue;
+      const sid = idM[1];
+      let lvl = 0;
+      const outM = /<w:outlineLvl\b[^>]*w:val="(\d+)"/.exec(body);
+      if (outM) {
+        const n = Number(outM[1]);
+        if (n >= 0 && n <= 3) lvl = n + 1;
+      }
+      if (!lvl) {
+        const nameM = /<w:name\b[^>]*w:val="([^"]+)"/.exec(body);
+        if (nameM) {
+          const nm = nameM[1].trim();
+          const hm = /^(?:heading|标题|title)\s*([1-4])$/i.exec(nm);
+          if (hm) lvl = Number(hm[1]);
+          else if (/^(?:章标题|一级标题)$/i.test(nm)) lvl = 1;
+          else if (/^(?:节标题|二级标题)$/i.test(nm)) lvl = 2;
+          else if (/^(?:小节标题|三级标题)$/i.test(nm)) lvl = 3;
+        }
+      }
+      if (lvl >= 1 && lvl <= 4) map[sid] = lvl;
+    }
+    return map;
+  }
+
+  function inferDocxHeadingLevel(pInnerXml, styleMap) {
+    const outM = /<w:outlineLvl\b[^>]*w:val="(\d+)"/.exec(pInnerXml);
+    if (outM) {
+      const n = Number(outM[1]);
+      if (n >= 0 && n <= 3) return n + 1;
+    }
+    const pStyleM = /<w:pStyle\b[^>]*w:val="([^"]+)"/.exec(pInnerXml);
+    if (pStyleM) {
+      const sid = pStyleM[1].trim();
+      if (styleMap && styleMap[sid]) return styleMap[sid];
+      const hm = /^(?:heading|标题|h)\s*([1-4])$/i.exec(sid);
+      if (hm) return Number(hm[1]);
+      if (/^[1-3]$/.test(sid)) return Number(sid);
+    }
+    // Fallback for manually formatted Word thesis headings (bold + enlarged font size)
+    if (/<w:b(?:\s|\/|>)/.test(pInnerXml)) {
+      const szM = /<w:sz\b[^>]*w:val="(\d+)"/.exec(pInnerXml);
+      if (szM) {
+        const sz = Number(szM[1]);
+        if (sz >= 30) return 1;
+        if (sz >= 26) return 2;
+      }
+    }
+    return 0;
+  }
+
+  function extractDocxXmlToMarkdown(docXml, stylesXml) {
+    const styleMap = parseDocxStylesHeadingMap(stylesXml);
+    const outLines = [];
+    // Walk top-level tables and paragraphs in document order
+    const blockRe = /<w:tbl\b[^>]*>[\s\S]*?<\/w:tbl>|<w:p\b[^>]*>[\s\S]*?<\/w:p>/g;
+    let bm;
+    while ((bm = blockRe.exec(docXml)) !== null) {
+      const blk = bm[0];
+      if (blk.startsWith("<w:tbl")) {
+        const rows = [];
+        const trRe = /<w:tr\b[^>]*>([\s\S]*?)<\/w:tr>/g;
+        let rm;
+        while ((rm = trRe.exec(blk)) !== null) {
+          const cells = [];
+          const tcRe = /<w:tc\b[^>]*>([\s\S]*?)<\/w:tc>/g;
+          let cm;
+          while ((cm = tcRe.exec(rm[1])) !== null) {
+            const cText = decodeXmlEntities(
+              cm[1]
+                .replace(/<w:br[^>]*\/>/g, " ")
+                .replace(/<[^>]+>/g, "")
+            ).replace(/\s+/g, " ").trim();
+            cells.push(cText.replace(/\|/g, "\\|"));
+          }
+          if (cells.length) rows.push(cells);
+        }
+        if (rows.length >= 2) {
+          const cols = Math.max(...rows.map((r) => r.length));
+          const norm = rows.map((r) => {
+            const padded = r.slice();
+            while (padded.length < cols) padded.push("");
+            return `| ${padded.join(" | ")} |`;
+          });
+          outLines.push("");
+          outLines.push(norm[0]);
+          outLines.push(`| ${Array(cols).fill("---").join(" | ")} |`);
+          for (let i = 1; i < norm.length; i++) outLines.push(norm[i]);
+          outLines.push("");
+        } else if (rows.length === 1) {
+          outLines.push(rows[0].join("\t"));
+        }
+        continue;
+      }
+
+      // Regular paragraph <w:p>
+      const lvl = inferDocxHeadingLevel(blk, styleMap);
+      const rawText = decodeXmlEntities(
+        blk
+          .replace(/<w:br[^>]*\/>/g, "\n")
+          .replace(/<w:tab[^>]*\/>/g, " ")
+          .replace(/<[^>]+>/g, "")
+      ).replace(/[ \t]+/g, " ").trim();
+      if (!rawText) continue;
+
+      if (lvl >= 1 && lvl <= 4 && rawText.length <= 92 && !rawText.startsWith("#")) {
+        outLines.push("");
+        outLines.push(`${"#".repeat(lvl)} ${rawText}`);
+      } else {
+        outLines.push(rawText);
+      }
+    }
+    return outLines
+      .join("\n\n")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim();
+  }
+
   async function extractDocxText(arrayBuffer) {
     const bytes = arrayBuffer instanceof Uint8Array ? arrayBuffer : new Uint8Array(arrayBuffer);
     const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
@@ -125,6 +251,8 @@
     const cdOffset = dv.getUint32(eocdPos + 16, true);
     const dec = new TextDecoder("utf-8");
 
+    let docXml = "";
+    let stylesXml = "";
     let ptr = cdOffset;
     const end = cdOffset + cdSize;
     while (ptr + 46 <= end && ptr + 46 <= bytes.length) {
@@ -137,29 +265,20 @@
       const localOffset = dv.getUint32(ptr + 42, true);
       const name = dec.decode(bytes.subarray(ptr + 46, ptr + 46 + nameLen));
 
-      if (name === "word/document.xml") {
+      if (name === "word/document.xml" || name === "word/styles.xml") {
         const lNameLen = dv.getUint16(localOffset + 26, true);
         const lExtraLen = dv.getUint16(localOffset + 28, true);
         const dataStart = localOffset + 30 + lNameLen + lExtraLen;
         const rawSlice = bytes.subarray(dataStart, dataStart + compSize);
         const xmlBytes = method === 0 ? rawSlice : method === 8 ? await decompressBytes(rawSlice, "deflate-raw") : null;
         if (!xmlBytes) throw new Error(`不支持的 ZIP 压缩方式: ${method}`);
-        const xml = dec.decode(xmlBytes);
-        const withBreaks = xml
-          .replace(/<\/w:p>/g, "\n")
-          .replace(/<\/w:tc>/g, "\t")
-          .replace(/<w:br[^>]*\/>/g, "\n")
-          .replace(/<[^>]+>/g, "");
-        return decodeXmlEntities(withBreaks)
-          .split("\n")
-          .map((l) => l.replace(/\t+$/g, "").trimEnd())
-          .filter((l, idx, arr) => l !== "" || (idx > 0 && arr[idx - 1] !== ""))
-          .join("\n")
-          .trim();
+        if (name === "word/document.xml") docXml = dec.decode(xmlBytes);
+        else stylesXml = dec.decode(xmlBytes);
       }
       ptr += 46 + nameLen + extraLen + commentLen;
     }
-    throw new Error("未在 .docx 压缩包中找到 word/document.xml。");
+    if (!docXml) throw new Error("未在 .docx 压缩包中找到 word/document.xml。");
+    return extractDocxXmlToMarkdown(docXml, stylesXml);
   }
 
   /* ================= Pure-Browser PDF Per-Page Extractor ================= */

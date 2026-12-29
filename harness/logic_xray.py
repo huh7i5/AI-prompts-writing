@@ -16,15 +16,20 @@ from pathlib import Path
 from typing import Any
 
 CANONICAL_ROLES: list[tuple[str, int, re.Pattern[str]]] = [
-    ("abstract", 0, re.compile(r"^(?:摘要|内容提要|abstract)$", re.I)),
+    ("toc", -2, re.compile(r"^(?:目\s*录|图表目录|插图清单|附表清单|符号说明|主要符号表|缩略词表|table\s+of\s+contents|contents|list\s+of\s+(?:figures|tables)|nomenclature)$", re.I)),
+    ("abstract", 0, re.compile(r"^(?:中文摘要|英文摘要|摘要|内容提要|abstract)$", re.I)),
     ("introduction", 1, re.compile(r"(?:引言|绪论|导论|导言|研究背景|问题提出|\bintroduction\b|\bbackground\b)", re.I)),
-    ("related_work", 2, re.compile(r"(?:文献综述|相关研究|相关工作|研究综述|理论基础|\bliterature\s+review\b|\brelated\s+work\b)", re.I)),
-    ("methods", 3, re.compile(r"(?:材料与方法|研究方法|数据与方法|实验设计|研究设计|方法论|方法|\bmethods?\b|\bmethodology\b|\bmaterials?\s+and\s+methods?\b)", re.I)),
-    ("results", 4, re.compile(r"(?:研究结果|实验结果|实证结果|实证分析|数据分析|结果与分析|结果|\bresults?\b|\bfindings?\b)", re.I)),
+    ("related_work", 2, re.compile(r"(?:文献综述|相关研究|相关工作|研究综述|理论基础|研究现状|\bliterature\s+review\b|\brelated\s+work\b)", re.I)),
+    ("methods", 3, re.compile(r"(?:材料与方法|研究方法|数据与方法|实验设计|研究设计|模型构建|方法论|方法|\bmethods?\b|\bmethodology\b|\bmaterials?\s+and\s+methods?\b)", re.I)),
+    ("results", 4, re.compile(r"(?:研究结果|实验结果|实证结果|实证分析|数据分析|结果与分析|仿真实验|案例分析|结果|\bresults?\b|\bfindings?\b)", re.I)),
     ("discussion", 5, re.compile(r"(?:讨论与限制|讨论与局限|讨论|局限性|\bdiscussion\b|\blimitations?\b)", re.I)),
-    ("conclusion", 6, re.compile(r"(?:结论与展望|研究结论|结论|结语|总结|\bconclusions?\b)", re.I)),
+    ("conclusion", 6, re.compile(r"(?:结论与展望|研究结论|总结与展望|结论|结语|总结|\bconclusions?\b)", re.I)),
     ("references", 7, re.compile(r"(?:参考文献|引用文献|\breferences?\b|\bbibliography\b)", re.I)),
+    ("acknowledgements", 8, re.compile(r"(?:致\s*谢|鸣谢|后记|攻读[\u4e00-\u9fff]{0,6}(?:期间|学位)[\u4e00-\u9fff]{0,8}成果|发表论文|个人简历|\backnowledgements?\b|\backnowledgments?\b)", re.I)),
+    ("appendix", 9, re.compile(r"^(?:附\s*录|\bappendix\b|\bappendices\b|\bsupplementary\b)", re.I)),
 ]
+
+NON_BODY_ROLES = {"toc", "references", "acknowledgements", "appendix"}
 
 COMMON_ACRONYMS = {
     "API", "AI", "LLM", "LLMS", "NLP", "GPU", "CPU", "TPU", "RAM", "CSV", "PDF", "XML", "JSON",
@@ -307,6 +312,12 @@ def _detect_heading(raw_line: str) -> tuple[int, str, str] | None:
     md = re.match(r"^(#{1,4})\s+(.+?)\s*#*$", line)
     if md:
         return len(md.group(1)), md.group(2).strip(), "md"
+    if (
+        re.search(r"(?:\.{2,}|…+|·{2,}|\t)\s*[ivxlcdm\d]*\s*$", line, re.I)
+        or re.search(r"\s{2,}\d{1,4}\s*$", line)
+        or re.match(r"^(?:第[一二三四五六七八九十\d]+[章节]|\d+(?:\.\d+)*)[\s　]+.+\s+\d{1,4}$", line)
+    ):
+        return None
     if re.match(r"^第[一二三四五六七八九十\d]+章[\s　.:：]+", line):
         return 1, line, "plain"
     if re.match(r"^第[一二三四五六七八九十\d]+节[\s　.:：]+", line):
@@ -632,28 +643,54 @@ def _classify_facet(item: str) -> str:
     return "descriptive"
 
 
-def build_curve_series(tree: dict[str, Any], findings: list[dict[str, Any]], zoom_level: str) -> dict[str, Any]:
+def _extract_self_reference_terms(tree: dict[str, Any]) -> list[str]:
+    terms: set[str] = set()
+    for h1 in tree.get("h1Nodes") or []:
+        if h1.get("canonicalRole") != "references":
+            continue
+        for p in _collect_descendant_paragraphs(h1):
+            txt = str(p.get("text") or "")
+            for tok in re.findall(r"\b[A-Za-z][A-Za-z0-9-]{2,}\b", txt):
+                low = tok.lower()
+                if re.match(r"^[A-Z][A-Z0-9-]{1,7}$", tok):
+                    terms.add(low)
+                elif len(low) >= 4 and low not in EN_STOP_WORDS:
+                    terms.add(low)
+            for chunk in re.findall(r"[\u4e00-\u9fff]{2,12}", txt):
+                terms.add(chunk)
+                if len(chunk) > 4:
+                    for i in range(len(chunk) - 3):
+                        terms.add(chunk[i : i + 4])
+    return sorted(terms)
+
+
+def build_curve_series(tree: dict[str, Any], findings: list[dict[str, Any]], zoom_level: str, *, scope_h1_id: str = "") -> dict[str, Any]:
     level_map = {"h1": 1, "h2": 2, "h3": 3, "p": 4}
     target = level_map.get(zoom_level, 1)
+    body_h1s = [h for h in tree["h1Nodes"] if h.get("canonicalRole") not in NON_BODY_ROLES]
+    scoped_h1s = [h for h in body_h1s if h["id"] == scope_h1_id] if scope_h1_id and target != 1 else body_h1s
+    active_h1s = scoped_h1s or body_h1s
     nodes: list[dict[str, Any]] = []
     if target == 1:
-        nodes = list(tree["h1Nodes"])
+        nodes = list(active_h1s)
     elif target == 2:
-        for h1 in tree["h1Nodes"]:
+        for h1 in active_h1s:
             nodes.extend(h1["children"] if h1["children"] else [h1])
     elif target == 3:
-        for h1 in tree["h1Nodes"]:
+        for h1 in active_h1s:
             if not h1["children"]:
                 nodes.append(h1)
             else:
                 for h2 in h1["children"]:
                     nodes.extend(h2["children"] if h2["children"] else [h2])
     else:
-        nodes = list(tree["paragraphs"])
+        allowed_ids = {h["id"] for h in active_h1s}
+        nodes = [p for p in tree["paragraphs"] if p.get("canonicalRole") not in NON_BODY_ROLES and (not allowed_ids or p.get("h1Id") in allowed_ids)]
     if not nodes:
         nodes = list(tree["paragraphs"] or tree["h1Nodes"])
 
     scale = {1: 0.30, 2: 0.38, 3: 0.44, 4: 0.55}.get(target, 0.42)
+    renorm = bool(scope_h1_id and target != 1 and len(nodes) > 1)
     points: list[dict[str, Any]] = []
     for idx, node in enumerate(nodes):
         desc_ids = {node["id"]}
@@ -667,13 +704,19 @@ def build_curve_series(tree: dict[str, Any], findings: list[dict[str, Any]], zoo
         up_w = sum(f["weight"] for f in nf if f["direction"] == "overshoot")
         dn_w = sum(f["weight"] for f in nf if f["direction"] == "dip")
         delta = round(0.24 * math.tanh(scale * up_w) - 0.24 * math.tanh(scale * dn_w), 4)
-        raw_x = node.get("x") if isinstance(node.get("x"), (int, float)) else 0.08 + (idx / max(1, len(nodes) - 1)) * 0.84
-        x = 0.5 if len(nodes) == 1 else round(_clamp(float(raw_x), 0.06, 0.94), 4)
+        if len(nodes) == 1:
+            x = 0.5
+        elif renorm:
+            x = round(0.08 + (idx / max(1, len(nodes) - 1)) * 0.84, 4)
+        else:
+            raw_x = node.get("x") if isinstance(node.get("x"), (int, float)) else 0.08 + (idx / max(1, len(nodes) - 1)) * 0.84
+            x = round(_clamp(float(raw_x), 0.06, 0.94), 4)
         y = round(_clamp(x + delta, 0.04, 0.96), 4)
         loss = math.tanh(scale * (up_w + dn_w))
         points.append(
             {
                 "nodeId": node["id"],
+                "h1Id": node.get("h1Id") or (node["id"] if node["level"] == 1 else None),
                 "level": node["level"],
                 "title": node["title"],
                 "canonicalRole": node.get("canonicalRole", "other"),
@@ -691,15 +734,24 @@ def build_curve_series(tree: dict[str, Any], findings: list[dict[str, Any]], zoo
             }
         )
 
-    for i in range(1, len(points)):
-        if points[i]["x"] <= points[i - 1]["x"] + 0.015:
-            points[i]["x"] = round(_clamp(points[i - 1]["x"] + 0.018, 0.06, 0.95), 4)
-            points[i]["idealY"] = points[i]["x"]
-            points[i]["y"] = round(_clamp(points[i]["x"] + points[i]["delta"], 0.04, 0.96), 4)
+    if len(points) > 1:
+        min_gap = min(0.014, 0.82 / len(points))
+        for i in range(1, len(points)):
+            if points[i]["x"] <= points[i - 1]["x"] + min_gap * 0.7:
+                points[i]["x"] = round(_clamp(points[i - 1]["x"] + min_gap, 0.05, 0.96), 4)
+        last_x = points[-1]["x"]
+        if last_x > 0.94 and len(points) > 2:
+            first_x = points[0]["x"]
+            span = max(0.01, last_x - first_x)
+            for pt in points:
+                pt["x"] = round(0.06 + ((pt["x"] - first_x) / span) * 0.88, 4)
+        for pt in points:
+            pt["idealY"] = pt["x"]
+            pt["y"] = round(_clamp(pt["x"] + pt["delta"], 0.04, 0.96), 4)
 
     avg_loss = sum(pt["healthLoss"] for pt in points) / len(points) if points else 0.0
     score = int(_clamp(round(100.0 * (1.0 - avg_loss)), 0, 100))
-    return {"zoomLevel": zoom_level, "points": points, "alignmentScore": score}
+    return {"zoomLevel": zoom_level, "scopeH1Id": scope_h1_id, "points": points, "alignmentScore": score}
 
 
 def analyze_logic_local(text: str, *, lang: str = "zh", whitelist_terms: list[str] | None = None) -> dict[str, Any]:
@@ -714,14 +766,25 @@ def analyze_logic_local(text: str, *, lang: str = "zh", whitelist_terms: list[st
             wl.add(s)
             wl.add(s.lower())
 
+    self_ref_terms = _extract_self_reference_terms(tree)
+    for t in self_ref_terms:
+        wl.add(t)
+        wl.add(t.lower())
+
     def push(item: dict[str, Any]) -> None:
         findings.append({"id": f"fx_{len(findings) + 1}", "verifiedByLlm": False, "source": "local", **item})
 
-    max_order = -1
+    saw_conclusion = False
+    saw_empirical = False
     for h1 in tree["h1Nodes"]:
-        order = h1["canonicalOrder"]
-        if 0 <= order < 7:
-            if order < max_order:
+        if h1.get("canonicalRole") in NON_BODY_ROLES:
+            continue
+        role = h1.get("canonicalRole")
+        if role == "conclusion":
+            saw_conclusion = True
+        elif role in {"methods", "results", "discussion"}:
+            saw_empirical = True
+            if saw_conclusion:
                 first_p = (_collect_descendant_paragraphs(h1) or [{}])[0]
                 push(
                     {
@@ -733,13 +796,28 @@ def analyze_logic_local(text: str, *, lang: str = "zh", whitelist_terms: list[st
                         "weight": 1.15,
                         "code": "STAGE_ORDER_DRIFT",
                         "title": f"章节推进顺序倒置：{h1['title']}" if lang == "zh" else f"Section order inversion: {h1['title']}",
-                        "detail": "该章出现在更靠后的论证阶段之后，导致叙事主线回退。" if lang == "zh" else "Section appears after a later IMRaD stage.",
+                        "detail": "该章出现在结论章之后，导致叙事主线回退。" if lang == "zh" else "Section appears after Conclusion.",
                         "snippet": h1["title"],
-                        "suggestion": "按“引言 -> 方法 -> 结果 -> 讨论 -> 结论”顺序重排。" if lang == "zh" else "Reorder sections along canonical IMRaD flow.",
+                        "suggestion": "把方法/结果/讨论章调整至结论章之前。" if lang == "zh" else "Move empirical sections before Conclusion.",
                     }
                 )
-            else:
-                max_order = order
+        elif role == "introduction" and (saw_empirical or saw_conclusion):
+            first_p = (_collect_descendant_paragraphs(h1) or [{}])[0]
+            push(
+                {
+                    "nodeId": h1["id"],
+                    "paragraphId": first_p.get("id", h1["id"]),
+                    "axis": "stage_alignment",
+                    "direction": "dip",
+                    "severity": "high",
+                    "weight": 1.15,
+                    "code": "STAGE_ORDER_DRIFT",
+                    "title": f"引言/绪论位置滞后：{h1['title']}" if lang == "zh" else f"Introduction placed late: {h1['title']}",
+                    "detail": "引言/绪论出现在方法或结果章之后。" if lang == "zh" else "Introduction appears after empirical sections.",
+                    "snippet": h1["title"],
+                    "suggestion": "将引言/绪论前移至论文开篇。" if lang == "zh" else "Move Introduction to the opening.",
+                }
+            )
 
         def walk_sub(parent: dict[str, Any]) -> None:
             for ch in parent.get("children") or []:
@@ -767,7 +845,7 @@ def analyze_logic_local(text: str, *, lang: str = "zh", whitelist_terms: list[st
     seen_terms: set[str] = set()
     paras = tree["paragraphs"]
     for i, p in enumerate(paras):
-        if p["isTableBlock"]:
+        if p["isTableBlock"] or p.get("canonicalRole") in NON_BODY_ROLES:
             continue
         nid = p["h3Id"] or p["h2Id"] or p["h1Id"]
         if p["canonicalRole"] in {"abstract", "introduction", "related_work", "methods"}:
@@ -1006,12 +1084,15 @@ def analyze_logic_local(text: str, *, lang: str = "zh", whitelist_terms: list[st
         "series": series,
         "findings": findings,
         "summary": {
-            "h1Count": len(tree["h1Nodes"]),
-            "paragraphCount": len(paras),
+            "h1Count": sum(1 for h in tree["h1Nodes"] if h.get("canonicalRole") not in NON_BODY_ROLES),
+            "totalH1Count": len(tree["h1Nodes"]),
+            "skippedNonBodyCount": sum(1 for h in tree["h1Nodes"] if h.get("canonicalRole") in NON_BODY_ROLES),
+            "paragraphCount": sum(1 for p in paras if p.get("canonicalRole") not in NON_BODY_ROLES),
             "overshootCount": sum(1 for f in findings if f["direction"] == "overshoot"),
             "dipCount": sum(1 for f in findings if f["direction"] == "dip"),
             "totalFindings": len(findings),
             "whitelistCount": len(wl),
+            "selfRefTermsCount": len(self_ref_terms),
         },
     }
 
@@ -1046,15 +1127,76 @@ def verify_numeric_and_citation_lock(old_text: str, new_text: str, extra_evidenc
 
 
 def _read_docx_text(path: Path) -> str:
+    w_ns = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+    style_map: dict[str, int] = {}
     with zipfile.ZipFile(path, "r") as zf:
+        if "word/styles.xml" in zf.namelist():
+            s_root = ET.fromstring(zf.read("word/styles.xml"))
+            for st in s_root.findall(f".//{w_ns}style"):
+                sid = st.attrib.get(f"{w_ns}styleId", "")
+                if not sid:
+                    continue
+                lvl = 0
+                ol = st.find(f".//{w_ns}outlineLvl")
+                if ol is not None:
+                    v = ol.attrib.get(f"{w_ns}val", "")
+                    if v.isdigit() and 0 <= int(v) <= 3:
+                        lvl = int(v) + 1
+                if not lvl:
+                    nm = st.find(f"{w_ns}name")
+                    if nm is not None:
+                        val = nm.attrib.get(f"{w_ns}val", "").strip()
+                        hm = re.match(r"^(?:heading|标题|title)\s*([1-4])$", val, re.I)
+                        if hm:
+                            lvl = int(hm.group(1))
+                if 1 <= lvl <= 4:
+                    style_map[sid] = lvl
         root = ET.fromstring(zf.read("word/document.xml"))
-    paras = []
-    for p in root.iter():
-        if p.tag.endswith("}p"):
-            txt = "".join(t.text or "" for t in p.iter() if t.tag.endswith("}t")).strip()
-            if txt:
-                paras.append(txt)
-    return "\n\n".join(paras)
+
+    body = root.find(f"{w_ns}body")
+    children = list(body) if body is not None else list(root.iter(f"{w_ns}p"))
+    out_blocks: list[str] = []
+    for elem in children:
+        if elem.tag == f"{w_ns}p":
+            lvl = 0
+            ol = elem.find(f".//{w_ns}outlineLvl")
+            if ol is not None and ol.attrib.get(f"{w_ns}val", "").isdigit():
+                n = int(ol.attrib[f"{w_ns}val"])
+                if 0 <= n <= 3:
+                    lvl = n + 1
+            if not lvl:
+                ps = elem.find(f".//{w_ns}pStyle")
+                if ps is not None:
+                    sid = ps.attrib.get(f"{w_ns}val", "").strip()
+                    if sid in style_map:
+                        lvl = style_map[sid]
+                    else:
+                        hm = re.match(r"^(?:heading|标题|h)\s*([1-4])$", sid, re.I)
+                        if hm:
+                            lvl = int(hm.group(1))
+                        elif sid in {"1", "2", "3"}:
+                            lvl = int(sid)
+            txt = "".join(t.text or "" for t in elem.iter(f"{w_ns}t")).strip()
+            if not txt:
+                continue
+            if 1 <= lvl <= 4 and len(txt) <= 92 and not txt.startswith("#"):
+                out_blocks.append(f"{'#' * lvl} {txt}")
+            else:
+                out_blocks.append(txt)
+        elif elem.tag == f"{w_ns}tbl":
+            rows = []
+            for tr in elem.findall(f"{w_ns}tr"):
+                cells = []
+                for tc in tr.findall(f"{w_ns}tc"):
+                    ct = " ".join("".join(t.text or "" for t in p.iter(f"{w_ns}t")).strip() for p in tc.findall(f"{w_ns}p")).strip()
+                    cells.append(ct.replace("|", "\\|"))
+                if cells:
+                    rows.append(cells)
+            if len(rows) >= 2:
+                cols = max(len(r) for r in rows)
+                norm = ["| " + " | ".join(r + [""] * (cols - len(r))) + " |" for r in rows]
+                out_blocks.append("\n".join([norm[0], "| " + " | ".join(["---"] * cols) + " |"] + norm[1:]))
+    return "\n\n".join(out_blocks)
 
 
 def inspect_path(input_path: Path, *, bib_paths: list[Path] | None = None, lang: str = "zh") -> dict[str, Any]:

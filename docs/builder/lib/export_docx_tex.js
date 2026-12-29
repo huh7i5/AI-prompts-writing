@@ -236,8 +236,9 @@
     for (const blk of blocks) {
       if (blk.type === "heading") {
         const sz = blk.level === 1 ? 28 : blk.level === 2 ? 24 : 22;
+        const ol = Math.min(3, Math.max(0, (blk.level || 1) - 1));
         bodyParts.push(
-          `<w:p><w:pPr><w:spacing w:before="200" w:after="100"/></w:pPr>` +
+          `<w:p><w:pPr><w:outlineLvl w:val="${ol}"/><w:spacing w:before="200" w:after="100"/></w:pPr>` +
           `<w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:eastAsia="黑体"/><w:b/><w:sz w:val="${sz}"/></w:rPr>` +
           `<w:t xml:space="preserve">${xmlEsc(blk.text)}</w:t></w:r></w:p>`
         );

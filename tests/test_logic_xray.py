@@ -101,6 +101,41 @@ class TestLogicXrayEngine(unittest.TestCase):
         self.assertIn("85.0", bad["addedNumbers"])
         self.assertIn("[1]", bad["missingCitations"])
 
+    def test_long_thesis_non_body_isolation_and_docx_headings(self) -> None:
+        import zipfile
+
+        # 1) Verify .docx Heading 1/2/3 style restoration in _read_docx_text
+        styles_xml = (
+            '<?xml version="1.0" encoding="UTF-8"?>'
+            '<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+            '<w:style w:type="paragraph" w:styleId="a1"><w:name w:val="heading 1"/><w:pPr><w:outlineLvl w:val="0"/></w:pPr></w:style>'
+            '<w:style w:type="paragraph" w:styleId="a2"><w:name w:val="heading 2"/><w:pPr><w:outlineLvl w:val="1"/></w:pPr></w:style>'
+            "</w:styles>"
+        )
+        doc_xml = (
+            '<?xml version="1.0" encoding="UTF-8"?>'
+            '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'
+            '<w:p><w:pPr><w:pStyle w:val="a1"/></w:pPr><w:r><w:t>第一章 绪论</w:t></w:r></w:p>'
+            '<w:p><w:pPr><w:pStyle w:val="a2"/></w:pPr><w:r><w:t>1.1 研究背景</w:t></w:r></w:p>'
+            '<w:p><w:r><w:t>正文采用 KQXZ 指标分析 n=288 份样本。</w:t></w:r></w:p>'
+            '<w:p><w:pPr><w:pStyle w:val="a1"/></w:pPr><w:r><w:t>参考文献</w:t></w:r></w:p>'
+            '<w:p><w:r><w:t>[1] Wang J. Empirical Study of KQXZ Metrics (2025).</w:t></w:r></w:p>'
+            '<w:p><w:pPr><w:pStyle w:val="a1"/></w:pPr><w:r><w:t>致谢</w:t></w:r></w:p>'
+            '<w:p><w:r><w:t>衷心感谢导师的指导。</w:t></w:r></w:p>'
+            "</w:body></w:document>"
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            docx_path = Path(tmp) / "thesis.docx"
+            with zipfile.ZipFile(docx_path, "w") as zf:
+                zf.writestr("word/styles.xml", styles_xml)
+                zf.writestr("word/document.xml", doc_xml)
+            rep = logic_xray.inspect_path(docx_path, lang="zh")
+
+        self.assertEqual(rep["summary"]["h1Count"], 1)
+        self.assertEqual(rep["summary"]["skippedNonBodyCount"], 2)
+        self.assertGreater(rep["summary"]["selfRefTermsCount"], 0)
+        self.assertFalse(any(f.get("term") == "KQXZ" for f in rep["findings"]))
+
     def test_cli_inspect_and_json_output(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             draft = Path(tmp) / "draft.md"

@@ -1,37 +1,452 @@
-/* Kraft Folio Logic X-Ray & Word-Level Diff Workbench Styles (Spacious High-Readability Scale)
- * Inherits palette & surface hierarchy from kraft-tokens.css (Paper & Night Ink).
+/* Kraft Folio Thesis-First Studio & Real-Time Logic Minimap Styles
+ * Spacious, calm, high-readability editorial layout (Paper & Night Ink).
  */
 
-.modal-sheet.xray-wide {
-  max-width: 1120px;
-  width: calc(100vw - 32px);
-  max-height: 90vh;
+/* ================= Top-Level 3-Module Navigation ================= */
+.module-tabs {
+  display: flex;
+  align-items: center;
+  gap: 24px;
 }
 
-.xray-top-controls {
+.module-tab {
+  position: relative;
+  border: none;
+  background: transparent;
+  padding: 6px 2px;
+  font-family: var(--kraft-font-serif);
+  font-size: 1.02rem;
+  font-weight: 500;
+  color: var(--kraft-text-muted-paper);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 140ms var(--kraft-ease);
+}
+
+.module-tab:hover {
+  color: var(--kraft-ink);
+}
+
+.module-tab.active {
+  color: var(--kraft-ink);
+  font-weight: 700;
+}
+
+.module-tab.active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -16px;
+  height: 2.5px;
+  background: var(--kraft-red);
+}
+
+.module-view[hidden] {
+  display: none !important;
+}
+
+/* ================= Module 1: Thesis Studio (Empty Dropzone) ================= */
+.studio-view {
+  max-width: 1460px;
+  margin: 0 auto;
+  padding: 28px 34px 56px;
+}
+
+.studio-drop-stage {
+  max-width: 760px;
+  margin: 44px auto 0;
+  text-align: center;
+}
+
+.studio-dropzone {
+  position: relative;
+  padding: 54px 42px 46px;
+  border: 2px dashed var(--kraft-edge-2);
+  border-radius: 6px;
+  background:
+    linear-gradient(135deg, var(--kraft-face), transparent 55%),
+    var(--kraft-pulp-paper),
+    var(--kraft-sheet);
+  box-shadow: var(--kraft-lift-paper-2);
+  transition: border-color 160ms var(--kraft-ease), transform 160ms var(--kraft-ease), background 160ms var(--kraft-ease);
+}
+
+.studio-dropzone.drag-over {
+  border-color: var(--kraft-red);
+  background: var(--kraft-card);
+  transform: translateY(-2px);
+}
+
+.studio-drop-title {
+  margin: 0 0 12px;
+  font-family: var(--kraft-font-serif);
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--kraft-ink);
+  line-height: 1.3;
+}
+
+.studio-drop-sub {
+  margin: 0 auto 28px;
+  max-width: 540px;
+  font-size: 1rem;
+  color: var(--kraft-text-muted-paper);
+  line-height: 1.72;
+}
+
+.studio-drop-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.studio-paste-fold {
+  margin-top: 24px;
+  text-align: left;
+  padding: 16px 20px;
+  border: 1px solid var(--kraft-line);
+  border-radius: var(--kraft-radius-4);
+  background: var(--kraft-card);
+}
+
+.studio-paste-fold summary {
+  cursor: pointer;
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: var(--kraft-text-muted-paper);
+  user-select: none;
+}
+
+.studio-paste-fold summary:hover {
+  color: var(--kraft-ink);
+}
+
+/* ================= Active Thesis Studio + Live Game Minimap ================= */
+.studio-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 14px;
-  margin-bottom: 16px;
+  gap: 14px 20px;
+  padding: 14px 20px;
+  margin-bottom: 22px;
+  border: 1px solid var(--kraft-edge);
+  border-radius: var(--kraft-radius-4);
+  background:
+    linear-gradient(135deg, var(--kraft-face), transparent 55%),
+    var(--kraft-pulp-paper),
+    var(--kraft-sheet);
+  box-shadow: var(--kraft-lift-paper-1);
 }
 
-.xray-score-strip {
+.studio-doc-meta {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  min-width: 0;
+}
+
+.studio-doc-title {
+  margin: 0;
+  font-family: var(--kraft-font-serif);
+  font-size: 1.24rem;
+  font-weight: 700;
+  color: var(--kraft-ink);
+}
+
+.studio-bar-controls {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 12px 16px;
-  padding: 12px 18px;
-  border: 1px solid var(--kraft-line);
-  border-radius: var(--kraft-radius-3);
-  background: var(--kraft-card);
-  margin-bottom: 18px;
+  gap: 14px;
 }
 
+.studio-hud-grid {
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr) 390px;
+  gap: 24px;
+  align-items: start;
+}
+
+/* Left Column: User's Own Thesis Chapter Skeleton */
+.studio-chapters-col {
+  position: sticky;
+  top: 80px;
+  max-height: calc(100vh - 104px);
+  display: flex;
+  flex-direction: column;
+  padding: 16px 14px;
+  border: 1px solid var(--kraft-kraft-2);
+  border-radius: var(--kraft-radius-4);
+  background:
+    linear-gradient(145deg, var(--kraft-face), transparent 55%),
+    var(--kraft-pulp-board),
+    var(--kraft-kraft);
+  box-shadow: var(--kraft-lift-paper-1);
+}
+
+.studio-col-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 6px 10px;
+  margin-bottom: 10px;
+  border-bottom: 1px dashed var(--kraft-kraft-2);
+  font-family: var(--kraft-font-serif);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--kraft-ink-kraft);
+}
+
+.studio-chapters-list {
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+/* Center Column: Spacious 16px Thesis Reader + Inline Live Editor & Diff */
+.studio-reader-col {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.studio-chapter-banner {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--kraft-line);
+}
+
+.studio-chapter-heading {
+  margin: 0;
+  font-family: var(--kraft-font-serif);
+  font-size: 1.56rem;
+  font-weight: 700;
+  color: var(--kraft-ink);
+}
+
+.studio-para-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.studio-para-card {
+  position: relative;
+  padding: 18px 22px;
+  border: 1px solid var(--kraft-line);
+  border-left: 4px solid transparent;
+  border-radius: var(--kraft-radius-4);
+  background: var(--kraft-card);
+  box-shadow: var(--kraft-lift-paper-1);
+  transition: border-color 150ms var(--kraft-ease), box-shadow 150ms var(--kraft-ease), background 150ms var(--kraft-ease);
+  cursor: pointer;
+}
+
+.studio-para-card:hover {
+  border-color: var(--kraft-edge-2);
+}
+
+.studio-para-card.has-overshoot {
+  border-left-color: var(--kraft-red);
+}
+
+.studio-para-card.has-dip {
+  border-left-color: #355873;
+}
+
+html[data-kraft-theme="night"] .studio-para-card.has-dip {
+  border-left-color: #6fa3c7;
+}
+
+.studio-para-card.active {
+  border-color: var(--kraft-ink);
+  background: var(--kraft-sheet);
+  box-shadow: var(--kraft-lift-paper-2);
+  cursor: default;
+}
+
+.studio-para-subhead {
+  margin: 0 0 8px;
+  font-family: var(--kraft-font-serif);
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--kraft-ink);
+}
+
+.studio-para-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.studio-para-text {
+  font-family: var(--kraft-font-serif);
+  font-size: 1.04rem;
+  line-height: 1.9;
+  color: var(--kraft-ink);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.studio-inline-workbench {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--kraft-line);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.studio-inline-textarea {
+  width: 100%;
+  min-height: 118px;
+  padding: 14px 16px;
+  border: 1px solid var(--kraft-edge-2);
+  border-radius: var(--kraft-radius-3);
+  background: var(--kraft-card);
+  color: var(--kraft-ink);
+  font-family: var(--kraft-font-serif);
+  font-size: 1.02rem;
+  line-height: 1.85;
+  resize: vertical;
+  outline: none;
+}
+
+.studio-inline-textarea:focus {
+  border-color: var(--kraft-ink);
+}
+
+/* Right Column: Floating Sticky Real-Time Game Minimap */
+.studio-minimap-col {
+  position: sticky;
+  top: 80px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 20px;
+  border: 1px solid var(--kraft-edge);
+  border-radius: var(--kraft-radius-4);
+  background:
+    linear-gradient(135deg, var(--kraft-face), transparent 55%),
+    var(--kraft-pulp-paper),
+    var(--kraft-sheet);
+  box-shadow: var(--kraft-lift-paper-2);
+  animation: minimapAppear 260ms var(--kraft-ease);
+}
+
+@keyframes minimapAppear {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Full-Map Expanded Mode (Like pressing M in a game!) */
+.studio-minimap-col.expanded {
+  position: fixed;
+  inset: 28px;
+  top: 28px;
+  z-index: 110;
+  max-width: 1180px;
+  max-height: calc(100vh - 56px);
+  margin: auto;
+  overflow-y: auto;
+  padding: 26px 30px;
+  box-shadow: var(--kraft-lift-paper-3);
+}
+
+.minimap-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 105;
+  background: rgba(38, 30, 23, 0.52);
+}
+
+.minimap-scrim[hidden] {
+  display: none;
+}
+
+.minimap-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.minimap-title {
+  font-family: var(--kraft-font-serif);
+  font-size: 1.06rem;
+  font-weight: 700;
+  color: var(--kraft-ink);
+}
+
+.minimap-stats {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.minimap-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.minimap-canvas-box {
+  position: relative;
+  width: 100%;
+  height: 248px;
+  border: 1px solid var(--kraft-line);
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--kraft-sheet);
+}
+
+.studio-minimap-col.expanded .minimap-canvas-box {
+  height: 390px;
+}
+
+.minimap-canvas-box canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: pointer;
+}
+
+.minimap-radar-list {
+  max-height: 220px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.studio-minimap-col.expanded .minimap-radar-list {
+  max-height: 260px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+/* Badges, Diff & Shared Diagnostic Tokens */
 .xray-score-big {
   font-family: var(--kraft-font-serif);
-  font-size: 1.24rem;
+  font-size: 1.18rem;
   font-weight: 700;
   color: var(--kraft-ink);
 }
@@ -39,8 +454,8 @@
 .xray-badge {
   display: inline-flex;
   align-items: center;
-  padding: 4px 10px;
-  font-size: 0.85rem;
+  padding: 3px 9px;
+  font-size: 0.84rem;
   font-family: var(--kraft-font-mono);
   border-radius: 3px;
   border: 1px solid var(--kraft-line);
@@ -72,65 +487,21 @@ html[data-kraft-theme="night"] .xray-badge.dip {
   background: var(--kraft-green-soft);
 }
 
-.xray-main-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.55fr) minmax(270px, 0.85fr);
-  gap: 20px;
-  margin-bottom: 20px;
-}
-
-.xray-panel {
-  border: 1px solid var(--kraft-line);
-  border-radius: var(--kraft-radius-3);
-  background: var(--kraft-sheet);
-  padding: 18px 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.xray-panel-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  font-family: var(--kraft-font-serif);
-  font-size: 1rem;
-  font-weight: 700;
-  color: var(--kraft-ink);
-  border-bottom: 1px solid var(--kraft-line);
-  padding-bottom: 10px;
-}
-
-.xray-canvas-wrap {
-  position: relative;
-  width: 100%;
-  height: 340px;
-}
-
-.xray-canvas-wrap canvas {
-  width: 100%;
-  height: 100%;
-  display: block;
-  cursor: pointer;
-  border-radius: 3px;
-}
-
 .xray-legend {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 18px;
-  font-size: 0.88rem;
+  gap: 12px 16px;
+  font-size: 0.84rem;
   color: var(--kraft-text-muted-paper);
 }
 
 .xray-dot {
   display: inline-block;
-  width: 10px;
-  height: 10px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
-  margin-right: 6px;
+  margin-right: 5px;
   vertical-align: middle;
 }
 
@@ -139,49 +510,36 @@ html[data-kraft-theme="night"] .xray-badge.dip {
 html[data-kraft-theme="night"] .xray-dot.dip { background: #6fa3c7; }
 .xray-dot.ok { background: var(--kraft-green); }
 
-.xray-outline-tree {
-  max-height: 368px;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding-right: 4px;
-}
-
 .xray-tree-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   width: 100%;
   text-align: left;
-  padding: 9px 12px;
+  padding: 8px 10px;
   border: 1px solid transparent;
   border-radius: 3px;
   background: transparent;
-  color: var(--kraft-ink);
-  font-size: 0.94rem;
+  color: var(--kraft-ink-kraft);
+  font-size: 0.92rem;
   font-family: var(--kraft-font-sans);
   line-height: 1.45;
   cursor: pointer;
   transition: background 120ms var(--kraft-ease), border-color 120ms var(--kraft-ease);
 }
 
-.xray-tree-item:hover {
-  background: var(--kraft-hover);
-}
-
+.xray-tree-item:hover { background: var(--kraft-hover); }
 .xray-tree-item.active {
-  background: var(--kraft-paper-2);
-  border-color: var(--kraft-edge-2);
+  background: var(--kraft-sheet);
+  border-color: var(--kraft-edge);
+  color: var(--kraft-ink);
   font-weight: 700;
+  box-shadow: var(--kraft-lift-paper-1);
 }
-
-.xray-tree-item.lvl-1 { padding-left: 12px; font-weight: 700; font-size: 0.96rem; }
-.xray-tree-item.lvl-2 { padding-left: 26px; font-size: 0.92rem; }
-.xray-tree-item.lvl-3 { padding-left: 40px; font-size: 0.89rem; color: var(--kraft-text-muted-paper); }
-.xray-tree-item.lvl-4 { padding-left: 48px; font-size: 0.86rem; color: var(--kraft-text-muted-paper); }
-
+.xray-tree-item.lvl-1 { padding-left: 10px; font-weight: 700; font-size: 0.94rem; }
+.xray-tree-item.lvl-2 { padding-left: 22px; font-size: 0.89rem; }
+.xray-tree-item.lvl-3 { padding-left: 34px; font-size: 0.86rem; opacity: 0.9; }
 .xray-tree-label {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -189,27 +547,13 @@ html[data-kraft-theme="night"] .xray-dot.dip { background: #6fa3c7; }
   flex: 1;
 }
 
-.xray-bottom-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr);
-  gap: 20px;
-}
-
-.xray-findings-list {
-  max-height: 290px;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
 .xray-finding-card {
   border: 1px solid var(--kraft-line);
   border-left: 3.5px solid var(--kraft-edge-2);
   border-radius: 3px;
-  padding: 12px 14px;
+  padding: 10px 12px;
   background: var(--kraft-card);
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   cursor: pointer;
   transition: background 120ms var(--kraft-ease), border-color 120ms var(--kraft-ease);
 }
@@ -224,24 +568,24 @@ html[data-kraft-theme="night"] .xray-finding-card.dip { border-left-color: #6fa3
 }
 
 .xray-finding-title {
-  font-size: 0.96rem;
+  font-size: 0.93rem;
   font-weight: 700;
   color: var(--kraft-ink);
-  margin-bottom: 5px;
+  margin-bottom: 4px;
   line-height: 1.45;
 }
 
 .xray-finding-detail {
-  font-size: 0.88rem;
+  font-size: 0.86rem;
   color: var(--kraft-text-muted-paper);
-  line-height: 1.6;
+  line-height: 1.55;
 }
 
 .xray-diff-box {
-  min-height: 156px;
-  max-height: 280px;
+  min-height: 112px;
+  max-height: 260px;
   overflow-y: auto;
-  padding: 16px 18px;
+  padding: 14px 16px;
   border: 1px solid var(--kraft-line);
   border-radius: 3px;
   background: var(--kraft-card);
@@ -283,10 +627,6 @@ html[data-kraft-theme="night"] .xray-finding-card.dip { border-left-color: #6fa3
   user-select: none;
 }
 
-.xray-backfill-fold summary:hover {
-  color: var(--kraft-ink);
-}
-
 .xray-backfill-body {
   margin-top: 10px;
   display: flex;
@@ -294,12 +634,73 @@ html[data-kraft-theme="night"] .xray-finding-card.dip { border-left-color: #6fa3
   gap: 10px;
 }
 
-@media (max-width: 880px) {
-  .xray-main-grid,
-  .xray-bottom-grid {
+/* ================= Module 1 Sub-view: Inline Takeover Panel ================= */
+.studio-takeover-pane {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 26px 30px;
+  border: 1px solid var(--kraft-edge);
+  border-radius: var(--kraft-radius-4);
+  background:
+    linear-gradient(135deg, var(--kraft-face), transparent 55%),
+    var(--kraft-pulp-paper),
+    var(--kraft-sheet);
+  box-shadow: var(--kraft-lift-paper-2);
+}
+
+/* ================= Module 3: Full-Page References & Notebook ================= */
+.library-view {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 32px 36px 56px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
+  align-items: start;
+}
+
+.library-card {
+  position: relative;
+  padding: 26px 28px;
+  border: 1px solid var(--kraft-edge);
+  border-radius: var(--kraft-radius-4);
+  background:
+    linear-gradient(135deg, var(--kraft-face), transparent 55%),
+    var(--kraft-pulp-paper),
+    var(--kraft-sheet);
+  box-shadow: var(--kraft-lift-paper-2);
+}
+
+@media (max-width: 1180px) {
+  .studio-hud-grid {
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+  .studio-minimap-col {
+    grid-column: 1 / -1;
+    position: static;
+  }
+}
+
+@media (max-width: 860px) {
+  .studio-view,
+  .library-view {
+    padding: 18px 16px 40px;
+  }
+  .studio-hud-grid,
+  .library-view {
     grid-template-columns: 1fr;
   }
-  .xray-canvas-wrap {
-    height: 290px;
+  .studio-chapters-col {
+    position: static;
+    max-height: 220px;
+  }
+  .studio-minimap-col.expanded .minimap-radar-list {
+    grid-template-columns: 1fr;
+  }
+  .module-tabs {
+    gap: 14px;
+  }
+  .module-tab {
+    font-size: 0.92rem;
   }
 }

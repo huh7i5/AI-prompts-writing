@@ -253,4 +253,71 @@ test("Layer 2 deep audit merge, single-fix prompt, backfill target matching, and
   const hits = xray.renderLogicCurveCanvas(mockCanvas, local.series.h1, { lang: "zh" });
   assert.equal(hits.length, local.series.h1.points.length);
   assert.ok(ops.includes("bezier") && ops.includes("arc"));
+
+  const compactHits = xray.renderLogicCurveCanvas(mockCanvas, local.series.h1, { lang: "zh", compact: true });
+  assert.equal(compactHits.length, local.series.h1.points.length);
+});
+
+test("Long thesis: Word Heading .docx restoration, non-body isolation, self-reference whitelist, 120-para spacing & chapter scope", async () => {
+  const exporter = require("../docs/builder/lib/export_docx_tex.js");
+
+  // 1) Round-trip DOCX preserves Word Heading 1/2/3 styles as Markdown headings
+  const md = "# 第一章 绪论\n\n## 1.1 研究背景\n\n正文样本量 n=288。\n\n### 1.1.1 核心问题\n\n具体子问题说明。";
+  const docxBytes = exporter.buildDocxBytes({ title: "硕博大论文测试", markdown: md });
+  const extracted = await ingest.extractDocxText(docxBytes);
+  assert.ok(extracted.includes("# 第一章 绪论") || extracted.includes("## 第一章 绪论"), "Expected restored H1 heading");
+  assert.ok(extracted.includes("1.1 研究背景"), "Expected restored H2 heading");
+  assert.ok(extracted.includes("288"), "Expected preserved numeric body");
+
+  // 2) Full 6-chapter + 120-paragraph thesis with TOC, References (containing KQXZ), and Acknowledgements
+  const parts = ["# 面向大规模实证写作的博士学位论文测试", "", "## 目录", "第一章 绪论 ...... 1", "第二章 文献综述 ...... 10", ""];
+  const chapters = [
+    ["## 第一章 绪论", "introduction"],
+    ["## 第二章 文献综述", "related_work"],
+    ["## 第三章 模型构建与方法", "methods"],
+    ["## 第四章 实证分析与结果", "results"],
+    ["## 第五章 拓展实验与稳健性检验", "results"],
+    ["## 第六章 结论与展望", "conclusion"]
+  ];
+  chapters.forEach(([h, role], ci) => {
+    parts.push(h);
+    parts.push(`### ${ci + 1}.1 本章核心分析`);
+    for (let k = 1; k <= 20; k++) {
+      // Include a real acronym KQXZ that appears in the thesis's own References section below!
+      const extra = ci === 2 && k === 1 ? " 本文采用 KQXZ 协议对样本进行分组测量（n=288，均分 81.7）。" : "";
+      parts.push(`第 ${ci + 1} 章第 ${k} 段围绕实验组（n=288）的指标（81.${k}%）展开延续分析，承接前文核心变量。${extra}`);
+    }
+    parts.push("");
+  });
+  parts.push("## 参考文献");
+  for (let r = 1; r <= 30; r++) {
+    parts.push(`[${r}] Zhang W, Li M. Longitudinal Validation of KQXZ Protocol in Academic Writing (${2000 + r}). Journal of Studies.`);
+  }
+  parts.push("", "## 致谢", "感谢导师三年来的悉心指导与家人的支持，论文写作期间获益良多。");
+
+  const thesisMd = parts.join("\n\n");
+  const rep = xray.analyzeLogicLocal(thesisMd, { lang: "zh" });
+
+  // Non-body chapters (TOC, References, Acknowledgements) must be isolated & zero findings inside them
+  assert.equal(rep.summary.h1Count, 6, "Only 6 body chapters should count as body H1");
+  assert.equal(rep.summary.skippedNonBodyCount, 3, "TOC, References, Acknowledgements must be isolated");
+  assert.ok(rep.summary.selfRefTermsCount > 0, "Should extract self-reference whitelist terms");
+  assert.ok(!rep.findings.some((f) => f.term === "KQXZ"), "KQXZ in thesis References must be auto-whitelisted");
+  assert.ok(!rep.findings.some((f) => f.code === "STAGE_ORDER_DRIFT"), "Multi-empirical thesis must not false-fire stage order drift");
+
+  // 120 body paragraphs must spread monotonically across x without piling up at x=0.95
+  const pPts = rep.series.p.points;
+  assert.equal(pPts.length, 120);
+  for (let i = 1; i < pPts.length; i++) {
+    assert.ok(pPts[i].x > pPts[i - 1].x, `Paragraph point ${i} must have strictly increasing x`);
+  }
+  assert.ok(pPts[pPts.length - 1].x <= 0.96);
+  assert.ok(pPts[0].x >= 0.05 && pPts[0].x < 0.2);
+
+  // Single-chapter focus (scopeH1Id) isolates strictly that chapter's 20 paragraphs
+  const ch3 = rep.tree.h1Nodes.find((h) => h.title.includes("第三章"));
+  assert.ok(ch3);
+  const scoped = xray.buildCurveSeries(rep.tree, rep.findings, "p", { scopeH1Id: ch3.id });
+  assert.equal(scoped.points.length, 20);
+  assert.ok(scoped.points[0].x <= 0.1 && scoped.points[19].x >= 0.9);
 });

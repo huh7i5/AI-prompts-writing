@@ -20,15 +20,20 @@
   "use strict";
 
   const CANONICAL_ROLES = [
-    { role: "abstract", order: 0, idealX: 0.06, re: /^(?:摘要|内容提要|abstract)$/i },
+    { role: "toc", order: -2, idealX: 0.0, re: /^(?:目\s*录|图表目录|插图清单|附表清单|符号说明|主要符号表|缩略词表|table\s+of\s+contents|contents|list\s+of\s+(?:figures|tables)|nomenclature)$/i },
+    { role: "abstract", order: 0, idealX: 0.06, re: /^(?:中文摘要|英文摘要|摘要|内容提要|abstract)$/i },
     { role: "introduction", order: 1, idealX: 0.14, re: /(?:引言|绪论|导论|导言|研究背景|问题提出|\bintroduction\b|\bbackground\b)/i },
-    { role: "related_work", order: 2, idealX: 0.28, re: /(?:文献综述|相关研究|相关工作|研究综述|理论基础|\bliterature\s+review\b|\brelated\s+work\b)/i },
-    { role: "methods", order: 3, idealX: 0.46, re: /(?:材料与方法|研究方法|数据与方法|实验设计|研究设计|方法论|方法|\bmethods?\b|\bmethodology\b|\bmaterials?\s+and\s+methods?\b)/i },
-    { role: "results", order: 4, idealX: 0.66, re: /(?:研究结果|实验结果|实证结果|实证分析|数据分析|结果与分析|结果|\bresults?\b|\bfindings?\b)/i },
+    { role: "related_work", order: 2, idealX: 0.28, re: /(?:文献综述|相关研究|相关工作|研究综述|理论基础|研究现状|\bliterature\s+review\b|\brelated\s+work\b)/i },
+    { role: "methods", order: 3, idealX: 0.46, re: /(?:材料与方法|研究方法|数据与方法|实验设计|研究设计|模型构建|方法论|方法|\bmethods?\b|\bmethodology\b|\bmaterials?\s+and\s+methods?\b)/i },
+    { role: "results", order: 4, idealX: 0.66, re: /(?:研究结果|实验结果|实证结果|实证分析|数据分析|结果与分析|仿真实验|案例分析|结果|\bresults?\b|\bfindings?\b)/i },
     { role: "discussion", order: 5, idealX: 0.83, re: /(?:讨论与限制|讨论与局限|讨论|局限性|\bdiscussion\b|\blimitations?\b)/i },
-    { role: "conclusion", order: 6, idealX: 0.94, re: /(?:结论与展望|研究结论|结论|结语|总结|\bconclusions?\b)/i },
-    { role: "references", order: 7, idealX: 0.98, re: /(?:参考文献|引用文献|\breferences?\b|\bbibliography\b)/i }
+    { role: "conclusion", order: 6, idealX: 0.94, re: /(?:结论与展望|研究结论|总结与展望|结论|结语|总结|\bconclusions?\b)/i },
+    { role: "references", order: 7, idealX: 0.98, re: /(?:参考文献|引用文献|\breferences?\b|\bbibliography\b)/i },
+    { role: "acknowledgements", order: 8, idealX: 0.99, re: /(?:致\s*谢|鸣谢|后记|攻读[\u4e00-\u9fff]{0,6}(?:期间|学位)[\u4e00-\u9fff]{0,8}成果|发表论文|个人简历|\backnowledgements?\b|\backnowledgments?\b)/i },
+    { role: "appendix", order: 9, idealX: 0.99, re: /^(?:附\s*录|\bappendix\b|\bappendices\b|\bsupplementary\b)/i }
   ];
+
+  const NON_BODY_ROLES = new Set(["toc", "references", "acknowledgements", "appendix"]);
 
   const COMMON_ACRONYMS = new Set([
     "API", "AI", "LLM", "LLMS", "NLP", "GPU", "CPU", "TPU", "RAM", "CSV", "PDF", "XML", "JSON",
@@ -151,6 +156,10 @@
     const md = /^(#{1,4})\s+(.+?)\s*#*$/.exec(line);
     if (md) {
       return { rawLevel: md[1].length, title: md[2].trim(), style: "md" };
+    }
+    // Ignore Table-of-Contents entries with dot leaders or trailing page numbers
+    if (/(?:\.{2,}|…+|·{2,}|\t)\s*[ivxlcdm\d]*\s*$/i.test(line) || /\s{2,}\d{1,4}\s*$/.test(line) || /^(?:第[一二三四五六七八九十\d]+[章节]|\d+(?:\.\d+)*)[\s　]+.+\s+\d{1,4}$/.test(line)) {
+      return null;
     }
     // Plain Chinese chapter/section styles
     if (/^第[一二三四五六七八九十\d]+章[\s　.:：]+/.test(line)) {
@@ -526,20 +535,51 @@
     return CITATION_RE.test(win);
   }
 
-  function buildCurveSeries(tree, findings, zoomLevel) {
+  function extractSelfReferenceTerms(tree) {
+    const terms = new Set();
+    for (const h1 of tree.h1Nodes || []) {
+      if (h1.canonicalRole !== "references") continue;
+      for (const p of collectDescendantParagraphs(h1)) {
+        const txt = String(p.text || "");
+        const en = txt.match(/\b[A-Za-z][A-Za-z0-9-]{2,}\b/g) || [];
+        for (const tok of en) {
+          const low = tok.toLowerCase();
+          if (/^[A-Z][A-Z0-9-]{1,7}$/.test(tok)) terms.add(low);
+          else if (low.length >= 4 && !EN_STOP_WORDS.has(low)) terms.add(low);
+        }
+        const zh = txt.match(/[\u4e00-\u9fff]{2,12}/g) || [];
+        for (const chunk of zh) {
+          terms.add(chunk);
+          if (chunk.length > 4) {
+            for (let i = 0; i <= chunk.length - 4; i++) terms.add(chunk.slice(i, i + 4));
+          }
+        }
+      }
+    }
+    return Array.from(terms);
+  }
+
+  function buildCurveSeries(tree, findings, zoomLevel, opts) {
+    const o = opts || {};
+    const scopeH1Id = o.scopeH1Id || "";
     const levelMap = { h1: 1, h2: 2, h3: 3, p: 4 };
     const targetLevel = levelMap[zoomLevel] || 1;
+    const bodyH1s = (tree.h1Nodes || []).filter((h) => !NON_BODY_ROLES.has(h.canonicalRole));
+    const scopedH1s = scopeH1Id && targetLevel !== 1
+      ? bodyH1s.filter((h) => h.id === scopeH1Id)
+      : bodyH1s;
+    const activeH1s = scopedH1s.length ? scopedH1s : bodyH1s;
     let nodes = [];
 
     if (targetLevel === 1) {
-      nodes = tree.h1Nodes.slice();
+      nodes = activeH1s.slice();
     } else if (targetLevel === 2) {
-      for (const h1 of tree.h1Nodes) {
+      for (const h1 of activeH1s) {
         if (h1.children.length) nodes.push(...h1.children);
         else nodes.push(h1);
       }
     } else if (targetLevel === 3) {
-      for (const h1 of tree.h1Nodes) {
+      for (const h1 of activeH1s) {
         if (!h1.children.length) { nodes.push(h1); continue; }
         for (const h2 of h1.children) {
           if (h2.children.length) nodes.push(...h2.children);
@@ -547,13 +587,15 @@
         }
       }
     } else {
-      nodes = tree.paragraphs.slice();
+      const allowedH1Ids = new Set(activeH1s.map((h) => h.id));
+      nodes = tree.paragraphs.filter((p) => !NON_BODY_ROLES.has(p.canonicalRole) && (!allowedH1Ids.size || allowedH1Ids.has(p.h1Id)));
     }
 
     if (!nodes.length) nodes = tree.paragraphs.length ? tree.paragraphs.slice() : tree.h1Nodes.slice();
 
     const scaleByLevel = { 1: 0.30, 2: 0.38, 3: 0.44, 4: 0.55 };
     const scale = scaleByLevel[targetLevel] || 0.42;
+    const renormalizeLocal = Boolean(scopeH1Id && targetLevel !== 1 && nodes.length > 1);
 
     const points = nodes.map((node, idx) => {
       const descIds = new Set([node.id]);
@@ -568,15 +610,21 @@
       const up = 0.24 * Math.tanh(scale * overshootWeight);
       const down = 0.24 * Math.tanh(scale * dipWeight);
       const delta = Number((up - down).toFixed(4));
-      const x = nodes.length === 1
-        ? 0.5
-        : Number(clamp(typeof node.x === "number" ? node.x : 0.08 + (idx / Math.max(1, nodes.length - 1)) * 0.84, 0.06, 0.94).toFixed(4));
+      let x;
+      if (nodes.length === 1) {
+        x = 0.5;
+      } else if (renormalizeLocal) {
+        x = Number((0.08 + (idx / Math.max(1, nodes.length - 1)) * 0.84).toFixed(4));
+      } else {
+        x = Number(clamp(typeof node.x === "number" ? node.x : 0.08 + (idx / Math.max(1, nodes.length - 1)) * 0.84, 0.06, 0.94).toFixed(4));
+      }
       const y = Number(clamp(x + delta, 0.04, 0.96).toFixed(4));
       const tension = overshootWeight >= 0.8 && dipWeight >= 0.8;
       const healthLoss = Math.tanh(scale * (overshootWeight + dipWeight));
 
       return {
         nodeId: node.id,
+        h1Id: node.h1Id || (node.level === 1 ? node.id : null),
         level: node.level,
         title: node.title,
         canonicalRole: node.canonicalRole || "other",
@@ -594,12 +642,25 @@
       };
     });
 
-    // Ensure monotonically distinct x spacing so two adjacent sections never overlap horizontally
-    for (let i = 1; i < points.length; i++) {
-      if (points[i].x <= points[i - 1].x + 0.015) {
-        points[i].x = Number(clamp(points[i - 1].x + 0.018, 0.06, 0.95).toFixed(4));
-        points[i].idealY = points[i].x;
-        points[i].y = Number(clamp(points[i].x + points[i].delta, 0.04, 0.96).toFixed(4));
+    // Adaptive horizontal separation so 200+ paragraph long theses NEVER pile up at x=0.95
+    if (points.length > 1) {
+      const minGap = Math.min(0.014, 0.82 / points.length);
+      for (let i = 1; i < points.length; i++) {
+        if (points[i].x <= points[i - 1].x + minGap * 0.7) {
+          points[i].x = Number(clamp(points[i - 1].x + minGap, 0.05, 0.96).toFixed(4));
+        }
+      }
+      const lastX = points[points.length - 1].x;
+      if (lastX > 0.94 && points.length > 2) {
+        const firstX = points[0].x;
+        const span = Math.max(0.01, lastX - firstX);
+        for (let i = 0; i < points.length; i++) {
+          points[i].x = Number((0.06 + ((points[i].x - firstX) / span) * 0.88).toFixed(4));
+        }
+      }
+      for (const pt of points) {
+        pt.idealY = pt.x;
+        pt.y = Number(clamp(pt.x + pt.delta, 0.04, 0.96).toFixed(4));
       }
     }
 
@@ -610,6 +671,7 @@
 
     return {
       zoomLevel,
+      scopeH1Id,
       points,
       alignmentScore
     };
@@ -633,17 +695,28 @@
         whitelistSet.add(s.toLowerCase());
       }
     }
+    // Automatically ground terminology from the manuscript's own References section
+    const selfRefTerms = extractSelfReferenceTerms(tree);
+    for (const t of selfRefTerms) {
+      whitelistSet.add(t);
+      whitelistSet.add(t.toLowerCase());
+    }
 
     let fid = 1;
     function pushFinding(f) {
       findings.push(Object.assign({ id: `fx_${fid++}`, verifiedByLlm: false, source: "local" }, f));
     }
 
-    // 1. Macro Chapter Order & Heading Granularity checks
-    let maxOrderSeen = -1;
+    // 1. Macro Chapter Order & Heading Granularity checks (skipping non-body sections & allowing multi-empirical chapters)
+    let sawConclusion = false;
+    let sawEmpirical = false;
     for (const h1 of tree.h1Nodes) {
-      if (h1.canonicalOrder >= 0 && h1.canonicalOrder < 7) {
-        if (h1.canonicalOrder < maxOrderSeen) {
+      if (NON_BODY_ROLES.has(h1.canonicalRole)) continue;
+      if (h1.canonicalRole === "conclusion") {
+        sawConclusion = true;
+      } else if (["methods", "results", "discussion"].includes(h1.canonicalRole)) {
+        sawEmpirical = true;
+        if (sawConclusion) {
           pushFinding({
             nodeId: h1.id,
             paragraphId: (collectDescendantParagraphs(h1)[0] || {}).id || h1.id,
@@ -654,14 +727,26 @@
             code: "STAGE_ORDER_DRIFT",
             title: lang === "en" ? `Section order inversion: ${h1.title}` : `章节推进顺序倒置：${h1.title}`,
             detail: lang === "en"
-              ? `This section (${h1.canonicalRole}) appears after a later canonical IMRaD stage, causing narrative backtracking.`
-              : `该章（${h1.canonicalRole}）出现在更靠后的论证阶段之后，导致读者阅读主线回退。`,
+              ? `This section (${h1.canonicalRole}) appears after Conclusion, causing narrative backtracking.`
+              : `该章（${h1.canonicalRole}）出现在结论章之后，导致读者阅读主线回退。`,
             snippet: h1.title,
-            suggestion: lang === "en" ? "Reorder sections along Question -> Methods -> Results -> Discussion -> Conclusion." : "建议按“问题提出 -> 方法 -> 结果 -> 讨论 -> 结论”主线重排章节顺序。"
+            suggestion: lang === "en" ? "Move empirical/method sections before Conclusion." : "建议把方法/结果/讨论章调整至结论章之前。"
           });
-        } else {
-          maxOrderSeen = h1.canonicalOrder;
         }
+      } else if (h1.canonicalRole === "introduction" && (sawEmpirical || sawConclusion)) {
+        pushFinding({
+          nodeId: h1.id,
+          paragraphId: (collectDescendantParagraphs(h1)[0] || {}).id || h1.id,
+          axis: "stage_alignment",
+          direction: "dip",
+          severity: "high",
+          weight: 1.15,
+          code: "STAGE_ORDER_DRIFT",
+          title: lang === "en" ? `Introduction placed late: ${h1.title}` : `引言/绪论位置滞后：${h1.title}`,
+          detail: lang === "en" ? "Introduction appears after empirical/conclusion sections." : "引言/绪论出现在方法或结果章之后。",
+          snippet: h1.title,
+          suggestion: lang === "en" ? "Move Introduction to the opening of the manuscript." : "建议将引言/绪论前移至论文开篇。"
+        });
       }
       // Check process-style headings in H2/H3
       const checkSubHeadings = (parent) => {
@@ -690,13 +775,13 @@
       checkSubHeadings(h1);
     }
 
-    // 2. Paragraph-level 4-Axis Diagnostics
+    // 2. Paragraph-level 4-Axis Diagnostics (skip non-body sections like TOC / References / Acknowledgements)
     const seenTermKey = new Set();
     const gatesApi = root.APW && typeof root.APW.gateDraftStyle === "function" ? root.APW : null;
 
     for (let i = 0; i < tree.paragraphs.length; i++) {
       const p = tree.paragraphs[i];
-      if (p.isTableBlock) continue;
+      if (p.isTableBlock || NON_BODY_ROLES.has(p.canonicalRole)) continue;
 
       // Axis 1A: Premature conclusion / overclaim in early stages (Overshoot)
       if (["abstract", "introduction", "related_work", "methods"].includes(p.canonicalRole)) {
@@ -1019,12 +1104,16 @@
       series,
       alignmentScore: series.p.alignmentScore,
       summary: {
-        h1Count: tree.h1Nodes.length,
-        paragraphCount: tree.paragraphs.length,
+        h1Count: tree.h1Nodes.filter((h) => !NON_BODY_ROLES.has(h.canonicalRole)).length,
+        totalH1Count: tree.h1Nodes.length,
+        skippedNonBodyCount: tree.h1Nodes.filter((h) => NON_BODY_ROLES.has(h.canonicalRole)).length,
+        paragraphCount: tree.paragraphs.filter((p) => !NON_BODY_ROLES.has(p.canonicalRole)).length,
+        totalChars: tree.totalChars,
         overshootCount: findings.filter((f) => f.direction === "overshoot").length,
         dipCount: findings.filter((f) => f.direction === "dip").length,
         totalFindings: findings.length,
-        whitelistCount: whitelistSet.size
+        whitelistCount: whitelistSet.size,
+        selfRefTermsCount: selfRefTerms.length
       },
       packets: {
         candidateTerms: candidateTerms.slice(0, 20),
@@ -1431,16 +1520,19 @@
     const lang = o.lang === "en" ? "en" : "zh";
     const pal = readCanvasPalette();
     const dpr = (typeof window !== "undefined" && window.devicePixelRatio) || 1;
-    const rect = canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : { width: 640, height: 340 };
-    const width = Math.max(360, Math.round(rect.width || canvas.width || 640));
-    const height = Math.max(300, Math.round(rect.height || canvas.height || 340));
+    const compact = Boolean(o.compact);
+    const rect = canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : { width: compact ? 360 : 720, height: compact ? 240 : 360 };
+    const width = Math.max(260, Math.round(rect.width || canvas.width || (compact ? 360 : 720)));
+    const height = Math.max(compact ? 210 : 300, Math.round(rect.height || canvas.height || (compact ? 240 : 360)));
 
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
     const ctx = canvas.getContext("2d");
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    const pad = { left: 54, right: 28, top: 34, bottom: 42 };
+    const pad = compact
+      ? { left: 32, right: 16, top: 26, bottom: 30 }
+      : { left: 54, right: 28, top: 34, bottom: 42 };
     const plotW = width - pad.left - pad.right;
     const plotH = height - pad.top - pad.bottom;
     const toX = (nx) => pad.left + clamp(nx, 0, 1) * plotW;
@@ -1470,18 +1562,20 @@
 
     // 3. Axes labels
     ctx.fillStyle = pal.muted;
-    ctx.font = `13px ${pal.sansFont}`;
+    ctx.font = `${compact ? 11.5 : 13}px ${pal.sansFont}`;
     ctx.textAlign = "center";
-    ctx.fillText(lang === "en" ? "Opening" : "开篇 / 引言", toX(0.10), height - 14);
-    ctx.fillText(lang === "en" ? "Methods & Results" : "方法 / 结果", toX(0.5), height - 14);
-    ctx.fillText(lang === "en" ? "Conclusion" : "讨论 / 结论", toX(0.90), height - 14);
+    ctx.fillText(lang === "en" ? "Start" : (compact ? "开篇" : "开篇 / 引言"), toX(0.10), height - (compact ? 10 : 14));
+    ctx.fillText(lang === "en" ? (compact ? "Mid" : "Methods & Results") : (compact ? "中段" : "方法 / 结果"), toX(0.5), height - (compact ? 10 : 14));
+    ctx.fillText(lang === "en" ? "End" : (compact ? "结语" : "讨论 / 结论"), toX(0.90), height - (compact ? 10 : 14));
 
-    ctx.save();
-    ctx.translate(18, pad.top + plotH / 2);
-    ctx.rotate(-Math.PI / 2);
-    ctx.textAlign = "center";
-    ctx.fillText(lang === "en" ? "Logic Progression y" : "逻辑推进度 y", 0, 0);
-    ctx.restore();
+    if (!compact) {
+      ctx.save();
+      ctx.translate(18, pad.top + plotH / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.textAlign = "center";
+      ctx.fillText(lang === "en" ? "Logic Progression y" : "逻辑推进度 y", 0, 0);
+      ctx.restore();
+    }
 
     // 4. Ideal y = x diagonal dashed baseline
     ctx.save();
@@ -1623,8 +1717,10 @@
   }
 
   return {
+    NON_BODY_ROLES,
     SAMPLE_XRAY_MANUSCRIPT,
     parseDocumentTree,
+    extractSelfReferenceTerms,
     analyzeLogicLocal,
     buildCurveSeries,
     computeInlineDiff,
