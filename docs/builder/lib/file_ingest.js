@@ -355,6 +355,220 @@
     return extractPdfTextFallback(bytes, { filename, maxPages });
   }
 
+  function cleanBibValue(raw) {
+    return String(raw || "")
+      .replace(/\\["'`^~=.](?:\{([A-Za-z])\}|([A-Za-z]))/g, "$1$2")
+      .replace(/[{}]/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function extractWhitelistTermsFromEntries(entries) {
+    const terms = new Set();
+    const stopEn = new Set([
+      "with", "from", "that", "this", "into", "over", "under", "using", "based", "study",
+      "analysis", "method", "methods", "results", "effect", "effects", "model", "models",
+      "data", "paper", "research", "approach", "review", "system", "between", "through",
+      "their", "these", "those", "have", "been", "were", "also", "more", "than", "when"
+    ]);
+    for (const ent of entries || []) {
+      const kws = Array.isArray(ent.keywords) ? ent.keywords : [];
+      for (const kw of kws) {
+        const clean = String(kw || "").trim();
+        if (clean.length >= 2) terms.add(clean.toLowerCase());
+      }
+      const corpus = [ent.title || "", ent.abstract || ""].join(" ");
+      // Acronyms & hyphenated / Latin technical words
+      const enMatches = corpus.match(/\b[A-Za-z][A-Za-z0-9-]{2,}\b/g) || [];
+      for (const tok of enMatches) {
+        const low = tok.toLowerCase();
+        if (tok.length >= 2 && /^[A-Z][A-Z0-9-]{1,7}$/.test(tok)) terms.add(low);
+        else if (low.length >= 4 && !stopEn.has(low)) terms.add(low);
+      }
+      // English 2-3 word title phrases (for compound term matching)
+      const titleTokens = String(ent.title || "")
+        .replace(/[^A-Za-z0-9\s-]/g, " ")
+        .split(/\s+/)
+        .filter((t) => t.length >= 2);
+      for (let i = 0; i + 1 < titleTokens.length; i++) {
+        terms.add((titleTokens[i] + " " + titleTokens[i + 1]).toLowerCase());
+      }
+      // Chinese keyword/title chunks (2-10 chars)
+      const zhChunks = corpus.match(/[\u4e00-\u9fff]{2,12}/g) || [];
+      for (const chunk of zhChunks) {
+        terms.add(chunk);
+        if (chunk.length > 4) {
+          for (let i = 0; i <= chunk.length - 4; i++) {
+            terms.add(chunk.slice(i, i + 4));
+          }
+        }
+      }
+    }
+    return Array.from(terms);
+  }
+
+  function parseBibtex(text) {
+    const src = String(text || "").replace(/^\uFEFF/, "");
+    const entries = [];
+    const headerRe = /@([A-Za-z]+)\s*\{\s*([^,\s]+)\s*,/g;
+    let m;
+    while ((m = headerRe.exec(src)) !== null) {
+      const entryType = m[1].toLowerCase();
+      if (entryType === "comment" || entryType === "preamble" || entryType === "string") continue;
+      const key = m[2].trim();
+      let depth = 1;
+      let i = m.index + m[0].length;
+      const bodyStart = i;
+      while (i < src.length && depth > 0) {
+        const ch = src[i];
+        if (ch === "{") depth++;
+        else if (ch === "}") depth--;
+        i++;
+      }
+      const body = src.slice(bodyStart, Math.max(bodyStart, i - 1));
+      const fields = {};
+      let pos = 0;
+      while (pos < body.length) {
+        while (pos < body.length && /[\s,]/.test(body[pos])) pos++;
+        const nameStart = pos;
+        while (pos < body.length && /[A-Za-z0-9_-]/.test(body[pos])) pos++;
+        const fieldName = body.slice(nameStart, pos).toLowerCase();
+        while (pos < body.length && /\s/.test(body[pos])) pos++;
+        if (!fieldName || body[pos] !== "=") {
+          while (pos < body.length && body[pos] !== ",") pos++;
+          continue;
+        }
+        pos++; // skip '='
+        while (pos < body.length && /\s/.test(body[pos])) pos++;
+        let val = "";
+        if (body[pos] === "{") {
+          pos++;
+          let d = 1;
+          const vs = pos;
+          while (pos < body.length && d > 0) {
+            if (body[pos] === "{") d++;
+            else if (body[pos] === "}") d--;
+            pos++;
+          }
+          val = body.slice(vs, Math.max(vs, pos - 1));
+        } else if (body[pos] === '"') {
+          pos++;
+          const vs = pos;
+          while (pos < body.length && !(body[pos] === '"' && body[pos - 1] !== "\\")) pos++;
+          val = body.slice(vs, pos);
+          if (body[pos] === '"') pos++;
+        } else {
+          const vs = pos;
+          while (pos < body.length && body[pos] !== "," && body[pos] !== "\n") pos++;
+          val = body.slice(vs, pos);
+        }
+        fields[fieldName] = cleanBibValue(val);
+      }
+
+      const rawAuthors = fields.author || fields.editor || "";
+      const authors = rawAuthors
+        ? rawAuthors.split(/\s+and\s+/i).map((a) => a.trim()).filter(Boolean)
+        : [];
+      const rawKw = fields.keywords || fields.keyword || "";
+      const keywords = rawKw
+        ? rawKw.split(/[;,，；]/).map((k) => k.trim()).filter(Boolean)
+        : [];
+      const yearMatch = String(fields.year || fields.date || "").match(/\b(19|20)\d{2}\b/);
+      entries.push({
+        key,
+        type: entryType,
+        title: fields.title || "",
+        authors,
+        year: yearMatch ? yearMatch[0] : "",
+        journal: fields.journal || fields.booktitle || fields.publisher || "",
+        doi: (fields.doi || "").replace(/^https?:\/\/(?:dx\.)?doi\.org\//i, "").trim(),
+        keywords,
+        abstract: fields.abstract || ""
+      });
+      headerRe.lastIndex = i;
+    }
+    return entries;
+  }
+
+  function parseRis(text) {
+    const lines = String(text || "").replace(/^\uFEFF/, "").split(/\r?\n/);
+    const entries = [];
+    let cur = null;
+    let lastTag = "";
+
+    function flush() {
+      if (!cur) return;
+      if (cur.title || cur.doi || cur.authors.length) {
+        const firstAuthor = (cur.authors[0] || "ref").split(/[,\s]+/)[0].replace(/[^A-Za-z0-9\u4e00-\u9fff]/g, "") || "ref";
+        cur.key = cur.key || `${firstAuthor.toLowerCase()}${cur.year || entries.length + 1}`;
+        entries.push(cur);
+      }
+      cur = null;
+      lastTag = "";
+    }
+
+    for (const raw of lines) {
+      const m = /^([A-Z0-9]{2})\s{1,2}-\s?(.*)$/.exec(raw);
+      if (m) {
+        const tag = m[1];
+        const val = m[2].trim();
+        lastTag = tag;
+        if (tag === "TY") {
+          flush();
+          cur = { key: "", type: val.toLowerCase() || "jour", title: "", authors: [], year: "", journal: "", doi: "", keywords: [], abstract: "" };
+          continue;
+        }
+        if (tag === "ER") {
+          flush();
+          continue;
+        }
+        if (!cur) {
+          cur = { key: "", type: "jour", title: "", authors: [], year: "", journal: "", doi: "", keywords: [], abstract: "" };
+        }
+        if ((tag === "TI" || tag === "T1") && !cur.title) cur.title = val;
+        else if (tag === "AU" || tag === "A1") { if (val) cur.authors.push(val); }
+        else if ((tag === "PY" || tag === "Y1" || tag === "DA") && !cur.year) {
+          const ym = val.match(/\b(19|20)\d{2}\b/);
+          if (ym) cur.year = ym[0];
+        } else if ((tag === "JO" || tag === "JF" || tag === "T2") && !cur.journal) cur.journal = val;
+        else if (tag === "DO" && !cur.doi) cur.doi = val.replace(/^https?:\/\/(?:dx\.)?doi\.org\//i, "").trim();
+        else if (tag === "KW" && val) cur.keywords.push(val);
+        else if (tag === "AB" || tag === "N2") cur.abstract = cur.abstract ? `${cur.abstract} ${val}` : val;
+        else if (tag === "ID" && val) cur.key = val;
+      } else if (cur && raw.trim() && (lastTag === "AB" || lastTag === "N2" || lastTag === "TI" || lastTag === "T1")) {
+        if (lastTag === "AB" || lastTag === "N2") cur.abstract += " " + raw.trim();
+        else cur.title += " " + raw.trim();
+      }
+    }
+    flush();
+    return entries;
+  }
+
+  function parseBibliography(text, filename) {
+    const low = String(filename || "").toLowerCase();
+    const src = String(text || "");
+    const isRis = low.endsWith(".ris") || (/^TY\s{1,2}-/m.test(src) && !/@[A-Za-z]+\s*\{/.test(src));
+    const entries = isRis ? parseRis(src) : parseBibtex(src);
+    const whitelistTerms = extractWhitelistTermsFromEntries(entries);
+    const format = isRis ? "ris" : "bib";
+    const lines = [
+      `【本地文献库导入：${filename || ("references." + format)}（共 ${entries.length} 条记录，术语白名单 ${whitelistTerms.length} 项）】`
+    ];
+    entries.slice(0, 60).forEach((ent, idx) => {
+      const auth = ent.authors.length ? ent.authors.slice(0, 3).join(", ") + (ent.authors.length > 3 ? " et al." : "") : "Unknown";
+      const yr = ent.year ? ` (${ent.year})` : "";
+      const doiPart = ent.doi ? ` DOI: ${ent.doi}` : "";
+      lines.push(`[${idx + 1}] {${ent.key}} ${auth}${yr}. ${ent.title || "(untitled)"}${ent.journal ? ". " + ent.journal : ""}.${doiPart}`);
+    });
+    return {
+      format,
+      count: entries.length,
+      entries,
+      whitelistTerms,
+      summaryText: lines.join("\n")
+    };
+  }
+
   async function ingestLocalFile(file) {
     const name = String(file.name || "file");
     const low = name.toLowerCase();
@@ -372,6 +586,17 @@
       const raw = await file.text();
       return { kind: "csv", name, text: summarizeCsv(raw, name) };
     }
+    if (low.endsWith(".bib") || low.endsWith(".ris")) {
+      const raw = await file.text();
+      const parsed = parseBibliography(raw, name);
+      return {
+        kind: parsed.format,
+        name,
+        text: parsed.summaryText,
+        entries: parsed.entries,
+        whitelistTerms: parsed.whitelistTerms
+      };
+    }
     const text = await file.text();
     return { kind: "text", name, text: text.trim() };
   }
@@ -382,6 +607,9 @@
     extractDocxText,
     extractPdfText,
     extractPdfTextFallback,
+    parseBibtex,
+    parseRis,
+    parseBibliography,
     ingestLocalFile
   };
 });

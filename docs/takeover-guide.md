@@ -74,3 +74,14 @@ python -X utf8 -m harness.study \
   --mode fast \
   --gap-policy narrow_to_existing
 ```
+
+---
+
+## 四、 逻辑透视台（`y = x` 偏离曲线 + 四级下钻 + 逐句 Diff）
+
+无论你是刚导入半成品还是刚跑完一轮完稿，都可以直接打开 **[在线工作台 · 逻辑透视台](https://huh7i5.github.io/AI-prompts-writing/builder/?lang=zh&xray=1)**（或在 CLI 运行 `python -X utf8 scripts/xray_paper.py inspect --input draft.md --bib refs.bib`）：
+
+- **可视化 `y = x` 逻辑曲线**：横轴为文章行进进度，虚线 `y = x` 为理想推进基线；**向上凸出（朱砂红）**代表前置章节超前下结论或空降未定义黑话，**向下凹陷（靛蓝）**代表段间承接断层、罗列跨层次或证据空心。
+- **四级逐层下钻**：在 `一级标题 H1 → 二级标题 H2 → 三级标题 H3 → 段落级 P` 间自由缩放，点击曲线上任意异常点直接定位对应段落与病灶明细。
+- **`.bib / .ris` 文献术语白名单**：导入 Zotero / EndNote 导出的文献库，自动放行领域真实术语，避免误伤专有名词。
+- **逐句红绿 Diff 与补实验增量回填**：选中任意病灶或粘贴新跑出的 CSV 数据后，支持 BYOK 单点精修或免 Key 复制提示词回填；系统自动核查数字与引文零漂移，采纳后曲线平滑回拉至 `y = x` 附近。

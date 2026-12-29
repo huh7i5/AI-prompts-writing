@@ -1,0 +1,289 @@
+/* Kraft Folio Logic X-Ray & Word-Level Diff Workbench Styles
+ * Inherits palette & surface hierarchy from kraft-tokens.css (Paper & Night Ink).
+ */
+
+.modal-sheet.xray-wide {
+  max-width: 1080px;
+  width: calc(100vw - 32px);
+}
+
+.xray-top-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.xray-score-strip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 8px 12px;
+  border: 1px solid var(--kraft-line);
+  border-radius: var(--kraft-radius-3);
+  background: var(--kraft-card);
+  margin-bottom: 12px;
+}
+
+.xray-score-big {
+  font-family: var(--kraft-font-mono);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--kraft-ink);
+}
+
+.xray-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  font-size: 0.74rem;
+  font-family: var(--kraft-font-mono);
+  border-radius: 2px;
+  border: 1px solid var(--kraft-line);
+  color: var(--kraft-text-muted-paper);
+  background: var(--kraft-paper);
+}
+
+.xray-badge.overshoot {
+  color: var(--kraft-red);
+  border-color: var(--kraft-red);
+  background: var(--kraft-red-soft);
+}
+
+.xray-badge.dip {
+  color: #355873;
+  border-color: #355873;
+  background: rgba(53, 88, 115, 0.10);
+}
+
+html[data-kraft-theme="night"] .xray-badge.dip {
+  color: #82b5d9;
+  border-color: #6fa3c7;
+  background: rgba(111, 163, 199, 0.16);
+}
+
+.xray-badge.ok {
+  color: var(--kraft-green);
+  border-color: var(--kraft-green);
+  background: var(--kraft-green-soft);
+}
+
+.xray-main-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.9fr);
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.xray-panel {
+  border: 1px solid var(--kraft-line);
+  border-radius: var(--kraft-radius-3);
+  background: var(--kraft-sheet);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.xray-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--kraft-ink);
+  border-bottom: 1px solid var(--kraft-line);
+  padding-bottom: 6px;
+}
+
+.xray-canvas-wrap {
+  position: relative;
+  width: 100%;
+  height: 270px;
+}
+
+.xray-canvas-wrap canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: pointer;
+  border-radius: 2px;
+}
+
+.xray-legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 0.74rem;
+  color: var(--kraft-text-muted-paper);
+}
+
+.xray-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+
+.xray-dot.overshoot { background: var(--kraft-red); }
+.xray-dot.dip { background: #355873; }
+html[data-kraft-theme="night"] .xray-dot.dip { background: #6fa3c7; }
+.xray-dot.ok { background: var(--kraft-green); }
+
+.xray-outline-tree {
+  max-height: 288px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-right: 2px;
+}
+
+.xray-tree-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  padding: 5px 8px;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  background: transparent;
+  color: var(--kraft-ink);
+  font-size: 0.79rem;
+  font-family: var(--kraft-font-sans);
+  cursor: pointer;
+  transition: background 120ms var(--kraft-ease), border-color 120ms var(--kraft-ease);
+}
+
+.xray-tree-item:hover {
+  background: var(--kraft-hover);
+}
+
+.xray-tree-item.active {
+  background: var(--kraft-paper-2);
+  border-color: var(--kraft-edge-2);
+  font-weight: 600;
+}
+
+.xray-tree-item.lvl-1 { padding-left: 8px; font-weight: 600; }
+.xray-tree-item.lvl-2 { padding-left: 20px; }
+.xray-tree-item.lvl-3 { padding-left: 32px; font-size: 0.76rem; }
+.xray-tree-item.lvl-4 { padding-left: 42px; font-size: 0.74rem; color: var(--kraft-text-muted-paper); }
+
+.xray-tree-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+
+.xray-bottom-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.25fr);
+  gap: 14px;
+}
+
+.xray-findings-list {
+  max-height: 260px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.xray-finding-card {
+  border: 1px solid var(--kraft-line);
+  border-left: 3px solid var(--kraft-edge-2);
+  border-radius: 2px;
+  padding: 8px 10px;
+  background: var(--kraft-card);
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.xray-finding-card.overshoot { border-left-color: var(--kraft-red); }
+.xray-finding-card.dip { border-left-color: #355873; }
+html[data-kraft-theme="night"] .xray-finding-card.dip { border-left-color: #6fa3c7; }
+.xray-finding-card.selected {
+  background: var(--kraft-paper-2);
+  border-color: var(--kraft-ink);
+}
+
+.xray-finding-title {
+  font-weight: 600;
+  color: var(--kraft-ink);
+  margin-bottom: 3px;
+}
+
+.xray-finding-detail {
+  color: var(--kraft-text-muted-paper);
+  line-height: 1.45;
+  margin-bottom: 4px;
+}
+
+.xray-finding-snippet {
+  font-family: var(--kraft-font-mono);
+  font-size: 0.73rem;
+  padding: 3px 6px;
+  background: var(--kraft-paper);
+  border-radius: 2px;
+  color: var(--kraft-ink);
+  word-break: break-word;
+}
+
+.xray-diff-box {
+  min-height: 132px;
+  max-height: 220px;
+  overflow-y: auto;
+  padding: 10px 12px;
+  border: 1px solid var(--kraft-line);
+  border-radius: 2px;
+  background: var(--kraft-card);
+  font-family: var(--kraft-font-serif);
+  font-size: 0.88rem;
+  line-height: 1.75;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--kraft-ink);
+}
+
+.xray-diff-del {
+  background: var(--kraft-red-soft);
+  color: var(--kraft-red);
+  text-decoration: line-through;
+  padding: 0 2px;
+  border-radius: 2px;
+}
+
+.xray-diff-add {
+  background: var(--kraft-green-soft);
+  color: var(--kraft-green);
+  font-weight: 600;
+  padding: 0 2px;
+  border-radius: 2px;
+}
+
+.xray-backfill-box {
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--kraft-line);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+@media (max-width: 860px) {
+  .xray-main-grid,
+  .xray-bottom-grid {
+    grid-template-columns: 1fr;
+  }
+}

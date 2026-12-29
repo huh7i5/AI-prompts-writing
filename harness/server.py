@@ -23,7 +23,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
-from harness import __version__, evidence_store, takeover
+from harness import __version__, evidence_store, logic_xray, takeover
 from harness.chapters import ChapterConflict, ChapterFlow
 from harness.config import PROVIDER_PRESETS, REPO_ROOT, ProviderConfig
 from harness.orchestrator import WritingHarnessOrchestrator
@@ -308,6 +308,18 @@ class HarnessRequestHandler(BaseHTTPRequestHandler):
 
         if path == "/api/chapters":
             return self._chapters(body.get("mode", "paper"), body)
+
+        if path == "/api/xray/inspect":
+            lang = "en" if str(body.get("lang") or "zh") == "en" else "zh"
+            text = str(body.get("text") or "")
+            whitelist = body.get("whitelist_terms") if isinstance(body.get("whitelist_terms"), list) else []
+            bib_text = str(body.get("bib_text") or "")
+            if bib_text.strip():
+                parsed_bib = logic_xray.parse_bibliography(bib_text, str(body.get("bib_filename") or "refs.bib"))
+                whitelist = list(whitelist) + parsed_bib["whitelist_terms"]
+            report = logic_xray.analyze_logic_local(text, lang=lang, whitelist_terms=whitelist)
+            self._send_json(HTTPStatus.OK, {"ok": True, "xray": report})
+            return
 
         if path == "/api/takeover/inspect":
             lang = "en" if str(body.get("lang") or "zh") == "en" else "zh"

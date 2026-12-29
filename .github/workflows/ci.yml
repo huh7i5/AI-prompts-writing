@@ -31,8 +31,8 @@ jobs:
       - name: Run pure-browser Harness test suite (Node.js)
         run: node tests/test_browser_harness.mjs
 
-      - name: Run browser module integrity and viewer tests (Node.js)
-        run: node --test tests/test_doi_identity.mjs tests/test_browser_run_integrity.mjs tests/test_table_fidelity.mjs tests/chapters_desk.mjs tests/evidence_viewer.mjs
+      - name: Run browser module integrity, Logic X-Ray, and viewer tests (Node.js)
+        run: node --test tests/test_logic_xray.mjs tests/test_doi_identity.mjs tests/test_browser_run_integrity.mjs tests/test_table_fidelity.mjs tests/chapters_desk.mjs tests/evidence_viewer.mjs
 
       - name: Run full Python unittest suite (196 tests)
         run: python -B -m unittest discover -s tests -p "test_*.py"

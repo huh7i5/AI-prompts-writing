@@ -21,6 +21,7 @@
   <link rel="stylesheet" href="./lib/kraft-tokens.css" />
   <link rel="stylesheet" href="./lib/evidence.css" />
   <link rel="stylesheet" href="./lib/chapters.css" />
+  <link rel="stylesheet" href="./lib/logic_xray.css" />
   <style>
     :root {
       --kraft-cover: var(--kraft-kraft);
@@ -1311,8 +1312,9 @@
           <div class="preset-tabs" id="presetBar" role="group" aria-label="论文类型"></div>
           <div class="composer-tools">
             <button type="button" class="quiet-btn" id="openTakeoverBtn">接手半成品</button>
+            <button type="button" class="quiet-btn" id="openXrayBtn">逻辑透视</button>
             <button type="button" class="quiet-btn" id="importFileBtn">导入</button>
-            <input type="file" id="localFileInput" accept=".txt,.md,.csv,.docx,.pdf" hidden />
+            <input type="file" id="localFileInput" accept=".txt,.md,.csv,.docx,.pdf,.bib,.ris" hidden />
             <button type="button" class="quiet-btn" id="loadSampleBtn">示例</button>
             <button type="button" class="quiet-btn" id="resetBtn">清空</button>
           </div>
@@ -1464,7 +1466,7 @@
         <label for="takeoverDraftInput" id="takeoverInputLabel" style="font-size:0.82rem;font-weight:600;color:var(--ink-soft);">1. 放入半成品材料（文件仅在本地浏览器读取）</label>
         <div style="display:flex;align-items:center;flex-wrap:wrap;gap:12px;">
           <button type="button" class="quiet-btn" id="takeoverImportBtn">导入多文件</button>
-          <input type="file" id="takeoverFilesInput" multiple accept=".txt,.md,.csv,.docx,.pdf" hidden />
+          <input type="file" id="takeoverFilesInput" multiple accept=".txt,.md,.csv,.docx,.pdf,.bib,.ris" hidden />
           <button type="button" class="quiet-btn" id="takeoverSampleBtn">载入半成品样例</button>
           <button type="button" class="quiet-btn" id="takeoverClearBtn">清空</button>
         </div>
@@ -1534,12 +1536,128 @@
             <button type="button" class="press-btn" style="width:auto;height:34px;margin:0;padding:0 16px;font-size:0.83rem" id="takeoverExportDocxBtn">导出合稿 Word</button>
             <button type="button" class="quiet-btn" id="takeoverExportTexBtn">导出合稿 LaTeX</button>
             <button type="button" class="quiet-btn" id="takeoverCopyChecklistBtn">复制 3 分钟必核清单</button>
+            <button type="button" class="quiet-btn" id="takeoverOpenXrayBtn">逻辑透视与 Diff</button>
           </div>
           <span class="usage-mono" id="takeoverExportMeta"></span>
         </div>
       </div>
 
       <div class="modal-status" id="takeoverStatus" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <!-- Logic X-Ray & Word-Level Diff Workbench Modal -->
+  <div class="modal-bg" id="xrayModal" hidden role="dialog" aria-modal="true" aria-labelledby="xrayModalTitle">
+    <div class="modal-sheet xray-wide">
+      <span class="kraft-tape" aria-hidden="true"></span>
+      <div class="modal-head">
+        <h3 class="modal-title" id="xrayModalTitle">论文逻辑透视台 · y=x 偏离曲线与逐句 Diff</h3>
+        <button type="button" class="quiet-btn" id="xrayModalClose">关闭</button>
+      </div>
+      <p class="modal-note" id="xrayModalIntro">放入论文草稿与可选 .bib/.ris 文献库：本机先 0 Token 扫描阶段越界、疑似编造黑话、段间断层与并列跨层，绘制 y=x 偏离曲线并支持四级下钻与逐句红绿 Diff 审校（采纳后实时拉平曲线）。</p>
+
+      <div class="xray-top-controls">
+        <div style="display:flex;align-items:center;flex-wrap:wrap;gap:10px;">
+          <button type="button" class="quiet-btn" id="xrayImportBtn">导入文稿/文献 (.md/.docx/.pdf/.bib/.ris)</button>
+          <input type="file" id="xrayFilesInput" multiple accept=".txt,.md,.csv,.docx,.pdf,.bib,.ris" hidden />
+          <button type="button" class="quiet-btn" id="xraySampleBtn">载入病灶示范论文</button>
+          <button type="button" class="quiet-btn" id="xraySyncDraftBtn">同步当前稿件</button>
+          <button type="button" class="quiet-btn" id="xrayToggleSourceBtn">展开/收起全文</button>
+        </div>
+        <div style="display:flex;align-items:center;flex-wrap:wrap;gap:10px;">
+          <button type="button" class="quiet-btn" id="xrayUndoBtn" disabled>撤销上步修改</button>
+          <button type="button" class="quiet-btn" id="runXrayDeepBtn">BYOK 深度复诊</button>
+          <button type="button" class="press-btn" style="width:auto;height:33px;margin:0;padding:0 15px;font-size:0.82rem" id="runXrayLocalBtn">0-Token 即时透视</button>
+        </div>
+      </div>
+
+      <div class="field-block" id="xraySourceWrap" style="margin-bottom:10px;">
+        <textarea id="xraySourceInput" style="min-height:110px" placeholder="粘贴论文全文或导入 .md/.docx/.pdf；同时可导入 Zotero/EndNote 导出的 .bib/.ris 建立领域术语白名单…"></textarea>
+      </div>
+
+      <div class="xray-score-strip" id="xrayScoreStrip" hidden>
+        <span class="xray-score-big" id="xrayAlignmentScore">逻辑贴合度 100%</span>
+        <span class="xray-badge overshoot" id="xrayOvershootBadge">凸出 0</span>
+        <span class="xray-badge dip" id="xrayDipBadge">凹陷 0</span>
+        <span class="xray-badge" id="xrayWhitelistBadge">文献术语白名单 0</span>
+        <div class="pill-strip" id="xrayZoomBar" style="margin:0 0 0 auto;" role="group" aria-label="透视层级缩放">
+          <button type="button" class="pill-opt active" data-zoom="h1">一级标题 H1</button>
+          <button type="button" class="pill-opt" data-zoom="h2">二级标题 H2</button>
+          <button type="button" class="pill-opt" data-zoom="h3">三级标题 H3</button>
+          <button type="button" class="pill-opt" data-zoom="p">段落级 P</button>
+        </div>
+      </div>
+
+      <div id="xrayStageWrap" hidden>
+        <div class="xray-main-grid">
+          <div class="xray-panel">
+            <div class="xray-panel-head">
+              <span id="xrayCurveHeading">全局逻辑走势曲线（点击节点下钻定位）</span>
+              <span class="usage-mono" id="xrayCurveMeta"></span>
+            </div>
+            <div class="xray-canvas-wrap">
+              <canvas id="xrayCurveCanvas" aria-label="y=x 论文逻辑偏离曲线"></canvas>
+            </div>
+            <div class="xray-legend">
+              <span><i class="xray-dot overshoot"></i>凸出：超前下结论 / 空降疑似黑话</span>
+              <span><i class="xray-dot dip"></i>凹陷：段间断层 / 并列跨层 / 缺数据</span>
+              <span><i class="xray-dot ok"></i>贴合：顺沿 y=x 推进</span>
+            </div>
+          </div>
+
+          <div class="xray-panel">
+            <div class="xray-panel-head">
+              <span>标题树下钻（H1 / H2 / H3 / 段落）</span>
+              <span class="usage-mono" id="xrayOutlineMeta"></span>
+            </div>
+            <div class="xray-outline-tree" id="xrayOutlineTree"></div>
+          </div>
+        </div>
+
+        <div class="xray-bottom-grid">
+          <div class="xray-panel">
+            <div class="xray-panel-head">
+              <span id="xrayFindingsHeading">当前节点病灶明细</span>
+              <span class="usage-mono" id="xrayFindingsCount"></span>
+            </div>
+            <div class="xray-findings-list" id="xrayFindingsList"></div>
+            <div class="xray-backfill-box">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                <span style="font-size:0.76rem;font-weight:600;color:var(--ink-soft);">补实验 / 新数据增量回填（仅改受影响槽位段）</span>
+                <button type="button" class="quiet-btn" id="xrayMatchBackfillBtn">定位待回填段</button>
+              </div>
+              <textarea id="xrayBackfillInput" style="min-height:54px;font-size:0.78rem;" placeholder="可选：粘贴刚跑出的新 CSV 指标或实验结果，仅注入选中槽位段，不动其他已定稿章节…"></textarea>
+              <div id="xrayBackfillTargets" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+            </div>
+          </div>
+
+          <div class="xray-panel">
+            <div class="xray-panel-head">
+              <span id="xrayDiffHeading">逐句红绿 Diff 审校台</span>
+              <span class="xray-badge ok" id="xrayLockBadge">数字/引文锁待检</span>
+            </div>
+            <div style="display:flex;align-items:center;flex-wrap:wrap;gap:10px;">
+              <button type="button" class="press-btn" style="width:auto;height:31px;margin:0;padding:0 13px;font-size:0.79rem" id="xrayFixByokBtn">BYOK 定向精修此段</button>
+              <button type="button" class="quiet-btn" id="xrayCopyFixPromptBtn">免 Key 复制单点精修词</button>
+              <button type="button" class="quiet-btn" id="xrayToggleEditBtn">手动编辑/粘贴改写</button>
+            </div>
+            <textarea id="xrayProposedInput" hidden style="min-height:86px;font-size:0.82rem;" placeholder="粘贴外部模型改写结果或直接在此手改该段落，下方实时展示词级红绿 Diff 与数字锁定校验…"></textarea>
+            <div class="xray-diff-box" id="xrayDiffBox">点击左侧曲线节点或病灶项查看当前段落与修改 Diff。</div>
+            <div class="modal-actions" style="margin-top:4px;">
+              <div style="display:flex;align-items:center;flex-wrap:wrap;gap:10px;">
+                <button type="button" class="press-btn" style="width:auto;height:32px;margin:0;padding:0 14px;font-size:0.8rem" id="xrayAcceptDiffBtn" disabled>采纳修改并重绘曲线</button>
+                <button type="button" class="quiet-btn" id="xrayDiscardDiffBtn" disabled>放弃修改</button>
+              </div>
+              <div style="display:flex;align-items:center;flex-wrap:wrap;gap:12px;">
+                <button type="button" class="quiet-btn" id="xrayExportDocxBtn">导出修订 Word</button>
+                <button type="button" class="quiet-btn" id="xrayExportTexBtn">导出修订 LaTeX</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-status" id="xrayStatus" aria-live="polite"></div>
     </div>
   </div>
 
@@ -1654,6 +1772,7 @@
   <script src="./lib/export_docx_tex.js"></script>
   <script src="./lib/file_ingest.js"></script>
   <script src="./lib/takeover.js"></script>
+  <script src="./lib/logic_xray.js"></script>
   <script src="./lib/evidence.js"></script>
   <script src="./lib/chapters.js"></script>
   <script>
@@ -1890,6 +2009,7 @@
         langBtn: "EN",
         searchPh: "搜索 43 项任务…",
         takeoverBtn: "接手半成品",
+        xrayBtn: "逻辑透视",
         importBtn: "导入",
         sampleBtn: "示例",
         resetBtn: "清空",
@@ -1944,6 +2064,7 @@
         langBtn: "中文",
         searchPh: "Search 43 tasks…",
         takeoverBtn: "Takeover",
+        xrayBtn: "Logic X-Ray",
         importBtn: "Import",
         sampleBtn: "Sample",
         resetBtn: "Clear",
@@ -2082,6 +2203,7 @@
       el("langBtn").textContent = u.langBtn;
       el("searchInput").placeholder = u.searchPh;
       el("openTakeoverBtn").textContent = u.takeoverBtn;
+      if (el("openXrayBtn")) el("openXrayBtn").textContent = u.xrayBtn;
       el("importFileBtn").textContent = u.importBtn;
       el("loadSampleBtn").textContent = u.sampleBtn;
       el("resetBtn").textContent = u.resetBtn;
@@ -2093,6 +2215,7 @@
       el("copyBtnText").textContent = u.copyPrompt;
       el("diagCloseBtn").textContent = u.close;
       el("takeoverModalClose").textContent = u.close;
+      if (el("xrayModalClose")) el("xrayModalClose").textContent = u.close;
       el("notebookModalClose").textContent = u.close;
       el("litModalClose").textContent = u.close;
       el("apiModalClose").textContent = u.close;
@@ -2680,6 +2803,7 @@
       if (m) m.setAttribute("content", next === "night" ? "#1c1712" : "#f4eee2");
       try { localStorage.setItem("apw-kraft-theme", next); } catch (e) {}
       renderChrome();
+      if (typeof redrawXrayCanvas === "function" && !el("xrayModal").hidden) redrawXrayCanvas();
     };
 
     el("langBtn").onclick = () => {
@@ -3986,10 +4110,681 @@
       el("takeoverStatus").className = "modal-status ok";
       el("takeoverStatus").textContent = "已复制《交稿前 3 分钟必核清单》。";
     };
+    el("takeoverOpenXrayBtn").onclick = () => {
+      const merged = takeoverState.mergedManuscript || window.APW.buildMergedManuscript(window.APW.loadNotebook(), { title: "半成品接手完稿" });
+      const text = (merged && merged.markdown) || el("takeoverDraftInput").value.trim();
+      el("takeoverModal").hidden = true;
+      openXrayModal(text);
+    };
+
+    /* ================= Logic X-Ray & Word-Level Diff Workbench Controller ================= */
+    const xrayState = {
+      manuscript: "",
+      report: null,
+      zoomLevel: "h1",
+      selectedNodeId: "",
+      hoveredNodeId: "",
+      selectedFindingId: "",
+      proposedText: "",
+      hitTargets: [],
+      whitelistTerms: [],
+      bibEntries: [],
+      history: [],
+      prevPointsMap: null,
+      running: false
+    };
+
+    function redrawXrayCanvas(animateFromMap) {
+      if (!xrayState.report || !window.APW || !window.APW.renderLogicCurveCanvas) return;
+      const canvas = el("xrayCurveCanvas");
+      const series = xrayState.report.series[xrayState.zoomLevel] || xrayState.report.series.h1;
+      if (!animateFromMap || typeof requestAnimationFrame !== "function") {
+        xrayState.hitTargets = window.APW.renderLogicCurveCanvas(canvas, series, {
+          lang: state.lang,
+          selectedNodeId: xrayState.selectedNodeId,
+          hoveredNodeId: xrayState.hoveredNodeId
+        });
+        return;
+      }
+      const startTime = performance.now();
+      const duration = 260;
+      const stepFrame = (now) => {
+        const t = Math.min(1, (now - startTime) / duration);
+        const ease = 1 - Math.pow(1 - t, 3);
+        const blendedPoints = series.points.map((pt) => {
+          const prev = animateFromMap.get(pt.nodeId);
+          if (!prev) return pt;
+          return Object.assign({}, pt, {
+            y: prev.y + (pt.y - prev.y) * ease,
+            delta: prev.delta + (pt.delta - prev.delta) * ease
+          });
+        });
+        xrayState.hitTargets = window.APW.renderLogicCurveCanvas(canvas, Object.assign({}, series, { points: blendedPoints }), {
+          lang: state.lang,
+          selectedNodeId: xrayState.selectedNodeId,
+          hoveredNodeId: xrayState.hoveredNodeId
+        });
+        if (t < 1) requestAnimationFrame(stepFrame);
+      };
+      requestAnimationFrame(stepFrame);
+    }
+
+    function getActiveXrayParagraph() {
+      if (!xrayState.report) return null;
+      const findings = xrayState.report.findings;
+      const activeFinding = findings.find((f) => f.id === xrayState.selectedFindingId);
+      if (activeFinding) {
+        const p = xrayState.report.tree.paragraphs.find((x) => x.id === activeFinding.paragraphId);
+        if (p) return p;
+      }
+      const selNode = xrayState.report.tree.allNodes.find((n) => n.id === xrayState.selectedNodeId);
+      if (selNode) {
+        if (selNode.level === 4) return selNode;
+        const firstP = xrayState.report.tree.paragraphs.find(
+          (p) => p.h1Id === selNode.id || p.h2Id === selNode.id || p.h3Id === selNode.id || p.parentId === selNode.id
+        );
+        if (firstP) return firstP;
+      }
+      return xrayState.report.tree.paragraphs[0] || null;
+    }
+
+    function renderXrayDiffPanel() {
+      const targetP = getActiveXrayParagraph();
+      const diffBox = el("xrayDiffBox");
+      const lockBadge = el("xrayLockBadge");
+      const acceptBtn = el("xrayAcceptDiffBtn");
+      const discardBtn = el("xrayDiscardDiffBtn");
+
+      if (!targetP) {
+        diffBox.textContent = "请先导入或粘贴论文文本并运行即时透视。";
+        lockBadge.className = "xray-badge";
+        lockBadge.textContent = "数字/引文锁待检";
+        acceptBtn.disabled = true;
+        discardBtn.disabled = true;
+        return;
+      }
+
+      el("xrayDiffHeading").textContent = `逐句红绿 Diff 审校台（${targetP.id}）`;
+      const proposed = String(xrayState.proposedText || "").trim();
+      if (!proposed || proposed === targetP.text.trim()) {
+        diffBox.textContent = targetP.text;
+        lockBadge.className = "xray-badge ok";
+        lockBadge.textContent = "原文未改动";
+        acceptBtn.disabled = true;
+        discardBtn.disabled = !proposed;
+        return;
+      }
+
+      const diff = window.APW.computeInlineDiff(targetP.text, proposed);
+      const lock = window.APW.verifyNumericAndCitationLock(targetP.text, proposed, el("xrayBackfillInput").value.trim());
+      diffBox.innerHTML = "";
+      for (const seg of diff.segments) {
+        if (seg.type === "del") {
+          const sp = document.createElement("del");
+          sp.className = "xray-diff-del";
+          sp.textContent = seg.text;
+          diffBox.appendChild(sp);
+        } else if (seg.type === "add") {
+          const sp = document.createElement("ins");
+          sp.className = "xray-diff-add";
+          sp.textContent = seg.text;
+          diffBox.appendChild(sp);
+        } else {
+          diffBox.appendChild(document.createTextNode(seg.text));
+        }
+      }
+
+      if (lock.locked) {
+        lockBadge.className = "xray-badge ok";
+        lockBadge.textContent = `数字/引文已锁定 (-${diff.delChars}/+${diff.addChars})`;
+      } else {
+        const warns = [];
+        if (lock.missingNumbers.length) warns.push(`丢失数字:${lock.missingNumbers.join(",")}`);
+        if (lock.addedNumbers.length) warns.push(`新增未核数字:${lock.addedNumbers.join(",")}`);
+        if (lock.missingCitations.length) warns.push(`丢失引文:${lock.missingCitations.join(",")}`);
+        lockBadge.className = "xray-badge overshoot";
+        lockBadge.textContent = warns.join(" ; ");
+      }
+      acceptBtn.disabled = !diff.changed;
+      discardBtn.disabled = false;
+    }
+
+    function renderXrayFindingsPanel() {
+      const list = el("xrayFindingsList");
+      list.innerHTML = "";
+      if (!xrayState.report) return;
+
+      const selId = xrayState.selectedNodeId;
+      const allFindings = xrayState.report.findings;
+      let scoped = allFindings;
+      if (selId) {
+        const node = xrayState.report.tree.allNodes.find((n) => n.id === selId);
+        if (node) {
+          const idSet = new Set([node.id]);
+          const collect = (n) => {
+            for (const p of n.paragraphs || []) idSet.add(p.id);
+            for (const c of n.children || []) { idSet.add(c.id); collect(c); }
+          };
+          collect(node);
+          scoped = allFindings.filter((f) => idSet.has(f.nodeId) || idSet.has(f.paragraphId));
+        }
+      }
+
+      el("xrayFindingsCount").textContent = `${scoped.length} 项`;
+      if (!scoped.length) {
+        const okDiv = document.createElement("div");
+        okDiv.className = "xray-finding-card";
+        okDiv.textContent = "该节点未检测到显著逻辑偏离，走势贴合 y=x 基线。";
+        list.appendChild(okDiv);
+        renderXrayDiffPanel();
+        return;
+      }
+
+      if (!scoped.some((f) => f.id === xrayState.selectedFindingId)) {
+        xrayState.selectedFindingId = scoped[0].id;
+      }
+
+      for (const f of scoped) {
+        const card = document.createElement("div");
+        card.className = `xray-finding-card ${f.direction}${f.id === xrayState.selectedFindingId ? " selected" : ""}`;
+        const tDiv = document.createElement("div");
+        tDiv.className = "xray-finding-title";
+        tDiv.textContent = `[${f.direction === "overshoot" ? "凸出" : "凹陷"}${f.verifiedByLlm ? " · 深诊" : ""}] ${f.title}`;
+        const dDiv = document.createElement("div");
+        dDiv.className = "xray-finding-detail";
+        dDiv.textContent = `${f.detail} 建议：${f.suggestion}`;
+        const sDiv = document.createElement("div");
+        sDiv.className = "xray-finding-snippet";
+        sDiv.textContent = `${f.paragraphId}: ${f.snippet}`;
+        card.appendChild(tDiv);
+        card.appendChild(dDiv);
+        card.appendChild(sDiv);
+        card.onclick = () => {
+          xrayState.selectedFindingId = f.id;
+          xrayState.proposedText = "";
+          el("xrayProposedInput").value = "";
+          renderXrayFindingsPanel();
+        };
+        list.appendChild(card);
+      }
+      renderXrayDiffPanel();
+    }
+
+    function renderXrayOutlineTree() {
+      const box = el("xrayOutlineTree");
+      box.innerHTML = "";
+      if (!xrayState.report) return;
+      const r = xrayState.report;
+      el("xrayOutlineMeta").textContent = `${r.summary.h1Count} 章 / ${r.summary.paragraphCount} 段`;
+
+      const countForNode = (node) => {
+        const ids = new Set([node.id]);
+        const walk = (n) => {
+          for (const p of n.paragraphs || []) ids.add(p.id);
+          for (const c of n.children || []) { ids.add(c.id); walk(c); }
+        };
+        walk(node);
+        let up = 0;
+        let down = 0;
+        for (const f of r.findings) {
+          if (ids.has(f.nodeId) || ids.has(f.paragraphId)) {
+            if (f.direction === "overshoot") up++;
+            else down++;
+          }
+        }
+        return { up, down };
+      };
+
+      const renderNode = (node) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `xray-tree-item lvl-${node.level}${node.id === xrayState.selectedNodeId ? " active" : ""}`;
+        const lbl = document.createElement("span");
+        lbl.className = "xray-tree-label";
+        lbl.textContent = node.level === 4 ? `[${node.id}] ${node.title}` : node.title;
+        btn.appendChild(lbl);
+
+        const c = countForNode(node);
+        if (c.up > 0) {
+          const b = document.createElement("span");
+          b.className = "xray-badge overshoot";
+          b.textContent = `+${c.up}`;
+          btn.appendChild(b);
+        }
+        if (c.down > 0) {
+          const b = document.createElement("span");
+          b.className = "xray-badge dip";
+          b.textContent = `-${c.down}`;
+          btn.appendChild(b);
+        }
+        if (c.up === 0 && c.down === 0) {
+          const b = document.createElement("span");
+          b.className = "xray-badge ok";
+          b.textContent = "顺";
+          btn.appendChild(b);
+        }
+        btn.onclick = () => {
+          xrayState.selectedNodeId = node.id;
+          xrayState.proposedText = "";
+          el("xrayProposedInput").value = "";
+          if (node.level === 4 && xrayState.zoomLevel !== "p") {
+            xrayState.zoomLevel = "p";
+            syncXrayZoomPills();
+          } else if (node.level === 3 && xrayState.zoomLevel === "h1") {
+            xrayState.zoomLevel = "h3";
+            syncXrayZoomPills();
+          } else if (node.level === 2 && xrayState.zoomLevel === "h1") {
+            xrayState.zoomLevel = "h2";
+            syncXrayZoomPills();
+          }
+          renderXrayOutlineTree();
+          renderXrayFindingsPanel();
+          redrawXrayCanvas();
+        };
+        box.appendChild(btn);
+
+        for (const p of node.paragraphs || []) renderNode(p);
+        for (const ch of node.children || []) renderNode(ch);
+      };
+
+      for (const h1 of r.tree.h1Nodes) renderNode(h1);
+    }
+
+    function syncXrayZoomPills() {
+      el("xrayZoomBar").querySelectorAll(".pill-opt").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.zoom === xrayState.zoomLevel);
+      });
+    }
+
+    function renderXrayWorkspace(animateFromMap) {
+      if (!xrayState.report) return;
+      const r = xrayState.report;
+      const ser = r.series[xrayState.zoomLevel] || r.series.h1;
+      el("xrayScoreStrip").hidden = false;
+      el("xrayStageWrap").hidden = false;
+      el("xrayAlignmentScore").textContent = `逻辑贴合度 ${ser.alignmentScore}%`;
+      el("xrayOvershootBadge").textContent = `凸出 ${r.summary.overshootCount}`;
+      el("xrayDipBadge").textContent = `凹陷 ${r.summary.dipCount}`;
+      el("xrayWhitelistBadge").textContent = `文献术语白名单 ${xrayState.whitelistTerms.length}`;
+      el("xrayCurveMeta").textContent = `${ser.points.length} 节点${r.llmAudited ? " · BYOK 已复诊" : " · 0-Token 本地"}`;
+      el("xrayUndoBtn").disabled = xrayState.history.length === 0;
+
+      if (!xrayState.selectedNodeId && ser.points.length) {
+        const worst = ser.points.slice().sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta))[0];
+        xrayState.selectedNodeId = worst ? worst.nodeId : ser.points[0].nodeId;
+      }
+      syncXrayZoomPills();
+      renderXrayOutlineTree();
+      renderXrayFindingsPanel();
+      redrawXrayCanvas(animateFromMap);
+    }
+
+    function runLocalXrayAnalysis(animateFromMap) {
+      const text = el("xraySourceInput").value.trim();
+      if (!text) {
+        el("xrayStatus").className = "modal-status err";
+        el("xrayStatus").textContent = "请先粘贴论文正文、导入文件，或点击「载入病灶示范论文」。";
+        return;
+      }
+      xrayState.manuscript = text;
+      xrayState.report = window.APW.analyzeLogicLocal(text, {
+        lang: state.lang,
+        whitelistTerms: xrayState.whitelistTerms
+      });
+      el("xraySourceWrap").hidden = true;
+      renderXrayWorkspace(animateFromMap);
+      el("xrayStatus").className = "modal-status ok";
+      el("xrayStatus").textContent = `0-Token 透视完成：共检出 ${xrayState.report.summary.totalFindings} 处偏离（凸出 ${xrayState.report.summary.overshootCount} / 凹陷 ${xrayState.report.summary.dipCount}），点击曲线任意节点即可下钻到逐句 Diff。`;
+    }
+
+    function openXrayModal(seedText) {
+      const initial = String(seedText || "").trim() || el("xraySourceInput").value.trim() || (currentSourceText() || byokState.outputText || "").trim();
+      if (initial) el("xraySourceInput").value = initial;
+      el("xrayModal").hidden = false;
+      if (el("xraySourceInput").value.trim()) {
+        runLocalXrayAnalysis();
+      } else {
+        el("xraySourceWrap").hidden = false;
+      }
+    }
+
+    el("openXrayBtn").onclick = () => openXrayModal("");
+    el("xrayModalClose").onclick = () => { el("xrayModal").hidden = true; };
+    el("xrayModal").onclick = (e) => { if (e.target === el("xrayModal")) el("xrayModal").hidden = true; };
+    el("xrayToggleSourceBtn").onclick = () => { el("xraySourceWrap").hidden = !el("xraySourceWrap").hidden; };
+    el("xraySyncDraftBtn").onclick = () => {
+      const seed = (byokState.outputText || currentSourceText() || "").trim();
+      if (!seed) {
+        el("xrayStatus").className = "modal-status err";
+        el("xrayStatus").textContent = "当前主编辑台暂无正文，可先粘贴文本或载入病灶示范论文。";
+        return;
+      }
+      el("xraySourceInput").value = seed;
+      xrayState.selectedNodeId = "";
+      xrayState.proposedText = "";
+      runLocalXrayAnalysis();
+    };
+    el("xraySampleBtn").onclick = () => {
+      el("xraySourceInput").value = window.APW.SAMPLE_XRAY_MANUSCRIPT[state.lang] || window.APW.SAMPLE_XRAY_MANUSCRIPT.zh;
+      xrayState.selectedNodeId = "";
+      xrayState.selectedFindingId = "";
+      xrayState.proposedText = "";
+      xrayState.history = [];
+      runLocalXrayAnalysis();
+    };
+    el("xrayImportBtn").onclick = () => { el("xrayFilesInput").value = ""; el("xrayFilesInput").click(); };
+    el("xrayFilesInput").onchange = async (e) => {
+      const list = Array.from(e.target.files || []);
+      if (!list.length || !window.APW || !window.APW.ingestLocalFile) return;
+      el("xrayStatus").className = "modal-status";
+      el("xrayStatus").textContent = `正在本机读取 ${list.length} 个文件…`;
+      const proseParts = [];
+      let addedTerms = 0;
+      for (const file of list) {
+        try {
+          const res = await window.APW.ingestLocalFile(file);
+          if (res.kind === "bib" || res.kind === "ris") {
+            xrayState.bibEntries.push(...(res.entries || []));
+            const set = new Set(xrayState.whitelistTerms);
+            for (const t of res.whitelistTerms || []) {
+              if (!set.has(t)) { set.add(t); addedTerms++; }
+            }
+            xrayState.whitelistTerms = Array.from(set);
+          } else if (res.kind === "csv") {
+            el("xrayBackfillInput").value = [el("xrayBackfillInput").value.trim(), res.text].filter(Boolean).join("\n\n");
+          } else {
+            proseParts.push(res.text);
+          }
+        } catch (err) {
+          el("xrayStatus").className = "modal-status err";
+          el("xrayStatus").textContent = `读取 ${file.name} 失败：${err.message || err}`;
+        }
+      }
+      if (proseParts.length) {
+        el("xraySourceInput").value = proseParts.join("\n\n");
+        xrayState.selectedNodeId = "";
+      }
+      if (el("xraySourceInput").value.trim()) {
+        runLocalXrayAnalysis();
+        if (addedTerms > 0) {
+          el("xrayStatus").className = "modal-status ok";
+          el("xrayStatus").textContent = `已导入文献库并加入 ${addedTerms} 条领域术语白名单，曲线已自动消误报重绘。`;
+        }
+      } else if (addedTerms > 0) {
+        el("xrayStatus").className = "modal-status ok";
+        el("xrayStatus").textContent = `已建立 ${xrayState.whitelistTerms.length} 条文献术语白名单，请继续导入论文草稿。`;
+      }
+    };
+    el("runXrayLocalBtn").onclick = () => runLocalXrayAnalysis();
+
+    el("xrayZoomBar").onclick = (e) => {
+      const btn = e.target.closest(".pill-opt");
+      if (!btn || !btn.dataset.zoom || !xrayState.report) return;
+      xrayState.zoomLevel = btn.dataset.zoom;
+      const ser = xrayState.report.series[xrayState.zoomLevel];
+      if (ser && ser.points.length && !ser.points.some((pt) => pt.nodeId === xrayState.selectedNodeId)) {
+        xrayState.selectedNodeId = ser.points[0].nodeId;
+      }
+      renderXrayWorkspace();
+    };
+
+    el("xrayCurveCanvas").addEventListener("mousemove", (e) => {
+      if (!xrayState.hitTargets.length) return;
+      const rect = e.currentTarget.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      let hit = null;
+      let bestDist = Infinity;
+      for (const h of xrayState.hitTargets) {
+        const d = Math.hypot(mx - h.cx, my - h.cy);
+        if (d <= h.r && d < bestDist) { bestDist = d; hit = h; }
+      }
+      const nextHover = hit ? hit.nodeId : "";
+      if (nextHover !== xrayState.hoveredNodeId) {
+        xrayState.hoveredNodeId = nextHover;
+        redrawXrayCanvas();
+      }
+    });
+    el("xrayCurveCanvas").addEventListener("mouseleave", () => {
+      if (xrayState.hoveredNodeId) {
+        xrayState.hoveredNodeId = "";
+        redrawXrayCanvas();
+      }
+    });
+    el("xrayCurveCanvas").addEventListener("click", (e) => {
+      if (!xrayState.hitTargets.length) return;
+      const rect = e.currentTarget.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      let hit = null;
+      let bestDist = Infinity;
+      for (const h of xrayState.hitTargets) {
+        const d = Math.hypot(mx - h.cx, my - h.cy);
+        if (d <= h.r + 6 && d < bestDist) { bestDist = d; hit = h; }
+      }
+      if (!hit) return;
+      xrayState.selectedNodeId = hit.nodeId;
+      xrayState.proposedText = "";
+      el("xrayProposedInput").value = "";
+      renderXrayOutlineTree();
+      renderXrayFindingsPanel();
+      redrawXrayCanvas();
+    });
+
+    el("runXrayDeepBtn").onclick = async () => {
+      if (!xrayState.report) runLocalXrayAnalysis();
+      if (!xrayState.report || xrayState.running) return;
+      if (!byokState.api_key && byokState.provider !== "ollama") {
+        el("xrayStatus").className = "modal-status err";
+        el("xrayStatus").textContent = "深度复诊需要自带 API Key，请先配置 API 设置（本机 0-Token 透视与免 Key 单点提示词无需 Key）。";
+        openApiModal();
+        return;
+      }
+      xrayState.running = true;
+      const pkg = window.APW.buildDeepAuditMessages(xrayState.report, { lang: state.lang });
+      el("xrayStatus").className = "modal-status";
+      el("xrayStatus").textContent = `正在执行 BYOK 深度逻辑复诊（约 ${pkg.estTokens} tokens 压缩骨架包）…`;
+      const prevMap = new Map((xrayState.report.series[xrayState.zoomLevel].points || []).map((pt) => [pt.nodeId, pt]));
+      try {
+        const res = await window.APW.streamOpenAICompat(
+          { provider: byokState.provider, base_url: byokState.base_url, model: byokState.model, api_key: byokState.api_key, temperature: 0.1 },
+          pkg.messages,
+          {}
+        );
+        const merged = window.APW.mergeDeepAuditJson(xrayState.report, res.content);
+        if (!merged.ok) {
+          el("xrayStatus").className = "modal-status err";
+          el("xrayStatus").textContent = merged.error;
+        } else {
+          xrayState.report = merged.report;
+          renderXrayWorkspace(prevMap);
+          el("xrayStatus").className = "modal-status ok";
+          el("xrayStatus").textContent = `BYOK 深度复诊完成：放行 ${merged.dismissedCount} 项真术语误报，新增 ${merged.addedCount} 处深层语义病灶。`;
+        }
+      } catch (err) {
+        el("xrayStatus").className = "modal-status err";
+        el("xrayStatus").textContent = `深度复诊失败：${err.message || err}`;
+      } finally {
+        xrayState.running = false;
+      }
+    };
+
+    el("xrayMatchBackfillBtn").onclick = () => {
+      if (!xrayState.report) runLocalXrayAnalysis();
+      if (!xrayState.report) return;
+      const targets = window.APW.matchBackfillTargets(xrayState.report, el("xrayBackfillInput").value.trim());
+      const box = el("xrayBackfillTargets");
+      box.innerHTML = "";
+      if (!targets.length) {
+        el("xrayStatus").className = "modal-status ok";
+        el("xrayStatus").textContent = "未发现含 [待补] 槽位或证据空心凹陷的段落。";
+        return;
+      }
+      for (const tg of targets) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "pill-opt";
+        btn.textContent = `${tg.paragraphId} · ${tg.reason}`;
+        btn.onclick = () => {
+          xrayState.selectedNodeId = tg.paragraphId;
+          xrayState.zoomLevel = "p";
+          const hitF = xrayState.report.findings.find((f) => f.paragraphId === tg.paragraphId);
+          if (hitF) xrayState.selectedFindingId = hitF.id;
+          renderXrayWorkspace();
+          el("xrayStatus").className = "modal-status ok";
+          el("xrayStatus").textContent = `已定位至 ${tg.paragraphId}，点击「BYOK 定向精修此段」或「免 Key 复制单点精修词」即可把新数据精准填回该段。`;
+        };
+        box.appendChild(btn);
+      }
+    };
+
+    function getActiveXrayFindingOrSynthetic() {
+      if (!xrayState.report) return null;
+      const found = xrayState.report.findings.find((f) => f.id === xrayState.selectedFindingId);
+      if (found) return found;
+      const p = getActiveXrayParagraph();
+      if (!p) return null;
+      return {
+        id: "manual",
+        paragraphId: p.id,
+        nodeId: p.h3Id || p.h2Id || p.h1Id,
+        title: "段落逻辑顺畅化与新证据整合",
+        detail: "按上下文逻辑顺畅改写该段并整合提供的真实数据。",
+        suggestion: "保持数字与引文精确不变，去除防御套话。"
+      };
+    }
+
+    el("xrayCopyFixPromptBtn").onclick = async () => {
+      if (!xrayState.report) runLocalXrayAnalysis();
+      const f = getActiveXrayFindingOrSynthetic();
+      if (!f) return;
+      const pkg = window.APW.buildSingleFixMessages(xrayState.manuscript, xrayState.report, f, {
+        lang: state.lang,
+        extraEvidence: el("xrayBackfillInput").value.trim()
+      });
+      await writeClipboard(pkg.zeroKeyPrompt);
+      el("xrayProposedInput").hidden = false;
+      el("xrayStatus").className = "modal-status ok";
+      el("xrayStatus").textContent = "已复制单点精修提示词；把外部模型改写后的段落贴入下方输入框即可立即查看红绿 Diff 并采纳。";
+    };
+
+    el("xrayToggleEditBtn").onclick = () => {
+      const box = el("xrayProposedInput");
+      box.hidden = !box.hidden;
+      if (!box.hidden && !box.value.trim()) {
+        const p = getActiveXrayParagraph();
+        if (p) box.value = p.text;
+      }
+    };
+
+    el("xrayProposedInput").oninput = () => {
+      xrayState.proposedText = el("xrayProposedInput").value;
+      renderXrayDiffPanel();
+    };
+
+    el("xrayFixByokBtn").onclick = async () => {
+      if (!xrayState.report) runLocalXrayAnalysis();
+      const f = getActiveXrayFindingOrSynthetic();
+      if (!f || xrayState.running) return;
+      if (!byokState.api_key && byokState.provider !== "ollama") {
+        el("xrayStatus").className = "modal-status err";
+        el("xrayStatus").textContent = "在线定向精修需要自带 API Key；也可点旁边的「免 Key 复制单点精修词」。";
+        openApiModal();
+        return;
+      }
+      xrayState.running = true;
+      const pkg = window.APW.buildSingleFixMessages(xrayState.manuscript, xrayState.report, f, {
+        lang: state.lang,
+        extraEvidence: el("xrayBackfillInput").value.trim()
+      });
+      el("xrayStatus").className = "modal-status";
+      el("xrayStatus").textContent = `正在定向精修 ${f.paragraphId} 并核验数字/引文锁…`;
+      try {
+        const res = await window.APW.streamOpenAICompat(
+          { provider: byokState.provider, base_url: byokState.base_url, model: byokState.model, api_key: byokState.api_key, temperature: 0.25 },
+          pkg.messages,
+          {}
+        );
+        const clean = String(res.content || "").replace(/^```[a-z]*\s*|\s*```$/gi, "").trim();
+        xrayState.proposedText = clean;
+        el("xrayProposedInput").value = clean;
+        renderXrayDiffPanel();
+        el("xrayStatus").className = "modal-status ok";
+        el("xrayStatus").textContent = "已生成词级红绿 Diff，确认数字锁定无误后点击「采纳修改并重绘曲线」。";
+      } catch (err) {
+        el("xrayStatus").className = "modal-status err";
+        el("xrayStatus").textContent = `单点精修失败：${err.message || err}`;
+      } finally {
+        xrayState.running = false;
+      }
+    };
+
+    el("xrayAcceptDiffBtn").onclick = () => {
+      const targetP = getActiveXrayParagraph();
+      const revised = String(xrayState.proposedText || "").trim();
+      if (!targetP || !revised || !xrayState.report) return;
+      const prevSeries = xrayState.report.series[xrayState.zoomLevel] || xrayState.report.series.h1;
+      const prevMap = new Map(prevSeries.points.map((pt) => [pt.nodeId, pt]));
+      const patched = window.APW.applyParagraphPatch(xrayState.manuscript, targetP.id, revised);
+      if (!patched.ok) {
+        el("xrayStatus").className = "modal-status err";
+        el("xrayStatus").textContent = patched.error;
+        return;
+      }
+      xrayState.history.push(xrayState.manuscript);
+      xrayState.manuscript = patched.manuscript;
+      el("xraySourceInput").value = patched.manuscript;
+      xrayState.proposedText = "";
+      el("xrayProposedInput").value = "";
+      el("xrayProposedInput").hidden = true;
+      runLocalXrayAnalysis(prevMap);
+      el("xrayStatus").className = "modal-status ok";
+      el("xrayStatus").textContent = `已采纳 ${targetP.id} 修改并平滑重绘曲线（当前逻辑贴合度 ${xrayState.report.series[xrayState.zoomLevel].alignmentScore}%）。`;
+    };
+
+    el("xrayDiscardDiffBtn").onclick = () => {
+      xrayState.proposedText = "";
+      el("xrayProposedInput").value = "";
+      renderXrayDiffPanel();
+    };
+
+    el("xrayUndoBtn").onclick = () => {
+      if (!xrayState.history.length) return;
+      const prevMap = xrayState.report ? new Map((xrayState.report.series[xrayState.zoomLevel].points || []).map((pt) => [pt.nodeId, pt])) : null;
+      const prevText = xrayState.history.pop();
+      el("xraySourceInput").value = prevText;
+      xrayState.proposedText = "";
+      el("xrayProposedInput").value = "";
+      runLocalXrayAnalysis(prevMap);
+      el("xrayStatus").className = "modal-status ok";
+      el("xrayStatus").textContent = "已撤销上一步修改并恢复曲线。";
+    };
+
+    el("xrayExportDocxBtn").onclick = () => {
+      const md = (xrayState.manuscript || el("xraySourceInput").value || "").trim();
+      if (!md) return;
+      const title = (xrayState.report && xrayState.report.docTitle) || "逻辑透视修订稿";
+      const bytes = window.APW.buildDocxBytes({ title, markdown: md, preset: state.preset });
+      window.APW.downloadBlob(bytes, "xray_revised_manuscript.docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+      el("xrayStatus").className = "modal-status ok";
+      el("xrayStatus").textContent = "已导出修订稿 Word (xray_revised_manuscript.docx)。";
+    };
+
+    el("xrayExportTexBtn").onclick = () => {
+      const md = (xrayState.manuscript || el("xraySourceInput").value || "").trim();
+      if (!md) return;
+      const title = (xrayState.report && xrayState.report.docTitle) || "逻辑透视修订稿";
+      const tpl = pickLatexTemplate();
+      const tex = window.APW.buildLatexString({ title, markdown: md, template: tpl });
+      window.APW.downloadBlob(tex, "xray_revised_manuscript.tex", "application/x-tex;charset=utf-8");
+      el("xrayStatus").className = "modal-status ok";
+      el("xrayStatus").textContent = `已导出修订稿 LaTeX (${tpl})。`;
+    };
 
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         if (!el("apiModal").hidden) { closeApiModal(); return; }
+        if (!el("xrayModal").hidden) { el("xrayModal").hidden = true; return; }
         if (!el("takeoverModal").hidden) { el("takeoverModal").hidden = true; return; }
         if (!el("litModal").hidden) { el("litModal").hidden = true; return; }
         if (!el("notebookModal").hidden) { el("notebookModal").hidden = true; return; }
@@ -4018,6 +4813,9 @@
     }
     if (new URLSearchParams(location.search).get("takeover") === "1") {
       openTakeoverModal();
+    }
+    if (new URLSearchParams(location.search).get("xray") === "1") {
+      openXrayModal("");
     }
     syncUrl();
   </script>

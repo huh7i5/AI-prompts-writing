@@ -10,6 +10,7 @@
 
 <p>
   <a href="https://huh7i5.github.io/AI-prompts-writing/builder/?lang=zh&amp;takeover=1"><strong>立即接手半成品 ↗</strong></a> ·
+  <a href="https://huh7i5.github.io/AI-prompts-writing/builder/?lang=zh&amp;xray=1"><strong>逻辑透视台（y=x 曲线）↗</strong></a> ·
   <a href="docs/takeover-guide.md">接手指南（HITL / 一键速成）</a> ·
   <a href="docs/study-guide.md">本地全自动写作</a> ·
   <a href="#harness">Harness 结构图</a> ·
@@ -66,7 +67,7 @@
 
 ## 自动写作框架（Harness）
 
-**a** [半成品接手](docs/takeover-guide.md) · [整篇写作](docs/study-guide.md) · **b** [在线工作台 ↗](https://huh7i5.github.io/AI-prompts-writing/builder/?lang=zh&amp;takeover=1) · [分章修改](docs/chapter-guide.md) · **c** [写作技能](#skill) · [查看大图](assets/harness-architecture.png)
+**a** [半成品接手](docs/takeover-guide.md) · [整篇写作](docs/study-guide.md) · **b** [在线工作台 ↗](https://huh7i5.github.io/AI-prompts-writing/builder/?lang=zh&amp;takeover=1) · [逻辑透视台 ↗](https://huh7i5.github.io/AI-prompts-writing/builder/?lang=zh&amp;xray=1) · [分章修改](docs/chapter-guide.md) · **c** [写作技能](#skill) · [查看大图](assets/harness-architecture.png)
 
 <p align="center">
   <a href="assets/harness-architecture.png"><img src="assets/harness-architecture.png" width="100%" alt="Harness 结构图。半成品或整篇研究先本机体检与核对证据，遇到缺口由作者三选一（补实验暂停 / 收窄完稿 / 留待补槽位），支持 HITL 逐关确认与一键速成双模式、默认反防御直陈精修、独立审读与返修复审，最终导出 Word/LaTeX 与 3 分钟必核清单。"></a>
@@ -79,7 +80,9 @@
 
 ```mermaid
 flowchart TB
-    IN["半成品草稿 / 文献 PDF / CSV 数据"] --> TK["本机体检与策略分岔<br/>takeover.py · takeover.js"]
+    IN["半成品草稿 / 文献 PDF / .bib/.ris / CSV"] --> TK["本机体检与策略分岔<br/>takeover.py · takeover.js"]
+    IN --> XR["逻辑透视与 y=x 偏离曲线<br/>logic_xray.py · logic_xray.js"]
+    XR -->|四级下钻与逐句 Diff| W
     TK -->|补实验| EXP["生成最小补实验清单并暂停"]
     TK -->|收窄完稿 / 待补槽位| MODE["HITL 逐关确认 / 一键速成"]
     MODE --> S["整篇研究流<br/>study.py"]
@@ -96,6 +99,7 @@ flowchart TB
 ```
 
 - [半成品接手引擎](harness/takeover.py)（纯网页同构版 [takeover.js](docs/builder/lib/takeover.js)，CLI 入口 [takeover_paper.py](scripts/takeover_paper.py)）先做离线体检，提供 `expand_experiment` / `narrow_to_existing` / `placeholder_draft` 三选一缺口策略与 `hitl` / `fast` 双模式，完稿自动产出《3 分钟必核清单》。
+- [论文逻辑透视台](harness/logic_xray.py)（纯网页同构版 [logic_xray.js](docs/builder/lib/logic_xray.js)，CLI 入口 [xray_paper.py](scripts/xray_paper.py)）采用免训练双层混合架构：先做 0 Token 四维扫描（阶段越界、疑似编造/空降黑话 + `.bib/.ris` 术语白名单、段间断层、并列跨层），在 HiDPI Canvas 上绘制可点击的 `y = x` 偏离曲线（凸出/凹陷），支持 H1→H2→H3→段落四级下钻、BYOK JSON 深度复诊、补实验增量回填及数字锁定词级红绿 Diff。
 - [整篇写作](harness/study.py)先[逐题检查材料](harness/study_readiness.py)，支持 `--prepare` 仅分析画图、`--live` 完整起草与[独立审读](harness/independent_review.py)，以及 `--mode` / `--gap-policy` 策略切换。
 - [网页与本地工作台](docs/builder/index.html)（后端 [server.py](harness/server.py)）贯通半成品接手、单项任务与[逐章续写](harness/chapters.py)，共享[双端编排与自动回修引擎](harness/orchestrator.py)（浏览器端 [orchestrator.js](docs/builder/lib/orchestrator.js)），默认内置反防御直陈、数字与三线表保真门禁（[style_and_draft_gate.py](.agents/skills/paper-draft-polish/scripts/style_and_draft_gate.py) / [gates.js](docs/builder/lib/gates.js)）。
 - [写作技能](.agents/skills/ai-prompt-writing/SKILL.md)按手头材料自动判断进度并路由至四大专职工位；全流程通过 [tools.py](harness/tools.py) 复用同一套确定性核查脚本。

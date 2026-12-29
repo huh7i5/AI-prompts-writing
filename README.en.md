@@ -10,6 +10,7 @@
 
 <p>
   <a href="https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en&amp;takeover=1"><strong>Take Over a Draft ↗</strong></a> ·
+  <a href="https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en&amp;xray=1"><strong>Logic X-Ray (y=x Curve) ↗</strong></a> ·
   <a href="docs/takeover-guide.md">Takeover Guide (ZH)</a> ·
   <a href="docs/study-guide.md">Local Automation</a> ·
   <a href="#harness">Harness Architecture</a> ·
@@ -66,7 +67,7 @@ To generate an edit in the workbench, select **Run AI** and configure your own m
 
 ## How the writing harness works
 
-**a** [Takeover Guide (ZH)](docs/takeover-guide.md) · [Full study](docs/study-guide.md) · **b** [Online Workbench ↗](https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en&amp;takeover=1) · [Chapters](docs/chapter-guide.md) · **c** [Skills](#skill) · [Full size](assets/harness-architecture-en.png)
+**a** [Takeover Guide (ZH)](docs/takeover-guide.md) · [Full study](docs/study-guide.md) · **b** [Online Workbench ↗](https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en&amp;takeover=1) · [Logic X-Ray ↗](https://huh7i5.github.io/AI-prompts-writing/builder/?lang=en&amp;xray=1) · [Chapters](docs/chapter-guide.md) · **c** [Skills](#skill) · [Full size](assets/harness-architecture-en.png)
 
 <p align="center">
   <a href="assets/harness-architecture-en.png"><img src="assets/harness-architecture-en.png" width="100%" alt="Harness architecture. Mid-flight drafts and full studies run zero-token local triage first, branch across 3 author-chosen gap policies (expand experiments, narrow scope, or [TBD] slots), support HITL and Fast-track modes with default anti-defensive directness, independent review and recheck, and export Word/LaTeX with a 3-minute author checklist."></a>
@@ -79,7 +80,9 @@ Whether taking over a half-finished paper or running a full study, the harness s
 
 ```mermaid
 flowchart TB
-    IN["Half draft / Sources & PDFs / CSV Data"] --> TK["Local triage & 3-way gap policy<br/>takeover.py · takeover.js"]
+    IN["Half draft / PDFs / .bib/.ris / CSV Data"] --> TK["Local triage & 3-way gap policy<br/>takeover.py · takeover.js"]
+    IN --> XR["Logic X-Ray & y=x deviation curve<br/>logic_xray.py · logic_xray.js"]
+    XR -->|4-level drill-down & inline Diff| W
     TK -->|Expand experiments| EXP["Minimal experiment checklist & pause"]
     TK -->|Narrow scope / TBD slots| MODE["HITL checkpoints / Fast-track"]
     MODE --> S["Full study pipeline<br/>study.py"]
@@ -96,6 +99,7 @@ flowchart TB
 ```
 
 - The [Mid-Flight Takeover Engine](harness/takeover.py) (browser parity in [takeover.js](docs/builder/lib/takeover.js), CLI in [takeover_paper.py](scripts/takeover_paper.py)) runs offline triage, routes `expand_experiment` / `narrow_to_existing` / `placeholder_draft` policies and `hitl` / `fast` modes, and builds the 3-minute author checklist.
+- The [Logic X-Ray & Diff Workbench](harness/logic_xray.py) (browser parity in [logic_xray.js](docs/builder/lib/logic_xray.js), CLI in [xray_paper.py](scripts/xray_paper.py)) uses a zero-training hybrid engine: 0-token 4-axis diagnostics (stage jumps, suspected coined/undefined terms with `.bib/.ris` whitelist grounding, paragraph transition gaps, and cross-level lists), an interactive HiDPI Canvas `y = x` deviation curve with `H1 -> H2 -> H3 -> Paragraph` zoom drill-down, optional BYOK JSON refinement, incremental evidence backfill, and word-level red/green Diff with numeric/citation lock.
 - [Full studies](harness/study.py) start by [checking evidence per question](harness/study_readiness.py), supporting `--prepare` for offline analysis/figures, `--live` for drafting plus [independent review](harness/independent_review.py), and `--mode` / `--gap-policy` controls.
 - The [web & local workbench](docs/builder/index.html) (backend [server.py](harness/server.py)) unifies mid-flight takeover, single tasks, and [resumable chapter writing](harness/chapters.py) on the same [orchestration & auto-fix loop](harness/orchestrator.py) ([orchestrator.js](docs/builder/lib/orchestrator.js)) with default anti-defensive and numeric/table gates ([style_and_draft_gate.py](.agents/skills/paper-draft-polish/scripts/style_and_draft_gate.py) / [gates.js](docs/builder/lib/gates.js)).
 - [Agent Skills](.agents/skills/ai-prompt-writing/SKILL.md) diagnose writing progress and route across the 4 station skills, sharing the exact same deterministic checks through [tools.py](harness/tools.py).
