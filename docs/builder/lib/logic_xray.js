@@ -1431,16 +1431,16 @@
     const lang = o.lang === "en" ? "en" : "zh";
     const pal = readCanvasPalette();
     const dpr = (typeof window !== "undefined" && window.devicePixelRatio) || 1;
-    const rect = canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : { width: 560, height: 290 };
-    const width = Math.max(320, Math.round(rect.width || canvas.width || 560));
-    const height = Math.max(220, Math.round(rect.height || canvas.height || 290));
+    const rect = canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : { width: 640, height: 340 };
+    const width = Math.max(360, Math.round(rect.width || canvas.width || 640));
+    const height = Math.max(300, Math.round(rect.height || canvas.height || 340));
 
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
     const ctx = canvas.getContext("2d");
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    const pad = { left: 44, right: 24, top: 26, bottom: 34 };
+    const pad = { left: 54, right: 28, top: 34, bottom: 42 };
     const plotW = width - pad.left - pad.right;
     const plotH = height - pad.top - pad.bottom;
     const toX = (nx) => pad.left + clamp(nx, 0, 1) * plotW;
@@ -1470,24 +1470,24 @@
 
     // 3. Axes labels
     ctx.fillStyle = pal.muted;
-    ctx.font = `11px ${pal.sansFont}`;
+    ctx.font = `13px ${pal.sansFont}`;
     ctx.textAlign = "center";
-    ctx.fillText(lang === "en" ? "Opening (0%)" : "开篇/引言", toX(0.08), height - 12);
-    ctx.fillText(lang === "en" ? "Methods / Results (50%)" : "方法 / 结果推进", toX(0.5), height - 12);
-    ctx.fillText(lang === "en" ? "Conclusion (100%)" : "讨论/结论", toX(0.92), height - 12);
+    ctx.fillText(lang === "en" ? "Opening" : "开篇 / 引言", toX(0.10), height - 14);
+    ctx.fillText(lang === "en" ? "Methods & Results" : "方法 / 结果", toX(0.5), height - 14);
+    ctx.fillText(lang === "en" ? "Conclusion" : "讨论 / 结论", toX(0.90), height - 14);
 
     ctx.save();
-    ctx.translate(14, pad.top + plotH / 2);
+    ctx.translate(18, pad.top + plotH / 2);
     ctx.rotate(-Math.PI / 2);
     ctx.textAlign = "center";
-    ctx.fillText(lang === "en" ? "Logical Progression (y)" : "论证推进度 y", 0, 0);
+    ctx.fillText(lang === "en" ? "Logic Progression y" : "逻辑推进度 y", 0, 0);
     ctx.restore();
 
     // 4. Ideal y = x diagonal dashed baseline
     ctx.save();
-    ctx.setLineDash([5, 4]);
+    ctx.setLineDash([6, 5]);
     ctx.strokeStyle = pal.muted;
-    ctx.lineWidth = 1.4;
+    ctx.lineWidth = 1.6;
     ctx.beginPath();
     ctx.moveTo(toX(0), toY(0));
     ctx.lineTo(toX(1), toY(1));
@@ -1495,9 +1495,9 @@
     ctx.restore();
 
     ctx.fillStyle = pal.muted;
-    ctx.font = `10px ${pal.monoFont}`;
+    ctx.font = `12.5px ${pal.monoFont}`;
     ctx.textAlign = "right";
-    ctx.fillText(lang === "en" ? "y = x ideal baseline" : "y = x 理想逻辑线", toX(0.98), toY(0.96) + 12);
+    ctx.fillText(lang === "en" ? "y = x ideal" : "y = x 理想线", toX(0.98), toY(0.96) + 14);
 
     const pts = (seriesObj && seriesObj.points) || [];
     if (!pts.length) return [];
@@ -1532,7 +1532,7 @@
       ctx.moveTo(c.cx, c.iy);
       ctx.lineTo(c.cx, c.cy);
       ctx.strokeStyle = c.pt.delta > 0 ? pal.overshoot : pal.dip;
-      ctx.lineWidth = 1.25;
+      ctx.lineWidth = 1.5;
       ctx.stroke();
     }
 
@@ -1546,7 +1546,7 @@
       ctx.bezierCurveTo(midX, cur.cy, midX, nxt.cy, nxt.cx, nxt.cy);
     }
     ctx.strokeStyle = pal.ink;
-    ctx.lineWidth = 2.1;
+    ctx.lineWidth = 2.4;
     ctx.stroke();
 
     // 8. Interactive data nodes & labels
@@ -1557,7 +1557,7 @@
     for (const c of coords) {
       const isSelected = c.pt.nodeId === selectedId;
       const isHovered = c.pt.nodeId === hoveredId;
-      const r = isSelected ? 6.5 : isHovered ? 5.8 : 4.5;
+      const r = isSelected ? 8.5 : isHovered ? 7.5 : 6;
       const fill =
         c.pt.delta > 0.015 ? pal.overshoot
         : c.pt.delta < -0.015 ? pal.dip
@@ -1566,16 +1566,16 @@
       // Tension dual halo when node has both significant overshoot and dip
       if (c.pt.tension) {
         ctx.beginPath();
-        ctx.arc(c.cx, c.cy, r + 4, 0, Math.PI * 2);
+        ctx.arc(c.cx, c.cy, r + 5, 0, Math.PI * 2);
         ctx.strokeStyle = pal.overshoot;
-        ctx.lineWidth = 1.4;
+        ctx.lineWidth = 1.6;
         ctx.stroke();
       }
       if (isSelected || isHovered) {
         ctx.beginPath();
-        ctx.arc(c.cx, c.cy, r + 3.2, 0, Math.PI * 2);
+        ctx.arc(c.cx, c.cy, r + 4, 0, Math.PI * 2);
         ctx.strokeStyle = pal.ink;
-        ctx.lineWidth = 1.6;
+        ctx.lineWidth = 1.8;
         ctx.stroke();
       }
 
@@ -1584,10 +1584,10 @@
       ctx.fillStyle = fill;
       ctx.fill();
       ctx.strokeStyle = pal.bg;
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = 2;
       ctx.stroke();
 
-      hitTargets.push({ nodeId: c.pt.nodeId, cx: c.cx, cy: c.cy, r: Math.max(12, r + 7), point: c.pt });
+      hitTargets.push({ nodeId: c.pt.nodeId, cx: c.cx, cy: c.cy, r: Math.max(15, r + 8), point: c.pt });
     }
 
     // 9. Callout label for active/hovered node (or top deviant node)
@@ -1596,27 +1596,27 @@
       focusCoord = coords.slice().sort((a, b) => Math.abs(b.pt.delta) - Math.abs(a.pt.delta))[0];
     }
     if (focusCoord) {
-      const lbl = focusCoord.pt.title.slice(0, 18) + (focusCoord.pt.title.length > 18 ? "…" : "");
+      const lbl = focusCoord.pt.title.slice(0, 16) + (focusCoord.pt.title.length > 16 ? "…" : "");
       const tag = focusCoord.pt.delta > 0.015
         ? (lang === "en" ? "Overshoot" : "凸出")
         : focusCoord.pt.delta < -0.015
         ? (lang === "en" ? "Dip" : "凹陷")
         : (lang === "en" ? "Aligned" : "贴合");
-      const text = `${lbl} [${tag}]`;
-      ctx.font = `600 11px ${pal.sansFont}`;
-      const tw = ctx.measureText(text).width + 12;
+      const text = `${lbl} · ${tag}`;
+      ctx.font = `600 13.5px ${pal.sansFont}`;
+      const tw = ctx.measureText(text).width + 18;
       let bx = focusCoord.cx - tw / 2;
-      bx = clamp(bx, pad.left + 2, width - pad.right - tw - 2);
-      const above = focusCoord.cy > pad.top + 32;
-      const by = above ? focusCoord.cy - 28 : focusCoord.cy + 12;
+      bx = clamp(bx, pad.left + 4, width - pad.right - tw - 4);
+      const above = focusCoord.cy > pad.top + 42;
+      const by = above ? focusCoord.cy - 38 : focusCoord.cy + 16;
       ctx.fillStyle = pal.bg;
       ctx.strokeStyle = pal.ink;
-      ctx.lineWidth = 1;
-      ctx.fillRect(bx, by, tw, 20);
-      ctx.strokeRect(bx, by, tw, 20);
+      ctx.lineWidth = 1.2;
+      ctx.fillRect(bx, by, tw, 27);
+      ctx.strokeRect(bx, by, tw, 27);
       ctx.fillStyle = pal.ink;
       ctx.textAlign = "left";
-      ctx.fillText(text, bx + 6, by + 13.5);
+      ctx.fillText(text, bx + 9, by + 18);
     }
 
     return hitTargets;

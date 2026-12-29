@@ -59,8 +59,8 @@
       min-height: 100vh;
       font-family: var(--font-sans);
       color: var(--ink);
-      font-size: 14.5px;
-      line-height: 1.65;
+      font-size: 16px;
+      line-height: 1.72;
       background-color: var(--kraft-desk);
       background-image:
         var(--kraft-pulp-paper),
@@ -87,9 +87,9 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
-      height: 54px;
-      padding: 0 26px;
+      gap: 20px;
+      height: 60px;
+      padding: 0 30px;
       background:
         linear-gradient(135deg, var(--kraft-face), transparent 55%),
         var(--kraft-pulp-paper),
@@ -101,13 +101,13 @@
     .masthead-left {
       display: flex;
       align-items: baseline;
-      gap: 18px;
+      gap: 20px;
       min-width: 0;
     }
 
     .brand-mark {
       font-family: var(--font-serif);
-      font-size: 1.08rem;
+      font-size: 1.16rem;
       font-weight: 700;
       letter-spacing: 0.01em;
       color: var(--ink);
@@ -118,10 +118,10 @@
     .nav-text-btn {
       border: none;
       background: transparent;
-      padding: 4px 2px;
+      padding: 6px 2px;
       color: var(--ink-soft);
       font-family: inherit;
-      font-size: 0.85rem;
+      font-size: 0.94rem;
       font-weight: 500;
       letter-spacing: 0.02em;
       text-decoration: none;
@@ -139,7 +139,7 @@
     .masthead-nav {
       display: flex;
       align-items: center;
-      gap: 18px;
+      gap: 22px;
       flex: none;
     }
 
@@ -238,8 +238,8 @@
     /* ================= Main Workspace Shell ================= */
     .shell {
       display: grid;
-      grid-template-columns: 246px minmax(0, 1fr);
-      min-height: calc(100vh - 54px);
+      grid-template-columns: 276px minmax(0, 1fr);
+      min-height: calc(100vh - 60px);
       transition: grid-template-columns 0.18s ease;
     }
     .shell.rail-collapsed {
@@ -258,8 +258,8 @@
       border-right: 1.5px solid var(--kraft-kraft-2);
       box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.14);
       position: sticky;
-      top: 54px;
-      height: calc(100vh - 54px);
+      top: 60px;
+      height: calc(100vh - 60px);
       overflow: hidden;
       z-index: 25;
     }
@@ -268,20 +268,20 @@
     }
 
     .rail-search {
-      padding: 16px 16px 12px;
+      padding: 18px 16px 14px;
       border-bottom: 1px dashed var(--kraft-kraft-2);
       position: relative;
     }
     .rail-search input {
       width: 100%;
-      height: 32px;
-      padding: 0 26px 0 9px;
+      height: 38px;
+      padding: 0 30px 0 12px;
       border: 1px solid var(--kraft-kraft-2);
       border-radius: var(--radius);
       background: var(--kraft-sheet);
       color: var(--kraft-ink);
       font-family: inherit;
-      font-size: 0.83rem;
+      font-size: 0.92rem;
       outline: none;
       box-shadow: var(--kraft-recess);
     }
@@ -289,10 +289,10 @@
     .rail-search input:focus { border-color: var(--kraft-ink); }
     .rail-kbd {
       position: absolute;
-      right: 24px;
-      top: 23px;
+      right: 26px;
+      top: 26px;
       font-family: var(--font-mono);
-      font-size: 0.72rem;
+      font-size: 0.82rem;
       color: var(--kraft-text-faint-paper);
       pointer-events: none;
     }
@@ -300,14 +300,14 @@
     .stage-list {
       flex: 1;
       overflow-y: auto;
-      padding: 10px 12px 20px;
+      padding: 12px 14px 24px;
       scrollbar-width: thin;
       scrollbar-color: var(--kraft-kraft-2) transparent;
     }
 
     .stage-group {
       border-bottom: 1px solid rgba(163, 132, 79, 0.35);
-      padding: 2px 0;
+      padding: 3px 0;
     }
     .stage-group:last-child { border-bottom: none; }
 
@@ -315,13 +315,13 @@
       width: 100%;
       display: flex;
       align-items: baseline;
-      gap: 8px;
-      padding: 9px 6px;
+      gap: 9px;
+      padding: 11px 8px;
       border: none;
       background: transparent;
       color: var(--kraft-text-muted-kraft);
       font-family: inherit;
-      font-size: 0.85rem;
+      font-size: 0.95rem;
       text-align: left;
       cursor: pointer;
       transition: color 0.14s var(--kraft-ease);
@@ -334,9 +334,9 @@
     }
     .stage-num {
       font-family: var(--font-mono);
-      font-size: 0.74rem;
+      font-size: 0.84rem;
       color: var(--kraft-text-faint-kraft);
-      width: 18px;
+      width: 22px;
       flex: none;
     }
     .stage-group.has-active > .stage-btn .stage-num { color: var(--kraft-ink-kraft); }
@@ -349,14 +349,14 @@
     }
     .stage-sign {
       font-family: var(--font-mono);
-      font-size: 0.78rem;
+      font-size: 0.88rem;
       color: var(--kraft-text-faint-kraft);
       flex: none;
     }
 
     .task-list {
       display: none;
-      padding: 2px 0 10px 10px;
+      padding: 4px 0 12px 10px;
     }
     .stage-group.expanded > .task-list { display: block; }
 
@@ -365,15 +365,15 @@
       width: 100%;
       display: flex;
       align-items: baseline;
-      gap: 8px;
-      padding: 6px 9px 6px 11px;
-      margin: 3px 0;
+      gap: 9px;
+      padding: 8px 10px 8px 12px;
+      margin: 4px 0;
       border: 1px solid transparent;
       background: transparent;
       color: var(--kraft-text-muted-kraft);
       font-family: inherit;
-      font-size: 0.82rem;
-      line-height: 1.45;
+      font-size: 0.91rem;
+      line-height: 1.5;
       text-align: left;
       cursor: pointer;
       border-radius: var(--radius);
@@ -391,22 +391,22 @@
       content: "";
       position: absolute;
       left: 0;
-      top: 6px;
-      bottom: 6px;
-      width: 2.5px;
+      top: 7px;
+      bottom: 7px;
+      width: 3px;
       background: var(--accent);
     }
     .task-id {
       font-family: var(--font-mono);
-      font-size: 0.73rem;
+      font-size: 0.84rem;
       color: var(--kraft-text-faint-kraft);
       flex: none;
     }
     .task-btn.active .task-id { color: var(--accent); }
 
     .rail-empty {
-      padding: 24px 8px;
-      font-size: 0.82rem;
+      padding: 28px 10px;
+      font-size: 0.9rem;
       color: var(--ink-muted);
       text-align: center;
     }
@@ -415,11 +415,11 @@
     .desk {
       min-width: 0;
       display: grid;
-      grid-template-columns: minmax(0, 1.05fr) minmax(360px, 0.95fr);
-      gap: 36px;
-      padding: 34px 40px 44px;
+      grid-template-columns: minmax(0, 1.12fr) minmax(370px, 0.88fr);
+      gap: 48px;
+      padding: 40px 46px 56px;
       align-items: start;
-      max-width: 1320px;
+      max-width: 1380px;
       width: 100%;
       margin: 0 auto;
     }
@@ -433,18 +433,18 @@
 
     .stage-kicker {
       font-family: var(--font-mono);
-      font-size: 0.75rem;
+      font-size: 0.85rem;
       letter-spacing: 0.06em;
       color: var(--ink-muted);
-      margin-bottom: 6px;
+      margin-bottom: 8px;
     }
 
     .task-title {
       margin: 0;
       font-family: var(--font-serif);
-      font-size: 1.82rem;
+      font-size: 2rem;
       font-weight: 700;
-      line-height: 1.3;
+      line-height: 1.32;
       letter-spacing: -0.01em;
       color: var(--ink);
     }
@@ -454,9 +454,9 @@
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 10px 18px;
-      margin-top: 20px;
-      padding: 11px 0;
+      gap: 12px 22px;
+      margin-top: 24px;
+      padding: 14px 0;
       border-top: 1px solid var(--rule);
       border-bottom: 1px solid var(--rule);
     }
@@ -465,30 +465,30 @@
       display: flex;
       align-items: center;
       flex-wrap: wrap;
-      gap: 16px;
+      gap: 18px;
     }
     .preset-btn {
       position: relative;
       border: none;
       background: transparent;
-      padding: 2px 0;
+      padding: 3px 0;
       color: var(--ink-muted);
       font-family: inherit;
-      font-size: 0.86rem;
+      font-size: 0.94rem;
       cursor: pointer;
       transition: color 0.14s ease;
     }
     .preset-btn:hover { color: var(--ink); }
     .preset-btn.active {
       color: var(--ink);
-      font-weight: 600;
+      font-weight: 700;
     }
     .preset-btn.active::after {
       content: "";
       position: absolute;
       left: 0;
       right: 0;
-      bottom: -12px;
+      bottom: -15px;
       height: 2px;
       background: var(--accent);
     }
@@ -496,15 +496,16 @@
     .composer-tools {
       display: flex;
       align-items: center;
-      gap: 14px;
+      flex-wrap: wrap;
+      gap: 16px;
     }
     .quiet-btn {
       border: none;
       background: transparent;
-      padding: 2px 0;
+      padding: 4px 2px;
       color: var(--ink-soft);
       font-family: inherit;
-      font-size: 0.82rem;
+      font-size: 0.91rem;
       cursor: pointer;
       border-bottom: 1px solid transparent;
     }
@@ -512,21 +513,34 @@
       color: var(--accent);
       border-bottom-color: var(--accent);
     }
+    .quiet-btn.feature-pill {
+      padding: 5px 12px;
+      border: 1px solid var(--kraft-edge-2);
+      border-radius: var(--radius);
+      background: var(--kraft-sheet);
+      color: var(--ink);
+      font-weight: 600;
+    }
+    .quiet-btn.feature-pill:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
 
     .fields-stack {
       display: flex;
       flex-direction: column;
-      gap: 16px;
-      margin-top: 20px;
+      gap: 22px;
+      margin-top: 24px;
     }
 
     .field-block {
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 9px;
     }
     .field-block label {
-      font-size: 0.82rem;
+      font-size: 0.94rem;
       font-weight: 600;
       letter-spacing: 0.02em;
       color: var(--ink-soft);
@@ -534,24 +548,24 @@
     .field-block input[type="text"],
     .field-block textarea {
       width: 100%;
-      padding: 14px 16px;
+      padding: 16px 18px;
       border: 1px solid var(--kraft-edge);
       border-radius: var(--radius);
       background: var(--kraft-pulp-paper), var(--kraft-card);
       color: var(--ink);
       font-family: inherit;
-      font-size: 0.93rem;
-      line-height: 1.78;
+      font-size: 1rem;
+      line-height: 1.82;
       outline: none;
       box-shadow: var(--kraft-lift-paper-1);
       transition: border-color 0.15s var(--kraft-ease), box-shadow 0.15s var(--kraft-ease);
     }
     .field-block textarea {
       resize: vertical;
-      min-height: 120px;
+      min-height: 136px;
     }
     .field-block textarea.spacious {
-      min-height: 280px;
+      min-height: 300px;
     }
     .field-block input:focus,
     .field-block textarea:focus {
@@ -563,16 +577,16 @@
       display: flex;
       align-items: center;
       flex-wrap: wrap;
-      gap: 10px 22px;
-      margin-top: 18px;
-      padding-top: 14px;
+      gap: 12px 24px;
+      margin-top: 22px;
+      padding-top: 16px;
       border-top: 1px solid var(--rule);
     }
     .ink-check {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      font-size: 0.82rem;
+      gap: 8px;
+      font-size: 0.91rem;
       color: var(--ink-soft);
       cursor: pointer;
       user-select: none;
@@ -581,13 +595,15 @@
     .ink-check input {
       accent-color: var(--ink);
       margin: 0;
+      width: 15px;
+      height: 15px;
       cursor: pointer;
     }
 
     /* ================= Right Kraft Folio Sheet (@randalvance/kraft-ui Paper Surface) ================= */
     .folio {
       position: sticky;
-      top: 78px;
+      top: 84px;
       display: flex;
       flex-direction: column;
       background:
@@ -596,7 +612,7 @@
         var(--kraft-sheet);
       border: 1px solid var(--kraft-edge);
       border-radius: var(--radius);
-      padding: 24px 26px 20px;
+      padding: 28px 30px 24px;
       box-shadow: var(--kraft-lift-paper-2);
     }
 
@@ -604,15 +620,15 @@
       display: flex;
       align-items: baseline;
       justify-content: space-between;
-      gap: 12px;
-      padding-bottom: 11px;
+      gap: 14px;
+      padding-bottom: 14px;
       border-bottom: 1px dashed var(--kraft-line);
-      margin-bottom: 16px;
+      margin-bottom: 20px;
     }
     .folio-tab-group {
       display: flex;
       align-items: baseline;
-      gap: 22px;
+      gap: 26px;
     }
     .folio-tab {
       position: relative;
@@ -620,7 +636,7 @@
       background: transparent;
       padding: 0;
       font-family: var(--font-serif);
-      font-size: 1.04rem;
+      font-size: 1.14rem;
       font-weight: 500;
       color: var(--ink-muted);
       cursor: pointer;
@@ -636,7 +652,7 @@
       position: absolute;
       left: 0;
       right: 0;
-      bottom: -12px;
+      bottom: -15px;
       height: 2px;
       background: var(--accent);
     }
@@ -644,68 +660,112 @@
     .folio-meta {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 14px;
       font-family: var(--font-mono);
-      font-size: 0.75rem;
+      font-size: 0.85rem;
       color: var(--ink-muted);
     }
 
     .sheet-panel[hidden] { display: none; }
 
+    /* Calm Prompt Ready Card (No Wall of Text on First Glance) */
+    .prompt-ready-card {
+      padding: 18px 20px;
+      border: 1px solid var(--kraft-line);
+      border-radius: var(--radius);
+      background: var(--kraft-card);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .prompt-ready-title {
+      font-family: var(--font-serif);
+      font-size: 1.06rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .prompt-ready-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .prompt-ready-tag {
+      padding: 3px 10px;
+      border: 1px solid var(--kraft-line);
+      border-radius: 3px;
+      background: var(--kraft-paper);
+      font-size: 0.84rem;
+      color: var(--ink-soft);
+    }
+    .prompt-fold {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--kraft-line);
+    }
+    .prompt-fold summary {
+      cursor: pointer;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--ink-soft);
+      user-select: none;
+    }
+    .prompt-fold summary:hover { color: var(--ink); }
+    .prompt-fold[open] summary { margin-bottom: 12px; }
+
     /* Proof Body */
     .proof-scroll {
-      max-height: 410px;
+      max-height: 360px;
       overflow-y: auto;
-      padding: 2px 4px 10px 0;
+      padding: 4px 6px 10px 0;
       scrollbar-width: thin;
       scrollbar-color: var(--rule-strong) transparent;
     }
     .proof-scroll[hidden] { display: none; }
 
     .proof-sec {
-      padding: 11px 0;
+      padding: 12px 0;
       border-bottom: 1px solid rgba(211, 195, 168, 0.65);
     }
     .proof-sec:first-child { padding-top: 2px; }
     .proof-sec:last-child { border-bottom: none; }
 
     .proof-sec-title {
-      margin: 0 0 6px;
+      margin: 0 0 8px;
       font-family: var(--font-serif);
-      font-size: 0.88rem;
+      font-size: 0.96rem;
       font-weight: 700;
       color: var(--ink);
-      padding-left: 9px;
-      border-left: 2px solid var(--accent);
+      padding-left: 10px;
+      border-left: 2.5px solid var(--accent);
     }
     .proof-sec-body {
       margin: 0;
-      font-size: 0.855rem;
-      line-height: 1.78;
+      font-size: 0.94rem;
+      line-height: 1.82;
       color: var(--ink-soft);
       white-space: pre-wrap;
       word-break: break-word;
     }
     .slot-mark {
       font-family: var(--font-mono);
-      font-size: 0.8em;
+      font-size: 0.88em;
       color: var(--accent);
       background: var(--accent-soft);
-      padding: 1px 4px;
+      padding: 1px 5px;
       border-radius: 2px;
     }
 
     .raw-box {
       width: 100%;
-      min-height: 350px;
-      padding: 12px;
+      min-height: 320px;
+      padding: 14px 16px;
       border: 1px solid var(--rule);
       border-radius: var(--radius);
       background: var(--kraft-inset);
       color: var(--ink);
       font-family: var(--font-mono);
-      font-size: 0.79rem;
-      line-height: 1.65;
+      font-size: 0.88rem;
+      line-height: 1.72;
       resize: vertical;
     }
     .raw-box[hidden] { display: none; }
@@ -713,15 +773,15 @@
     /* Tactile Cardstock Letterpress Action Button */
     .press-btn {
       width: 100%;
-      height: 42px;
-      margin-top: 14px;
-      padding: 0 18px;
+      height: 46px;
+      margin-top: 18px;
+      padding: 0 20px;
       border: 1px solid var(--press-bg);
       border-radius: var(--radius);
       background: linear-gradient(145deg, rgba(255, 255, 255, 0.08), transparent 60%), var(--press-bg);
       color: var(--press-ink);
       font-family: var(--font-serif);
-      font-size: 0.94rem;
+      font-size: 1rem;
       font-weight: 600;
       letter-spacing: 0.06em;
       box-shadow: 0 2px 0 var(--kraft-press-edge), 2px 4px 8px var(--kraft-amb);
@@ -737,11 +797,11 @@
       align-items: center;
       justify-content: center;
       flex-wrap: wrap;
-      gap: 6px 14px;
-      margin-top: 14px;
-      padding-top: 12px;
+      gap: 10px 18px;
+      margin-top: 16px;
+      padding-top: 14px;
       border-top: 1px solid var(--rule);
-      font-size: 0.79rem;
+      font-size: 0.9rem;
     }
     .send-link {
       color: var(--ink-muted);
@@ -756,9 +816,9 @@
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 12px;
-      font-size: 0.78rem;
+      gap: 10px;
+      margin-bottom: 14px;
+      font-size: 0.88rem;
       color: var(--ink-muted);
     }
     .model-link {
@@ -766,7 +826,7 @@
       background: transparent;
       padding: 0 0 1px;
       font-family: var(--font-mono);
-      font-size: 0.76rem;
+      font-size: 0.88rem;
       color: var(--ink);
       border-bottom: 1px solid var(--rule-strong);
       cursor: pointer;
@@ -776,19 +836,19 @@
     .run-bar {
       display: flex;
       align-items: center;
-      gap: 10px;
-      margin-bottom: 10px;
+      gap: 12px;
+      margin-bottom: 14px;
     }
-    .run-bar .press-btn { margin-top: 0; flex: 1; height: 39px; }
+    .run-bar .press-btn { margin-top: 0; flex: 1; height: 44px; }
     .stop-btn {
-      height: 39px;
-      padding: 0 14px;
+      height: 44px;
+      padding: 0 16px;
       border: 1px solid var(--warn);
       border-radius: var(--radius);
       background: transparent;
       color: var(--warn);
       font-family: inherit;
-      font-size: 0.83rem;
+      font-size: 0.92rem;
       cursor: pointer;
     }
     .stop-btn[hidden] { display: none; }
@@ -798,98 +858,99 @@
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 12px;
+      gap: 10px;
+      margin-bottom: 14px;
     }
 
     .trace-line {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 10px;
+      gap: 8px;
+      margin-bottom: 12px;
     }
     .trace-line:empty { display: none; }
     .trace-tag {
-      padding: 2px 7px;
+      padding: 3px 9px;
       border: 1px solid var(--rule-strong);
-      border-radius: 2px;
+      border-radius: 3px;
       font-family: var(--font-mono);
-      font-size: 0.71rem;
+      font-size: 0.82rem;
       color: var(--ink-soft);
     }
     .trace-tag.pass { border-color: rgba(45, 93, 67, 0.45); color: var(--ok); }
     .trace-tag.warn, .trace-tag.blocked, .trace-tag.error { border-color: var(--warn); color: var(--warn); background: var(--warn-tint); }
 
     .reasoning-fold {
-      margin-bottom: 10px;
-      padding: 7px 10px;
-      border-left: 2px solid var(--rule-strong);
+      margin-bottom: 12px;
+      padding: 10px 14px;
+      border-left: 2.5px solid var(--rule-strong);
       background: var(--kraft-inset);
-      font-size: 0.78rem;
+      font-size: 0.88rem;
     }
     .reasoning-fold[hidden] { display: none; }
     .reasoning-fold summary { cursor: pointer; color: var(--ink-soft); font-weight: 600; }
     .reasoning-text {
-      margin-top: 6px;
-      max-height: 140px;
+      margin-top: 8px;
+      max-height: 160px;
       overflow-y: auto;
       white-space: pre-wrap;
       font-family: var(--font-mono);
-      font-size: 0.73rem;
+      font-size: 0.84rem;
       color: var(--ink-muted);
     }
 
     .notice-card {
-      margin-bottom: 10px;
-      padding: 9px 12px;
-      border-left: 2.5px solid var(--warn);
+      margin-bottom: 12px;
+      padding: 12px 16px;
+      border-left: 3px solid var(--warn);
       background: var(--warn-tint);
-      font-size: 0.8rem;
+      font-size: 0.92rem;
       color: var(--ink);
     }
     .notice-card[hidden] { display: none; }
     .notice-card.pass { border-left-color: var(--ok); background: rgba(45, 93, 67, 0.08); }
     .notice-list {
-      margin: 5px 0 0;
-      padding-left: 16px;
-      font-size: 0.75rem;
+      margin: 8px 0 0;
+      padding-left: 18px;
+      font-size: 0.88rem;
       color: var(--ink-soft);
+      line-height: 1.65;
     }
 
     .output-paper {
-      min-height: 230px;
-      max-height: 390px;
+      min-height: 240px;
+      max-height: 410px;
       overflow-y: auto;
-      padding: 14px 16px;
+      padding: 18px 20px;
       border: 1px solid var(--rule);
       border-radius: var(--radius);
       background: var(--kraft-inset);
       color: var(--ink);
-      font-size: 0.86rem;
-      line-height: 1.78;
+      font-size: 1rem;
+      line-height: 1.85;
       white-space: pre-wrap;
       word-break: break-word;
     }
     .output-paper[hidden], .diff-paper[hidden] { display: none; }
     .output-empty {
       color: var(--ink-muted);
-      font-size: 0.83rem;
-      line-height: 1.7;
+      font-size: 0.94rem;
+      line-height: 1.75;
     }
 
     .diff-paper {
-      min-height: 230px;
-      max-height: 390px;
+      min-height: 240px;
+      max-height: 410px;
       overflow-y: auto;
-      padding: 10px 12px;
+      padding: 14px 16px;
       border: 1px solid var(--rule);
       border-radius: var(--radius);
       background: var(--kraft-inset);
       font-family: var(--font-mono);
-      font-size: 0.76rem;
-      line-height: 1.65;
+      font-size: 0.88rem;
+      line-height: 1.72;
     }
-    .diff-line { padding: 1px 5px; white-space: pre-wrap; word-break: break-word; }
+    .diff-line { padding: 2px 6px; white-space: pre-wrap; word-break: break-word; }
     .diff-line.del { background: rgba(141, 58, 36, 0.13); color: #7C2D1B; text-decoration: line-through; }
     .diff-line.add { background: rgba(45, 93, 67, 0.13); color: #204A34; }
     .diff-line.equal { color: var(--ink-muted); }
@@ -899,19 +960,19 @@
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 12px;
-      padding-top: 10px;
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 12px;
       border-top: 1px solid var(--rule);
-      font-size: 0.78rem;
+      font-size: 0.88rem;
     }
-    .run-foot-group { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-    .usage-mono { font-family: var(--font-mono); font-size: 0.72rem; color: var(--ink-muted); }
+    .run-foot-group { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .usage-mono { font-family: var(--font-mono); font-size: 0.84rem; color: var(--ink-muted); }
 
     .toast-line {
-      min-height: 18px;
-      margin-top: 10px;
-      font-size: 0.78rem;
+      min-height: 22px;
+      margin-top: 12px;
+      font-size: 0.88rem;
       color: var(--ok);
     }
 
@@ -931,8 +992,8 @@
     .modal-sheet {
       position: relative;
       width: 100%;
-      max-width: 640px;
-      max-height: 86vh;
+      max-width: 680px;
+      max-height: 88vh;
       overflow-y: auto;
       background:
         linear-gradient(135deg, var(--kraft-face), transparent 55%),
@@ -940,7 +1001,7 @@
         var(--kraft-sheet);
       border: 1px solid var(--kraft-edge);
       border-radius: var(--radius);
-      padding: 26px 28px;
+      padding: 28px 32px;
       box-shadow: var(--kraft-lift-paper-3);
     }
 
@@ -948,38 +1009,38 @@
       display: flex;
       align-items: baseline;
       justify-content: space-between;
-      gap: 12px;
-      padding-bottom: 12px;
+      gap: 14px;
+      padding-bottom: 14px;
       border-bottom: 1px dashed var(--kraft-line);
-      margin-bottom: 16px;
+      margin-bottom: 18px;
     }
     .modal-title {
       margin: 0;
       font-family: var(--font-serif);
-      font-size: 1.18rem;
+      font-size: 1.34rem;
       font-weight: 700;
     }
     .modal-note {
-      margin: 0 0 14px;
-      font-size: 0.83rem;
+      margin: 0 0 18px;
+      font-size: 0.94rem;
       color: var(--ink-soft);
-      line-height: 1.6;
+      line-height: 1.68;
     }
 
     .pill-strip {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 14px;
+      gap: 8px;
+      margin-bottom: 16px;
     }
     .pill-opt {
-      padding: 4px 10px;
+      padding: 6px 13px;
       border: 1px solid var(--rule-strong);
-      border-radius: 2px;
+      border-radius: 3px;
       background: transparent;
       color: var(--ink-soft);
-      font-family: var(--font-mono);
-      font-size: 0.76rem;
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
       cursor: pointer;
     }
     .pill-opt:hover { border-color: var(--ink); color: var(--ink); }
@@ -994,35 +1055,35 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 11px 13px;
+      padding: 12px 14px;
       border: 1px solid var(--rule-strong);
       background: var(--kraft-inset);
       font-family: var(--font-mono);
-      font-size: 0.79rem;
+      font-size: 0.88rem;
       overflow-x: auto;
     }
 
     .api-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
+      gap: 14px;
     }
-    .api-col { display: flex; flex-direction: column; gap: 5px; }
+    .api-col { display: flex; flex-direction: column; gap: 6px; }
     .api-col.full { grid-column: 1 / -1; }
-    .api-col label { font-size: 0.78rem; font-weight: 600; color: var(--ink-soft); }
+    .api-col label { font-size: 0.88rem; font-weight: 600; color: var(--ink-soft); }
     .api-col input {
       width: 100%;
-      padding: 8px 10px;
+      padding: 10px 12px;
       border: 1px solid var(--rule-strong);
       border-radius: var(--radius);
       background: var(--kraft-inset);
       color: var(--ink);
       font-family: var(--font-mono);
-      font-size: 0.8rem;
+      font-size: 0.9rem;
       outline: none;
     }
     .api-col input:focus { border-color: var(--ink); }
-    .key-row { display: flex; gap: 10px; align-items: center; }
+    .key-row { display: flex; gap: 12px; align-items: center; }
     .key-row input { flex: 1; }
 
     .modal-actions {
@@ -1030,16 +1091,16 @@
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 12px;
-      margin-top: 16px;
-      padding-top: 14px;
+      gap: 14px;
+      margin-top: 18px;
+      padding-top: 16px;
       border-top: 1px solid var(--rule);
     }
     .modal-actions[hidden] { display: none; }
     .modal-status {
-      margin-top: 10px;
-      min-height: 18px;
-      font-size: 0.8rem;
+      margin-top: 12px;
+      min-height: 22px;
+      font-size: 0.9rem;
       color: var(--ink-soft);
     }
     .modal-status.ok { color: var(--ok); font-weight: 600; }
@@ -1048,11 +1109,11 @@
     .modal-foot-links {
       display: flex;
       flex-wrap: wrap;
-      gap: 16px;
-      margin-top: 14px;
-      padding-top: 12px;
+      gap: 18px;
+      margin-top: 16px;
+      padding-top: 14px;
       border-top: 1px solid var(--rule);
-      font-size: 0.8rem;
+      font-size: 0.88rem;
     }
     .modal-foot-links a {
       color: var(--ink-soft);
@@ -1095,39 +1156,39 @@
     .lit-meta a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--rule-strong); }
 
     /* ================= Mid-Flight Takeover Folio ================= */
-    .modal-sheet.wide { max-width: 740px; }
+    .modal-sheet.wide { max-width: 820px; }
     .takeover-subbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 8px;
+      gap: 12px;
+      margin-bottom: 10px;
     }
     .takeover-files {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 10px;
+      gap: 8px;
+      margin-bottom: 12px;
     }
     .takeover-files:empty { display: none; }
     .takeover-section-label {
-      margin: 14px 0 7px;
+      margin: 18px 0 10px;
       font-family: var(--font-serif);
-      font-size: 0.86rem;
+      font-size: 1rem;
       font-weight: 700;
       color: var(--ink);
     }
     .takeover-policy-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px;
-      margin-bottom: 12px;
+      gap: 12px;
+      margin-bottom: 16px;
     }
     .takeover-policy-grid[hidden] { display: none; }
     .policy-card {
       text-align: left;
-      padding: 10px 11px;
+      padding: 14px 15px;
       border: 1px solid var(--rule-strong);
       border-radius: var(--radius);
       background: var(--kraft-inset);
@@ -1143,54 +1204,54 @@
     }
     .policy-card-title {
       display: block;
-      font-size: 0.82rem;
+      font-size: 0.95rem;
       font-weight: 700;
       color: var(--ink);
-      margin-bottom: 4px;
+      margin-bottom: 6px;
     }
     .policy-card-desc {
       display: block;
-      font-size: 0.74rem;
-      line-height: 1.5;
+      font-size: 0.86rem;
+      line-height: 1.58;
       color: var(--ink-soft);
     }
     .takeover-steps {
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      margin-bottom: 12px;
+      gap: 8px;
+      margin-bottom: 16px;
     }
     .takeover-step-row {
       display: flex;
       align-items: baseline;
       justify-content: space-between;
-      gap: 10px;
-      padding: 6px 10px;
-      border-left: 2px solid var(--rule-strong);
+      gap: 12px;
+      padding: 9px 12px;
+      border-left: 2.5px solid var(--rule-strong);
       background: var(--kraft-inset);
-      font-size: 0.8rem;
+      font-size: 0.92rem;
     }
     .takeover-step-row.done { border-left-color: var(--ok); }
     .takeover-step-row.active { border-left-color: var(--accent); }
     .takeover-hitl-bar {
-      margin-top: 10px;
-      padding: 10px 12px;
+      margin-top: 14px;
+      padding: 14px 16px;
       border: 1px dashed var(--kraft-line);
       background: var(--kraft-inset);
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 10px;
     }
     .takeover-hitl-bar[hidden] { display: none; }
     .takeover-hitl-bar input {
       width: 100%;
-      padding: 7px 10px;
+      padding: 10px 12px;
       border: 1px solid var(--rule-strong);
       border-radius: var(--radius);
       background: var(--kraft-sheet);
       color: var(--ink);
       font-family: inherit;
-      font-size: 0.82rem;
+      font-size: 0.92rem;
     }
     @media (max-width: 820px) {
       .takeover-policy-grid { grid-template-columns: minmax(0, 1fr); }
@@ -1311,8 +1372,8 @@
         <div class="composer-bar">
           <div class="preset-tabs" id="presetBar" role="group" aria-label="论文类型"></div>
           <div class="composer-tools">
-            <button type="button" class="quiet-btn" id="openTakeoverBtn">接手半成品</button>
-            <button type="button" class="quiet-btn" id="openXrayBtn">逻辑透视</button>
+            <button type="button" class="quiet-btn feature-pill" id="openTakeoverBtn">接手半成品</button>
+            <button type="button" class="quiet-btn feature-pill" id="openXrayBtn">逻辑透视</button>
             <button type="button" class="quiet-btn" id="importFileBtn">导入</button>
             <input type="file" id="localFileInput" accept=".txt,.md,.csv,.docx,.pdf,.bib,.ris" hidden />
             <button type="button" class="quiet-btn" id="loadSampleBtn">示例</button>
@@ -1352,11 +1413,12 @@
           </div>
         </div>
 
-        <!-- Panel 1: Prompt Proof Sheet -->
+        <!-- Panel 1: Calm Ready Card + Collapsible Full Prompt -->
         <div class="sheet-panel" id="promptSheetPanel" role="tabpanel">
-          <div class="proof-scroll" id="proofBody"></div>
-          <label for="previewOutput" class="sr-only">提示词纯文本</label>
-          <textarea id="previewOutput" class="raw-box" readonly spellcheck="false" hidden></textarea>
+          <div class="prompt-ready-card">
+            <div class="prompt-ready-title" id="promptReadyTitle">提示词已就绪</div>
+            <div class="prompt-ready-tags" id="promptReadyTags"></div>
+          </div>
 
           <button type="button" class="press-btn" id="copyBtn">
             <span id="copyBtnText">复制提示词</span>
@@ -1369,6 +1431,13 @@
             <a class="send-link" data-ai="Kimi" href="https://www.kimi.com/" target="_blank" rel="noopener noreferrer">Kimi</a>
             <a class="send-link" data-ai="豆包" href="https://www.doubao.com/" target="_blank" rel="noopener noreferrer">豆包</a>
           </div>
+
+          <details class="prompt-fold" id="promptFold">
+            <summary id="promptFoldSummary">展开完整提示词</summary>
+            <div class="proof-scroll" id="proofBody"></div>
+            <label for="previewOutput" class="sr-only">提示词纯文本</label>
+            <textarea id="previewOutput" class="raw-box" readonly spellcheck="false" hidden></textarea>
+          </details>
         </div>
 
         <!-- Panel 2: BYOK Execution -->
@@ -1421,7 +1490,7 @@
           </div>
 
           <div class="output-paper" id="byokOutputBox">
-            <div class="output-empty" id="byokEmptyHint">填好自己的 API Key 后即可在浏览器内流式运行，自动执行质检门禁、失败回修与逐行对照，并支持直接导出 Word (.docx) 与 LaTeX (.tex)。</div>
+            <div class="output-empty" id="byokEmptyHint">配置 API Key 即可直接流式生成，自动质检并导出 Word / LaTeX。</div>
           </div>
           <div class="diff-paper" id="diffViewBox" hidden></div>
           <div id="evidencePanel" hidden>
@@ -1457,56 +1526,56 @@
     <div class="modal-sheet wide">
       <span class="kraft-tape" aria-hidden="true"></span>
       <div class="modal-head">
-        <h3 class="modal-title" id="takeoverModalTitle">接手半成品论文 · 体检与双模式完稿</h3>
+        <h3 class="modal-title" id="takeoverModalTitle">接手半成品论文</h3>
         <button type="button" class="quiet-btn" id="takeoverModalClose">关闭</button>
       </div>
-      <p class="modal-note" id="takeoverModalIntro">放入你写到一半的草稿、CSV 数据、PDF 文献或审稿意见。本机先免费体检进度与缺口，再由你决定“补实验”还是“就现有材料收窄完稿”，支持 HITL 逐关确认或一键速成导出 Word。</p>
+      <p class="modal-note" id="takeoverModalIntro">导入半成品，先免费体检缺口，再选路线完稿。</p>
 
       <div class="takeover-subbar">
-        <label for="takeoverDraftInput" id="takeoverInputLabel" style="font-size:0.82rem;font-weight:600;color:var(--ink-soft);">1. 放入半成品材料（文件仅在本地浏览器读取）</label>
-        <div style="display:flex;align-items:center;flex-wrap:wrap;gap:12px;">
-          <button type="button" class="quiet-btn" id="takeoverImportBtn">导入多文件</button>
+        <label for="takeoverDraftInput" id="takeoverInputLabel" style="font-size:0.94rem;font-weight:600;color:var(--ink-soft);">1. 放入草稿或数据</label>
+        <div style="display:flex;align-items:center;flex-wrap:wrap;gap:14px;">
+          <button type="button" class="quiet-btn" id="takeoverImportBtn">导入文件</button>
           <input type="file" id="takeoverFilesInput" multiple accept=".txt,.md,.csv,.docx,.pdf,.bib,.ris" hidden />
-          <button type="button" class="quiet-btn" id="takeoverSampleBtn">载入半成品样例</button>
+          <button type="button" class="quiet-btn" id="takeoverSampleBtn">示例草稿</button>
           <button type="button" class="quiet-btn" id="takeoverClearBtn">清空</button>
         </div>
       </div>
 
       <div class="takeover-files" id="takeoverFileList"></div>
 
-      <div class="field-block" style="margin-bottom:10px;">
-        <textarea id="takeoverDraftInput" style="min-height:115px" placeholder="粘贴你写到一半的章节、提纲、实验数据摘要或导师/审稿人意见…"></textarea>
+      <div class="field-block" style="margin-bottom:14px;">
+        <textarea id="takeoverDraftInput" style="min-height:130px" placeholder="粘贴半成品章节、数据摘要或审稿意见…"></textarea>
       </div>
 
-      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
-        <span class="usage-mono" id="takeoverIntakeHint">支持 .docx / .pdf / .csv / .md / .txt，0 Token 本机体检</span>
-        <button type="button" class="press-btn" style="width:auto;height:35px;margin:0;padding:0 16px;font-size:0.84rem" id="runTriageBtn">开始本机体检</button>
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+        <span class="usage-mono" id="takeoverIntakeHint">支持 .docx / .pdf / .csv / .md / .bib</span>
+        <button type="button" class="press-btn" style="width:auto;height:40px;margin:0;padding:0 20px;font-size:0.94rem" id="runTriageBtn">开始体检</button>
       </div>
 
       <div id="takeoverPlanWrap" hidden>
-        <div class="takeover-section-label" id="takeoverTriageHeading">2. 体检结果与路线选择</div>
+        <div class="takeover-section-label" id="takeoverTriageHeading">2. 体检结论与路线</div>
         <div class="notice-card" id="takeoverTriageBox">
-          <div id="takeoverTriageSummary" style="font-weight:600"></div>
+          <div id="takeoverTriageSummary" style="font-weight:700"></div>
           <ul class="notice-list" id="takeoverGapsList"></ul>
         </div>
 
         <div class="takeover-section-label" id="takeoverModeHeading">执行模式</div>
         <div class="pill-strip" id="takeoverModeTabs" role="group" aria-label="执行模式">
-          <button type="button" class="pill-opt active" data-mode="hitl" id="takeoverModeHitlBtn">HITL 人机协同（逐关确认 · 期刊/学位论文）</button>
-          <button type="button" class="pill-opt" data-mode="fast" id="takeoverModeFastBtn">一键速成（零打断直出 Word · 课程论文/快速初稿）</button>
+          <button type="button" class="pill-opt active" data-mode="hitl" id="takeoverModeHitlBtn">逐关确认（期刊/学位）</button>
+          <button type="button" class="pill-opt" data-mode="fast" id="takeoverModeFastBtn">一键速成（课程/初稿）</button>
         </div>
 
-        <div class="takeover-section-label" id="takeoverPolicyHeading">遇到实验或材料缺口时怎么处理？</div>
+        <div class="takeover-section-label" id="takeoverPolicyHeading">缺口处理方式</div>
         <div class="takeover-policy-grid" id="takeoverPolicyList" role="group" aria-label="缺口处理策略"></div>
 
-        <div class="takeover-section-label" id="takeoverStepsHeading">自动规划的完稿步骤（可按需勾选）</div>
+        <div class="takeover-section-label" id="takeoverStepsHeading">完稿步骤</div>
         <div class="takeover-steps" id="takeoverStepsList"></div>
 
         <div class="modal-actions">
-          <button type="button" class="quiet-btn" id="takeoverCopyPackBtn">免 Key 复制接手提示词包</button>
-          <div style="display:flex;align-items:center;gap:10px;">
-            <button type="button" class="stop-btn" style="height:35px;" id="takeoverStopBtn" hidden>停止</button>
-            <button type="button" class="press-btn" style="width:auto;height:36px;margin:0;padding:0 18px;font-size:0.85rem" id="takeoverRunBtn">开始接手完稿</button>
+          <button type="button" class="quiet-btn" id="takeoverCopyPackBtn">免 Key 复制提示词包</button>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <button type="button" class="stop-btn" style="height:40px;" id="takeoverStopBtn" hidden>停止</button>
+            <button type="button" class="press-btn" style="width:auto;height:42px;margin:0;padding:0 22px;font-size:0.95rem" id="takeoverRunBtn">开始完稿</button>
           </div>
         </div>
       </div>
@@ -1551,40 +1620,40 @@
     <div class="modal-sheet xray-wide">
       <span class="kraft-tape" aria-hidden="true"></span>
       <div class="modal-head">
-        <h3 class="modal-title" id="xrayModalTitle">论文逻辑透视台 · y=x 偏离曲线与逐句 Diff</h3>
+        <h3 class="modal-title" id="xrayModalTitle">逻辑透视台 · y = x 偏离曲线</h3>
         <button type="button" class="quiet-btn" id="xrayModalClose">关闭</button>
       </div>
-      <p class="modal-note" id="xrayModalIntro">放入论文草稿与可选 .bib/.ris 文献库：本机先 0 Token 扫描阶段越界、疑似编造黑话、段间断层与并列跨层，绘制 y=x 偏离曲线并支持四级下钻与逐句红绿 Diff 审校（采纳后实时拉平曲线）。</p>
+      <p class="modal-note" id="xrayModalIntro">点曲线红蓝点，下钻到段落并逐句 Diff 精修。</p>
 
       <div class="xray-top-controls">
-        <div style="display:flex;align-items:center;flex-wrap:wrap;gap:10px;">
-          <button type="button" class="quiet-btn" id="xrayImportBtn">导入文稿/文献 (.md/.docx/.pdf/.bib/.ris)</button>
+        <div style="display:flex;align-items:center;flex-wrap:wrap;gap:16px;">
+          <button type="button" class="quiet-btn feature-pill" id="xrayImportBtn">导入文稿 / .bib</button>
           <input type="file" id="xrayFilesInput" multiple accept=".txt,.md,.csv,.docx,.pdf,.bib,.ris" hidden />
-          <button type="button" class="quiet-btn" id="xraySampleBtn">载入病灶示范论文</button>
-          <button type="button" class="quiet-btn" id="xraySyncDraftBtn">同步当前稿件</button>
-          <button type="button" class="quiet-btn" id="xrayToggleSourceBtn">展开/收起全文</button>
+          <button type="button" class="quiet-btn" id="xraySampleBtn">示例论文</button>
+          <button type="button" class="quiet-btn" id="xraySyncDraftBtn">同步当前稿</button>
+          <button type="button" class="quiet-btn" id="xrayToggleSourceBtn">编辑全文</button>
         </div>
-        <div style="display:flex;align-items:center;flex-wrap:wrap;gap:10px;">
-          <button type="button" class="quiet-btn" id="xrayUndoBtn" disabled>撤销上步修改</button>
-          <button type="button" class="quiet-btn" id="runXrayDeepBtn">BYOK 深度复诊</button>
-          <button type="button" class="press-btn" style="width:auto;height:33px;margin:0;padding:0 15px;font-size:0.82rem" id="runXrayLocalBtn">0-Token 即时透视</button>
+        <div style="display:flex;align-items:center;flex-wrap:wrap;gap:14px;">
+          <button type="button" class="press-btn" style="width:auto;height:40px;margin:0;padding:0 20px;font-size:0.94rem" id="runXrayLocalBtn">开始透视</button>
         </div>
       </div>
 
-      <div class="field-block" id="xraySourceWrap" style="margin-bottom:10px;">
-        <textarea id="xraySourceInput" style="min-height:110px" placeholder="粘贴论文全文或导入 .md/.docx/.pdf；同时可导入 Zotero/EndNote 导出的 .bib/.ris 建立领域术语白名单…"></textarea>
+      <div class="field-block" id="xraySourceWrap" style="margin-bottom:16px;">
+        <textarea id="xraySourceInput" style="min-height:130px" placeholder="粘贴论文正文，或点上方导入 .md / .docx / .pdf / .bib / .ris…"></textarea>
       </div>
 
       <div class="xray-score-strip" id="xrayScoreStrip" hidden>
-        <span class="xray-score-big" id="xrayAlignmentScore">逻辑贴合度 100%</span>
+        <span class="xray-score-big" id="xrayAlignmentScore">贴合度 100%</span>
         <span class="xray-badge overshoot" id="xrayOvershootBadge">凸出 0</span>
         <span class="xray-badge dip" id="xrayDipBadge">凹陷 0</span>
-        <span class="xray-badge" id="xrayWhitelistBadge">文献术语白名单 0</span>
+        <span class="xray-badge" id="xrayWhitelistBadge">术语库 0</span>
+        <button type="button" class="quiet-btn" id="runXrayDeepBtn">深度复诊</button>
+        <button type="button" class="quiet-btn" id="xrayUndoBtn" disabled>撤销</button>
         <div class="pill-strip" id="xrayZoomBar" style="margin:0 0 0 auto;" role="group" aria-label="透视层级缩放">
-          <button type="button" class="pill-opt active" data-zoom="h1">一级标题 H1</button>
-          <button type="button" class="pill-opt" data-zoom="h2">二级标题 H2</button>
-          <button type="button" class="pill-opt" data-zoom="h3">三级标题 H3</button>
-          <button type="button" class="pill-opt" data-zoom="p">段落级 P</button>
+          <button type="button" class="pill-opt active" data-zoom="h1">章 H1</button>
+          <button type="button" class="pill-opt" data-zoom="h2">节 H2</button>
+          <button type="button" class="pill-opt" data-zoom="h3">小节 H3</button>
+          <button type="button" class="pill-opt" data-zoom="p">段 P</button>
         </div>
       </div>
 
@@ -1592,22 +1661,22 @@
         <div class="xray-main-grid">
           <div class="xray-panel">
             <div class="xray-panel-head">
-              <span id="xrayCurveHeading">全局逻辑走势曲线（点击节点下钻定位）</span>
+              <span id="xrayCurveHeading">逻辑走势曲线</span>
               <span class="usage-mono" id="xrayCurveMeta"></span>
             </div>
             <div class="xray-canvas-wrap">
               <canvas id="xrayCurveCanvas" aria-label="y=x 论文逻辑偏离曲线"></canvas>
             </div>
             <div class="xray-legend">
-              <span><i class="xray-dot overshoot"></i>凸出：超前下结论 / 空降疑似黑话</span>
-              <span><i class="xray-dot dip"></i>凹陷：段间断层 / 并列跨层 / 缺数据</span>
-              <span><i class="xray-dot ok"></i>贴合：顺沿 y=x 推进</span>
+              <span><i class="xray-dot overshoot"></i>凸出（超前 / 疑似黑话）</span>
+              <span><i class="xray-dot dip"></i>凹陷（断层 / 跨层 / 缺数据）</span>
+              <span><i class="xray-dot ok"></i>贴合 y=x</span>
             </div>
           </div>
 
           <div class="xray-panel">
             <div class="xray-panel-head">
-              <span>标题树下钻（H1 / H2 / H3 / 段落）</span>
+              <span>章节大纲</span>
               <span class="usage-mono" id="xrayOutlineMeta"></span>
             </div>
             <div class="xray-outline-tree" id="xrayOutlineTree"></div>
@@ -1617,40 +1686,42 @@
         <div class="xray-bottom-grid">
           <div class="xray-panel">
             <div class="xray-panel-head">
-              <span id="xrayFindingsHeading">当前节点病灶明细</span>
+              <span id="xrayFindingsHeading">诊断问题</span>
               <span class="usage-mono" id="xrayFindingsCount"></span>
             </div>
             <div class="xray-findings-list" id="xrayFindingsList"></div>
-            <div class="xray-backfill-box">
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-                <span style="font-size:0.76rem;font-weight:600;color:var(--ink-soft);">补实验 / 新数据增量回填（仅改受影响槽位段）</span>
-                <button type="button" class="quiet-btn" id="xrayMatchBackfillBtn">定位待回填段</button>
+            <details class="xray-backfill-fold">
+              <summary>补入新实验数据 / CSV（增量回填）</summary>
+              <div class="xray-backfill-body">
+                <textarea id="xrayBackfillInput" style="min-height:68px;font-size:0.9rem;" placeholder="粘贴新跑出的 CSV 指标或结果，仅填入待补段落…"></textarea>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+                  <button type="button" class="quiet-btn feature-pill" id="xrayMatchBackfillBtn">定位待回填段</button>
+                  <div id="xrayBackfillTargets" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+                </div>
               </div>
-              <textarea id="xrayBackfillInput" style="min-height:54px;font-size:0.78rem;" placeholder="可选：粘贴刚跑出的新 CSV 指标或实验结果，仅注入选中槽位段，不动其他已定稿章节…"></textarea>
-              <div id="xrayBackfillTargets" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
-            </div>
+            </details>
           </div>
 
           <div class="xray-panel">
             <div class="xray-panel-head">
-              <span id="xrayDiffHeading">逐句红绿 Diff 审校台</span>
-              <span class="xray-badge ok" id="xrayLockBadge">数字/引文锁待检</span>
+              <span id="xrayDiffHeading">逐句 Diff 审校</span>
+              <span class="xray-badge ok" id="xrayLockBadge">数字锁待检</span>
             </div>
-            <div style="display:flex;align-items:center;flex-wrap:wrap;gap:10px;">
-              <button type="button" class="press-btn" style="width:auto;height:31px;margin:0;padding:0 13px;font-size:0.79rem" id="xrayFixByokBtn">BYOK 定向精修此段</button>
-              <button type="button" class="quiet-btn" id="xrayCopyFixPromptBtn">免 Key 复制单点精修词</button>
-              <button type="button" class="quiet-btn" id="xrayToggleEditBtn">手动编辑/粘贴改写</button>
+            <div style="display:flex;align-items:center;flex-wrap:wrap;gap:14px;">
+              <button type="button" class="press-btn" style="width:auto;height:38px;margin:0;padding:0 16px;font-size:0.9rem" id="xrayFixByokBtn">AI 精修此段</button>
+              <button type="button" class="quiet-btn" id="xrayCopyFixPromptBtn">复制提示词</button>
+              <button type="button" class="quiet-btn" id="xrayToggleEditBtn">手动改写</button>
             </div>
-            <textarea id="xrayProposedInput" hidden style="min-height:86px;font-size:0.82rem;" placeholder="粘贴外部模型改写结果或直接在此手改该段落，下方实时展示词级红绿 Diff 与数字锁定校验…"></textarea>
-            <div class="xray-diff-box" id="xrayDiffBox">点击左侧曲线节点或病灶项查看当前段落与修改 Diff。</div>
-            <div class="modal-actions" style="margin-top:4px;">
-              <div style="display:flex;align-items:center;flex-wrap:wrap;gap:10px;">
-                <button type="button" class="press-btn" style="width:auto;height:32px;margin:0;padding:0 14px;font-size:0.8rem" id="xrayAcceptDiffBtn" disabled>采纳修改并重绘曲线</button>
-                <button type="button" class="quiet-btn" id="xrayDiscardDiffBtn" disabled>放弃修改</button>
-              </div>
+            <textarea id="xrayProposedInput" hidden style="min-height:105px;font-size:0.95rem;" placeholder="在此粘贴改写结果或直接修改，下方实时显示红绿 Diff…"></textarea>
+            <div class="xray-diff-box" id="xrayDiffBox">点击上方曲线节点或左侧问题查看段落与 Diff。</div>
+            <div class="modal-actions" style="margin-top:8px;">
               <div style="display:flex;align-items:center;flex-wrap:wrap;gap:12px;">
-                <button type="button" class="quiet-btn" id="xrayExportDocxBtn">导出修订 Word</button>
-                <button type="button" class="quiet-btn" id="xrayExportTexBtn">导出修订 LaTeX</button>
+                <button type="button" class="press-btn" style="width:auto;height:38px;margin:0;padding:0 18px;font-size:0.92rem" id="xrayAcceptDiffBtn" disabled>采纳并重绘曲线</button>
+                <button type="button" class="quiet-btn" id="xrayDiscardDiffBtn" disabled>放弃</button>
+              </div>
+              <div style="display:flex;align-items:center;flex-wrap:wrap;gap:16px;">
+                <button type="button" class="quiet-btn" id="xrayExportDocxBtn">导出 Word</button>
+                <button type="button" class="quiet-btn" id="xrayExportTexBtn">导出 LaTeX</button>
               </div>
             </div>
           </div>
@@ -2573,6 +2644,40 @@
       el("proofBody").hidden = state.rawPreviewMode;
       el("previewOutput").hidden = !state.rawPreviewMode;
       el("charStamp").textContent = `${finalOut.length} ${u.charUnit}`;
+
+      // Update calm ready card (avoid dumping 1000-char prompt wall on first glance)
+      if (el("promptReadyTitle")) {
+        let filled = 0;
+        let total = 1;
+        if (state.rawPasteMode) {
+          filled = state.rawPasteText.trim() ? 1 : 0;
+        } else {
+          const flds = extractPlaceholders(task.template);
+          total = Math.max(1, flds.length);
+          filled = flds.filter((f) => state.fieldValues[f.key] && state.fieldValues[f.key].trim()).length;
+        }
+        el("promptReadyTitle").textContent = state.lang === "zh"
+          ? `已填 ${filled}/${total} 项 · 提示词已组装`
+          : `${filled}/${total} filled · Prompt ready`;
+        const tagsBox = el("promptReadyTags");
+        tagsBox.innerHTML = "";
+        const tags = [];
+        if (presetObj && presetObj.label) tags.push(presetObj.label);
+        if (directText) tags.push(state.lang === "zh" ? "反防御直陈" : "Anti-defensive");
+        if (extraText) tags.push(state.lang === "zh" ? "14 条防幻觉" : "14 Guardrails");
+        tags.push(state.lang === "zh" ? "数字防漂移" : "Numeric Lock");
+        tags.forEach((lbl) => {
+          const sp = document.createElement("span");
+          sp.className = "prompt-ready-tag";
+          sp.textContent = lbl;
+          tagsBox.appendChild(sp);
+        });
+        if (el("promptFoldSummary")) {
+          el("promptFoldSummary").textContent = state.lang === "zh"
+            ? `展开查看完整提示词（${finalOut.length} 字）`
+            : `View full prompt (${finalOut.length} chars)`;
+        }
+      }
     }
 
     function loadSample() {
@@ -2840,6 +2945,7 @@
     };
     el("previewModeBtn").onclick = () => {
       state.rawPreviewMode = !state.rawPreviewMode;
+      if (el("promptFold")) el("promptFold").open = true;
       renderChrome();
       updatePreview();
     };
@@ -4289,16 +4395,12 @@
         card.className = `xray-finding-card ${f.direction}${f.id === xrayState.selectedFindingId ? " selected" : ""}`;
         const tDiv = document.createElement("div");
         tDiv.className = "xray-finding-title";
-        tDiv.textContent = `[${f.direction === "overshoot" ? "凸出" : "凹陷"}${f.verifiedByLlm ? " · 深诊" : ""}] ${f.title}`;
+        tDiv.textContent = `${f.direction === "overshoot" ? "[凸出] " : "[凹陷] "}${f.title}`;
         const dDiv = document.createElement("div");
         dDiv.className = "xray-finding-detail";
-        dDiv.textContent = `${f.detail} 建议：${f.suggestion}`;
-        const sDiv = document.createElement("div");
-        sDiv.className = "xray-finding-snippet";
-        sDiv.textContent = `${f.paragraphId}: ${f.snippet}`;
+        dDiv.textContent = f.suggestion || f.detail;
         card.appendChild(tDiv);
         card.appendChild(dDiv);
-        card.appendChild(sDiv);
         card.onclick = () => {
           xrayState.selectedFindingId = f.id;
           xrayState.proposedText = "";
@@ -4383,7 +4485,9 @@
         };
         box.appendChild(btn);
 
-        for (const p of node.paragraphs || []) renderNode(p);
+        if (xrayState.zoomLevel === "p") {
+          for (const p of node.paragraphs || []) renderNode(p);
+        }
         for (const ch of node.children || []) renderNode(ch);
       };
 
@@ -4402,11 +4506,11 @@
       const ser = r.series[xrayState.zoomLevel] || r.series.h1;
       el("xrayScoreStrip").hidden = false;
       el("xrayStageWrap").hidden = false;
-      el("xrayAlignmentScore").textContent = `逻辑贴合度 ${ser.alignmentScore}%`;
+      el("xrayAlignmentScore").textContent = `贴合度 ${ser.alignmentScore}%`;
       el("xrayOvershootBadge").textContent = `凸出 ${r.summary.overshootCount}`;
       el("xrayDipBadge").textContent = `凹陷 ${r.summary.dipCount}`;
-      el("xrayWhitelistBadge").textContent = `文献术语白名单 ${xrayState.whitelistTerms.length}`;
-      el("xrayCurveMeta").textContent = `${ser.points.length} 节点${r.llmAudited ? " · BYOK 已复诊" : " · 0-Token 本地"}`;
+      el("xrayWhitelistBadge").textContent = `术语库 ${xrayState.whitelistTerms.length}`;
+      el("xrayCurveMeta").textContent = `${ser.points.length} 节点${r.llmAudited ? " · 已复诊" : ""}`;
       el("xrayUndoBtn").disabled = xrayState.history.length === 0;
 
       if (!xrayState.selectedNodeId && ser.points.length) {

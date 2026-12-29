@@ -1,10 +1,11 @@
-/* Kraft Folio Logic X-Ray & Word-Level Diff Workbench Styles
+/* Kraft Folio Logic X-Ray & Word-Level Diff Workbench Styles (Spacious High-Readability Scale)
  * Inherits palette & surface hierarchy from kraft-tokens.css (Paper & Night Ink).
  */
 
 .modal-sheet.xray-wide {
-  max-width: 1080px;
+  max-width: 1120px;
   width: calc(100vw - 32px);
+  max-height: 90vh;
 }
 
 .xray-top-controls {
@@ -12,25 +13,25 @@
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 10px;
-  margin-bottom: 10px;
+  gap: 14px;
+  margin-bottom: 16px;
 }
 
 .xray-score-strip {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 10px;
-  padding: 8px 12px;
+  gap: 12px 16px;
+  padding: 12px 18px;
   border: 1px solid var(--kraft-line);
   border-radius: var(--kraft-radius-3);
   background: var(--kraft-card);
-  margin-bottom: 12px;
+  margin-bottom: 18px;
 }
 
 .xray-score-big {
-  font-family: var(--kraft-font-mono);
-  font-size: 1.05rem;
+  font-family: var(--kraft-font-serif);
+  font-size: 1.24rem;
   font-weight: 700;
   color: var(--kraft-ink);
 }
@@ -38,10 +39,10 @@
 .xray-badge {
   display: inline-flex;
   align-items: center;
-  padding: 2px 7px;
-  font-size: 0.74rem;
+  padding: 4px 10px;
+  font-size: 0.85rem;
   font-family: var(--kraft-font-mono);
-  border-radius: 2px;
+  border-radius: 3px;
   border: 1px solid var(--kraft-line);
   color: var(--kraft-text-muted-paper);
   background: var(--kraft-paper);
@@ -56,13 +57,13 @@
 .xray-badge.dip {
   color: #355873;
   border-color: #355873;
-  background: rgba(53, 88, 115, 0.10);
+  background: rgba(53, 88, 115, 0.11);
 }
 
 html[data-kraft-theme="night"] .xray-badge.dip {
   color: #82b5d9;
   border-color: #6fa3c7;
-  background: rgba(111, 163, 199, 0.16);
+  background: rgba(111, 163, 199, 0.18);
 }
 
 .xray-badge.ok {
@@ -73,37 +74,38 @@ html[data-kraft-theme="night"] .xray-badge.dip {
 
 .xray-main-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.9fr);
-  gap: 14px;
-  margin-bottom: 14px;
+  grid-template-columns: minmax(0, 1.55fr) minmax(270px, 0.85fr);
+  gap: 20px;
+  margin-bottom: 20px;
 }
 
 .xray-panel {
   border: 1px solid var(--kraft-line);
   border-radius: var(--kraft-radius-3);
   background: var(--kraft-sheet);
-  padding: 12px;
+  padding: 18px 20px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 12px;
 }
 
 .xray-panel-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  font-size: 0.8rem;
-  font-weight: 600;
+  gap: 12px;
+  font-family: var(--kraft-font-serif);
+  font-size: 1rem;
+  font-weight: 700;
   color: var(--kraft-ink);
   border-bottom: 1px solid var(--kraft-line);
-  padding-bottom: 6px;
+  padding-bottom: 10px;
 }
 
 .xray-canvas-wrap {
   position: relative;
   width: 100%;
-  height: 270px;
+  height: 340px;
 }
 
 .xray-canvas-wrap canvas {
@@ -111,24 +113,24 @@ html[data-kraft-theme="night"] .xray-badge.dip {
   height: 100%;
   display: block;
   cursor: pointer;
-  border-radius: 2px;
+  border-radius: 3px;
 }
 
 .xray-legend {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 12px;
-  font-size: 0.74rem;
+  gap: 18px;
+  font-size: 0.88rem;
   color: var(--kraft-text-muted-paper);
 }
 
 .xray-dot {
   display: inline-block;
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
-  margin-right: 4px;
+  margin-right: 6px;
   vertical-align: middle;
 }
 
@@ -138,28 +140,29 @@ html[data-kraft-theme="night"] .xray-dot.dip { background: #6fa3c7; }
 .xray-dot.ok { background: var(--kraft-green); }
 
 .xray-outline-tree {
-  max-height: 288px;
+  max-height: 368px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding-right: 2px;
+  gap: 6px;
+  padding-right: 4px;
 }
 
 .xray-tree-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 10px;
   width: 100%;
   text-align: left;
-  padding: 5px 8px;
+  padding: 9px 12px;
   border: 1px solid transparent;
-  border-radius: 2px;
+  border-radius: 3px;
   background: transparent;
   color: var(--kraft-ink);
-  font-size: 0.79rem;
+  font-size: 0.94rem;
   font-family: var(--kraft-font-sans);
+  line-height: 1.45;
   cursor: pointer;
   transition: background 120ms var(--kraft-ease), border-color 120ms var(--kraft-ease);
 }
@@ -171,13 +174,13 @@ html[data-kraft-theme="night"] .xray-dot.dip { background: #6fa3c7; }
 .xray-tree-item.active {
   background: var(--kraft-paper-2);
   border-color: var(--kraft-edge-2);
-  font-weight: 600;
+  font-weight: 700;
 }
 
-.xray-tree-item.lvl-1 { padding-left: 8px; font-weight: 600; }
-.xray-tree-item.lvl-2 { padding-left: 20px; }
-.xray-tree-item.lvl-3 { padding-left: 32px; font-size: 0.76rem; }
-.xray-tree-item.lvl-4 { padding-left: 42px; font-size: 0.74rem; color: var(--kraft-text-muted-paper); }
+.xray-tree-item.lvl-1 { padding-left: 12px; font-weight: 700; font-size: 0.96rem; }
+.xray-tree-item.lvl-2 { padding-left: 26px; font-size: 0.92rem; }
+.xray-tree-item.lvl-3 { padding-left: 40px; font-size: 0.89rem; color: var(--kraft-text-muted-paper); }
+.xray-tree-item.lvl-4 { padding-left: 48px; font-size: 0.86rem; color: var(--kraft-text-muted-paper); }
 
 .xray-tree-label {
   overflow: hidden;
@@ -188,28 +191,30 @@ html[data-kraft-theme="night"] .xray-dot.dip { background: #6fa3c7; }
 
 .xray-bottom-grid {
   display: grid;
-  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.25fr);
-  gap: 14px;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr);
+  gap: 20px;
 }
 
 .xray-findings-list {
-  max-height: 260px;
+  max-height: 290px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
 }
 
 .xray-finding-card {
   border: 1px solid var(--kraft-line);
-  border-left: 3px solid var(--kraft-edge-2);
-  border-radius: 2px;
-  padding: 8px 10px;
+  border-left: 3.5px solid var(--kraft-edge-2);
+  border-radius: 3px;
+  padding: 12px 14px;
   background: var(--kraft-card);
-  font-size: 0.78rem;
+  font-size: 0.92rem;
   cursor: pointer;
+  transition: background 120ms var(--kraft-ease), border-color 120ms var(--kraft-ease);
 }
 
+.xray-finding-card:hover { background: var(--kraft-paper); }
 .xray-finding-card.overshoot { border-left-color: var(--kraft-red); }
 .xray-finding-card.dip { border-left-color: #355873; }
 html[data-kraft-theme="night"] .xray-finding-card.dip { border-left-color: #6fa3c7; }
@@ -219,38 +224,30 @@ html[data-kraft-theme="night"] .xray-finding-card.dip { border-left-color: #6fa3
 }
 
 .xray-finding-title {
-  font-weight: 600;
+  font-size: 0.96rem;
+  font-weight: 700;
   color: var(--kraft-ink);
-  margin-bottom: 3px;
+  margin-bottom: 5px;
+  line-height: 1.45;
 }
 
 .xray-finding-detail {
+  font-size: 0.88rem;
   color: var(--kraft-text-muted-paper);
-  line-height: 1.45;
-  margin-bottom: 4px;
-}
-
-.xray-finding-snippet {
-  font-family: var(--kraft-font-mono);
-  font-size: 0.73rem;
-  padding: 3px 6px;
-  background: var(--kraft-paper);
-  border-radius: 2px;
-  color: var(--kraft-ink);
-  word-break: break-word;
+  line-height: 1.6;
 }
 
 .xray-diff-box {
-  min-height: 132px;
-  max-height: 220px;
+  min-height: 156px;
+  max-height: 280px;
   overflow-y: auto;
-  padding: 10px 12px;
+  padding: 16px 18px;
   border: 1px solid var(--kraft-line);
-  border-radius: 2px;
+  border-radius: 3px;
   background: var(--kraft-card);
   font-family: var(--kraft-font-serif);
-  font-size: 0.88rem;
-  line-height: 1.75;
+  font-size: 1.02rem;
+  line-height: 1.9;
   white-space: pre-wrap;
   word-break: break-word;
   color: var(--kraft-ink);
@@ -260,7 +257,7 @@ html[data-kraft-theme="night"] .xray-finding-card.dip { border-left-color: #6fa3
   background: var(--kraft-red-soft);
   color: var(--kraft-red);
   text-decoration: line-through;
-  padding: 0 2px;
+  padding: 1px 3px;
   border-radius: 2px;
 }
 
@@ -268,22 +265,41 @@ html[data-kraft-theme="night"] .xray-finding-card.dip { border-left-color: #6fa3
   background: var(--kraft-green-soft);
   color: var(--kraft-green);
   font-weight: 600;
-  padding: 0 2px;
+  padding: 1px 3px;
   border-radius: 2px;
 }
 
-.xray-backfill-box {
+.xray-backfill-fold {
   margin-top: 6px;
-  padding-top: 8px;
+  padding-top: 10px;
   border-top: 1px dashed var(--kraft-line);
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
 }
 
-@media (max-width: 860px) {
+.xray-backfill-fold summary {
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--kraft-text-muted-paper);
+  user-select: none;
+}
+
+.xray-backfill-fold summary:hover {
+  color: var(--kraft-ink);
+}
+
+.xray-backfill-body {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+@media (max-width: 880px) {
   .xray-main-grid,
   .xray-bottom-grid {
     grid-template-columns: 1fr;
+  }
+  .xray-canvas-wrap {
+    height: 290px;
   }
 }
